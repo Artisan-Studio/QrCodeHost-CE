@@ -28,6 +28,20 @@ pub enum Role {
 }
 
 impl Role {
+    /// Privilege rank: Member 0 < Admin 1 < Super 2.
+    pub const fn rank(self) -> u8 {
+        match self {
+            Role::Member => 0,
+            Role::Admin => 1,
+            Role::Super => 2,
+        }
+    }
+
+    /// Does this role carry at least the privileges of `required`?
+    pub const fn at_least(self, required: Role) -> bool {
+        self.rank() >= required.rank()
+    }
+
     /// Parse the PHP app's stored role strings for data migration.
     pub fn from_legacy(s: &str) -> Option<Role> {
         match s {
@@ -90,7 +104,34 @@ pub struct Session {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RememberToken {
     pub series_id: String,
+    pub tenant_id: TenantId,
     pub user_id: UserId,
     pub token_hash: String,
     pub expires_at: DateTime<Utc>,
+}
+
+impl PartialOrd for Role {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+/// Ordered by privilege: `Member < Admin < Super`.
+impl Ord for Role {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.rank().cmp(&other.rank())
+    }
+}
+
+#[cfg(test)]
+mod role_tests {
+    use super::Role;
+
+    #[test]
+    fn roles_order_by_privilege() {
+        assert!(Role::Member < Role::Admin && Role::Admin < Role::Super);
+        assert!(Role::Super.at_least(Role::Admin) && Role::Admin.at_least(Role::Admin));
+        assert!(!Role::Member.at_least(Role::Admin));
+        assert_eq!(Role::Super.max(Role::Member), Role::Super);
+    }
 }

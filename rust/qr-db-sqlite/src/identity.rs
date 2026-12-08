@@ -358,9 +358,10 @@ impl SessionRepository for SqliteBackend {
 impl RememberTokenRepository for SqliteBackend {
     async fn issue(&self, t: &RememberToken) -> Result<()> {
         sqlx::query(
-            "INSERT INTO remember_tokens (series_id, user_id, token_hash, expires_at) VALUES (?, ?, ?, ?)",
+            "INSERT INTO remember_tokens (series_id, tenant_id, user_id, token_hash, expires_at) VALUES (?, ?, ?, ?, ?)",
         )
         .bind(&t.series_id)
+        .bind(t.tenant_id.0)
         .bind(t.user_id.0)
         .bind(&t.token_hash)
         .bind(ts(t.expires_at))
@@ -373,7 +374,7 @@ impl RememberTokenRepository for SqliteBackend {
     /// Returns the row even if expired; the caller checks `expires_at`.
     async fn get_by_series(&self, series_id: &str) -> Result<Option<RememberToken>> {
         let row = sqlx::query(
-            "SELECT series_id, user_id, token_hash, expires_at FROM remember_tokens WHERE series_id = ?",
+            "SELECT series_id, tenant_id, user_id, token_hash, expires_at FROM remember_tokens WHERE series_id = ?",
         )
         .bind(series_id)
         .fetch_optional(&self.pool)
@@ -382,6 +383,7 @@ impl RememberTokenRepository for SqliteBackend {
         row.map(|r| {
             Ok(RememberToken {
                 series_id: r.try_get("series_id").map_err(db_err)?,
+                tenant_id: TenantId(r.try_get("tenant_id").map_err(db_err)?),
                 user_id: UserId(r.try_get("user_id").map_err(db_err)?),
                 token_hash: r.try_get("token_hash").map_err(db_err)?,
                 expires_at: parse_ts(&r.try_get::<String, _>("expires_at").map_err(db_err)?)?,

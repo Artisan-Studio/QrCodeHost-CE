@@ -55,14 +55,7 @@ impl NavEntry {
 
 /// Does `actor` satisfy `required`? Super > Admin > Member.
 pub fn role_satisfies(actor: Role, required: Role) -> bool {
-    fn rank(r: Role) -> u8 {
-        match r {
-            Role::Member => 0,
-            Role::Admin => 1,
-            Role::Super => 2,
-        }
-    }
-    rank(actor) >= rank(required)
+    actor.at_least(required)
 }
 
 /// One embedded SQL migration. `version` sorts lexicographically within a

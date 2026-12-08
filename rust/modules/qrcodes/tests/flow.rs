@@ -1062,3 +1062,80 @@ async fn php_sort_columns_and_static_content_search() {
     let body = body_string(c.get("/static_qrcodes?order_by=type").await).await;
     assert!(body.contains("s1"));
 }
+
+fn cached_files(h: &H) -> usize {
+    fn walk(p: &std::path::Path) -> usize {
+        std::fs::read_dir(p)
+            .map(|rd| {
+                rd.flatten()
+                    .map(|e| {
+                        let p = e.path();
+                        if p.is_dir() {
+                            walk(&p)
+                        } else {
+                            1
+                        }
+                    })
+                    .sum()
+            })
+            .unwrap_or(0)
+    }
+    walk(&h._dir.path().join("cache"))
+}
+
+/// The image cache is derived data but must not grow forever: deleting a
+/// code (single or bulk) and editing its render options drop the old image.
+#[tokio::test]
+async fn cached_images_are_purged_on_delete_and_render_change() {
+    let h = harness().await;
+    let c = h.login("root", "root-pass-1").await;
+    for i in 0..2 {
+        c.post(
+            "/dynamic_qrcode",
+            &dynamic_form(&format!("c{i}"), &format!("https://example.com/{i}")),
+        )
+        .await;
+    }
+    let codes = h.dynamics().await;
+    for code in &codes {
+        assert_eq!(
+            c.get(&format!("/qrcodes/{}/image", code.id)).await.status(),
+            200
+        );
+    }
+    assert_eq!(cached_files(&h), 2);
+
+    // Target-only edit: same image, cache untouched.
+    let body = format!(
+        "label=c0&link={}&state=enable&{OPTS}",
+        enc("https://example.com/changed")
+    );
+    c.post(&format!("/dynamic_qrcode/{}", codes[0].id), &body)
+        .await;
+    assert_eq!(cached_files(&h), 2);
+
+    // Render change: old image dropped (new one appears on next view).
+    let body = format!(
+        "label=c0&link={}&state=enable&{}",
+        enc("https://example.com/changed"),
+        OPTS.replace("size=600", "size=300")
+    );
+    c.post(&format!("/dynamic_qrcode/{}", codes[0].id), &body)
+        .await;
+    assert_eq!(cached_files(&h), 1);
+    c.get(&format!("/qrcodes/{}/image", codes[0].id)).await;
+    assert_eq!(cached_files(&h), 2);
+
+    c.post(
+        "/dynamic_qrcodes/delete",
+        &format!("del_id={}", codes[0].id),
+    )
+    .await;
+    assert_eq!(cached_files(&h), 1);
+    c.post(
+        "/qrcodes/bulk",
+        &format!("action=delete&type=dynamic&id={}", codes[1].id),
+    )
+    .await;
+    assert_eq!(cached_files(&h), 0);
+}

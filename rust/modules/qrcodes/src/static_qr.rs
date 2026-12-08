@@ -304,7 +304,8 @@ async fn update_inner(
         render: Some(parse_render(f)?),
         ..QrcodePatch::default()
     };
-    state.qrcodes.update(ctx, id, patch).await?;
+    let updated = state.qrcodes.update(ctx, id, patch).await?;
+    purge_if_changed(state, ctx, &existing, &updated).await;
     Ok(redirect_with_flash(
         "/static_qrcodes",
         FlashMessage::success("Qr code updated"),

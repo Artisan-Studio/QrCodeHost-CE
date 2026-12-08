@@ -13,4 +13,8 @@ pub struct ArtifactKey(pub String);
 pub trait ArtifactStorage: Send + Sync {
     async fn get_cached(&self, ctx: &TenantContext, key: &ArtifactKey) -> Result<Option<Vec<u8>>>;
     async fn put_cached(&self, ctx: &TenantContext, key: &ArtifactKey, bytes: &[u8]) -> Result<()>;
+    /// Drop a cached artifact. Idempotent (a missing key is `Ok`). Entries
+    /// are content-addressed and derived, so removing one that another code
+    /// still uses is harmless: it is simply re-rendered on next request.
+    async fn delete_cached(&self, ctx: &TenantContext, key: &ArtifactKey) -> Result<()>;
 }

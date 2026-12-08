@@ -84,6 +84,7 @@ pub(crate) async fn bulk(
             }
             for c in &codes {
                 state.qrcodes.delete(ctx, c.id).await?;
+                purge_artifact(&state, ctx, c).await;
             }
             Ok(redirect_with_flash(
                 back,

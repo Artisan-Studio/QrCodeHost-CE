@@ -70,6 +70,15 @@ impl ArtifactStorage for FsArtifactStorage {
         }
         Ok(())
     }
+
+    async fn delete_cached(&self, ctx: &TenantContext, key: &ArtifactKey) -> Result<()> {
+        let (_, file) = self.path_for(ctx, key)?;
+        match tokio::fs::remove_file(&file).await {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(io_err(e)),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -99,6 +108,23 @@ mod tests {
         s.put_cached(&c, &k, b"two").await.unwrap();
         assert_eq!(s.get_cached(&c, &k).await.unwrap().unwrap(), b"two");
         assert!(d.path().join("nested/root/1/aa").join(&k.0).is_file());
+    }
+
+    #[tokio::test]
+    async fn delete_is_idempotent_and_tenant_scoped() {
+        let d = tempfile::tempdir().unwrap();
+        let s = FsArtifactStorage::new(d.path());
+        let k = key('b');
+        s.put_cached(&ctx(1), &k, b"x").await.unwrap();
+        s.put_cached(&ctx(2), &k, b"y").await.unwrap();
+        s.delete_cached(&ctx(1), &k).await.unwrap();
+        assert_eq!(s.get_cached(&ctx(1), &k).await.unwrap(), None);
+        assert_eq!(s.get_cached(&ctx(2), &k).await.unwrap().unwrap(), b"y");
+        s.delete_cached(&ctx(1), &k).await.unwrap(); // already gone
+        assert!(s
+            .delete_cached(&ctx(1), &ArtifactKey("../x".into()))
+            .await
+            .is_err());
     }
 
     #[tokio::test]

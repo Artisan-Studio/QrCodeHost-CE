@@ -219,3 +219,38 @@ async fn a_batch_without_users_uses_creator_zero() {
         .unwrap();
     assert_eq!(by, 0);
 }
+
+/// Upgrading a database created before 0002: existing remember-me series
+/// are attributed to their user's tenant.
+#[tokio::test]
+async fn migration_0002_backfills_remember_tenant() {
+    use qr_db_sqlite::{run_migrations, MIGRATIONS};
+    use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
+    use std::str::FromStr;
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .idle_timeout(None)
+        .max_lifetime(None)
+        .connect_with(
+            SqliteConnectOptions::from_str("sqlite::memory:")
+                .unwrap()
+                .foreign_keys(true),
+        )
+        .await
+        .unwrap();
+    let (v1, sql1) = MIGRATIONS[0];
+    run_migrations(&pool, &[(v1, sql1)]).await.unwrap();
+    for q in [
+        "INSERT INTO tenants (id, slug, status, created_at) VALUES (7, 't7', 'active', 'x')",
+        "INSERT INTO users (id, tenant_id, username, username_lc, password_hash, role, created_at) VALUES (3, 7, 'u', 'u', 'h', 'member', 'x')",
+        "INSERT INTO remember_tokens (series_id, user_id, token_hash, expires_at) VALUES ('s1', 3, 'h', '2030-01-01T00:00:00Z')",
+    ] {
+        sqlx::query(q).execute(&pool).await.unwrap();
+    }
+    run_migrations(&pool, MIGRATIONS).await.unwrap();
+    let t: (i64,) = sqlx::query_as("SELECT tenant_id FROM remember_tokens WHERE series_id = 's1'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(t.0, 7);
+}

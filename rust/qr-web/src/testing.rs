@@ -374,6 +374,9 @@ impl ArtifactStorage for NullArtifacts {
     async fn put_cached(&self, _: &TenantContext, _: &ArtifactKey, _: &[u8]) -> Result<()> {
         Ok(())
     }
+    async fn delete_cached(&self, _: &TenantContext, _: &ArtifactKey) -> Result<()> {
+        Ok(())
+    }
 }
 
 /// A fully wired `AppState` over a fresh `FakeStore`.

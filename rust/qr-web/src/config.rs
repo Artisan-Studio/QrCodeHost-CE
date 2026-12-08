@@ -15,7 +15,7 @@ pub struct Config {
     /// Name shown in the navbar/brand/title. Env `APP_NAME`.
     pub app_name: String,
     /// Public base URL of the platform / resolver, no trailing slash needed.
-    /// Dynamic QR payloads are `{base_url}/{identifier}`. Env `BASE_URL`.
+    /// Dynamic QR payloads are `{base_url}/r/{identifier}`. Env `BASE_URL`.
     pub base_url: String,
     /// Set the `Secure` attribute on session/remember cookies. Env
     /// `COOKIE_SECURE` (true/false); default: true iff `base_url` is https.

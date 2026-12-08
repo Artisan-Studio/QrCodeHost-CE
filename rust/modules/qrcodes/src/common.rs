@@ -216,6 +216,30 @@ pub(crate) async fn render_cached(
     Ok(bytes)
 }
 
+/// Drop the cached image of `code` (best effort: a failure is logged, never
+/// surfaced; the cache is derived data and a stale entry is only wasted disk).
+pub(crate) async fn purge_artifact(state: &AppState, ctx: &TenantContext, code: &qr_core::Qrcode) {
+    let key = qr_render::artifact_key(&code.payload(&resolver_base(state)), &code.render);
+    if let Err(e) = state.artifacts.delete_cached(ctx, &key).await {
+        tracing::warn!(error = %e, "artifact cache purge failed");
+    }
+}
+
+/// After an edit: drop the old image if the edit changed what is rendered.
+pub(crate) async fn purge_if_changed(
+    state: &AppState,
+    ctx: &TenantContext,
+    old: &qr_core::Qrcode,
+    new: &qr_core::Qrcode,
+) {
+    let base = resolver_base(state);
+    if qr_render::artifact_key(&old.payload(&base), &old.render)
+        != qr_render::artifact_key(&new.payload(&base), &new.render)
+    {
+        purge_artifact(state, ctx, old).await;
+    }
+}
+
 /// For form POSTs: bad input goes back to the form with a flash message
 /// (the PHP flow); every other error maps through `WebError`.
 pub(crate) fn back_on_invalid(

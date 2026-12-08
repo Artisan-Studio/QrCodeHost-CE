@@ -473,6 +473,7 @@ pub async fn remember_tokens<B: Backend>(b: &B) {
     let series = uniq("ser_");
     let tok = RememberToken {
         series_id: series.clone(),
+        tenant_id: t,
         user_id: u.id,
         token_hash: "h1".into(),
         expires_at: exp,
@@ -500,6 +501,7 @@ pub async fn remember_tokens<B: Backend>(b: &B) {
     for s in [&s1, &s2] {
         b.issue(&RememberToken {
             series_id: s.clone(),
+            tenant_id: t,
             user_id: u.id,
             token_hash: "h".into(),
             expires_at: exp,

@@ -22,8 +22,13 @@ use std::str::FromStr;
 use std::time::Duration;
 
 /// Embedded migrations in apply order: `(version, sql)`.
-pub static MIGRATIONS: &[(&str, &str)] =
-    &[("0001_init", include_str!("../migrations/0001_init.sql"))];
+pub static MIGRATIONS: &[(&str, &str)] = &[
+    ("0001_init", include_str!("../migrations/0001_init.sql")),
+    (
+        "0002_remember_tenant",
+        include_str!("../migrations/0002_remember_tenant.sql"),
+    ),
+];
 
 /// The embedded migrations, for the module-system composer.
 pub fn migrations() -> &'static [(&'static str, &'static str)] {

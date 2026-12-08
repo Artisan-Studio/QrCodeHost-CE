@@ -7,9 +7,9 @@
 //!   stored (`Session::id_hash`). HttpOnly, SameSite=Lax, Path=/, Secure per
 //!   `Config::cookie_secure`.
 //! * `qr_remember` = `{tenant_id}.{series_id}.{token}`. Only the hash of
-//!   `token` is stored. The tenant id is an untrusted hint used solely to
-//!   scope the user lookup (`RememberToken` carries no tenant, see report);
-//!   the lookup returns nothing unless the user really belongs to it.
+//!   `token` is stored. The stored series carries its own tenant, which is
+//!   what scopes the user lookup; the tenant prefix in the cookie is kept
+//!   only for compatibility with already-issued cookies and is ignored.
 //!   On use the token is rotated; a series presented with the wrong token
 //!   is treated as theft and revoked.
 
@@ -179,7 +179,7 @@ async fn remember_login(
     now: DateTime<Utc>,
     sec: bool,
 ) -> Result<Option<(AuthContext, Vec<String>)>> {
-    let Some((tenant_id, series, token)) = parse_remember(cookie) else {
+    let Some((_, series, token)) = parse_remember(cookie) else {
         return Ok(None);
     };
     let Some(rt) = state.remember.get_by_series(series).await? else {
@@ -195,7 +195,7 @@ async fn remember_login(
         state.remember.revoke(series).await?;
         return Ok(None);
     }
-    let Some(user) = load_actor(state, tenant_id, rt.user_id).await? else {
+    let Some(user) = load_actor(state, rt.tenant_id, rt.user_id).await? else {
         return Ok(None);
     };
     let cfg = &state.config;
@@ -272,6 +272,7 @@ pub async fn start_session(
             .remember
             .issue(&RememberToken {
                 series_id: series.clone(),
+                tenant_id: user.tenant_id,
                 user_id: user.id,
                 token_hash: hash_token(&token),
                 expires_at: exp,

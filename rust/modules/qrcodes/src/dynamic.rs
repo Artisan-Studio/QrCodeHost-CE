@@ -199,7 +199,8 @@ async fn update_inner(
         state: parse_state(f)?,
         static_content: None,
     };
-    state.qrcodes.update(ctx, id, patch).await?;
+    let updated = state.qrcodes.update(ctx, id, patch).await?;
+    purge_if_changed(state, ctx, &existing, &updated).await;
     Ok(redirect_with_flash(
         "/dynamic_qrcodes",
         FlashMessage::success("Qr code updated"),
@@ -235,6 +236,7 @@ pub(crate) async fn delete_kind(
         return Ok(redirect_with_flash(back, FlashMessage::failure(m)));
     }
     state.qrcodes.delete(&auth.ctx, id).await?;
+    purge_artifact(state, &auth.ctx, &code).await;
     Ok(redirect_with_flash(back, FlashMessage::success("Qr code deleted")).into_response())
 }
 
