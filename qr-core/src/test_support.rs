@@ -29,6 +29,7 @@ pub trait Backend:
     + RememberTokenRepository
     + QrcodeRepository
     + ResolverRepository
+    + DomainRepository
 {
 }
 impl<T> Backend for T where
@@ -38,6 +39,7 @@ impl<T> Backend for T where
         + RememberTokenRepository
         + QrcodeRepository
         + ResolverRepository
+        + DomainRepository
 {
 }
 
@@ -54,6 +56,7 @@ pub async fn run_all<B: Backend>(b: &B, other_tenant: Option<TenantId>) {
     identifier_conflict(b).await;
     resolver_and_stats(b).await;
     tenant_notice_and_status(b).await;
+    domains_and_host_resolving(b, other_tenant).await;
     if let Some(t) = other_tenant {
         cross_tenant_isolation(b, t).await;
     }
@@ -1298,4 +1301,194 @@ pub async fn cross_tenant_isolation<B: Backend>(b: &B, other: TenantId) {
     let sb = QrcodeRepository::stats(b, &ctx_b, today).await.unwrap();
     assert_eq!(sb.dynamic, 0);
     assert_eq!(sb.total, sb.r#static);
+}
+
+fn new_domain(owner: UserId, fqdn: &str) -> NewDomain {
+    NewDomain {
+        owner_user_id: owner,
+        fqdn: fqdn.to_owned(),
+        kind: DomainKind::Custom,
+        verification_txt: "qrhost-verify=abc".into(),
+    }
+}
+
+fn parked(label: &str, domain: DomainId) -> NewQrcode {
+    let mut n = dynamic(label, None);
+    if let QrKind::Dynamic(d) = &mut n.kind {
+        d.domain_id = Some(domain);
+    }
+    n
+}
+
+pub async fn domains_and_host_resolving<B: Backend>(b: &B, other_tenant: Option<TenantId>) {
+    let t = default_tenant(b).await;
+    let (owner, ctx) = mk_user(b, t, Role::Super).await;
+    let name = uniq("go");
+    let fqdn = format!("{name}.example.test");
+
+    // Create: normalized, pending, unverified.
+    let dom = DomainRepository::create(
+        b,
+        &ctx,
+        new_domain(owner.id, &format!(" {}. ", fqdn.to_uppercase())),
+    )
+    .await
+    .unwrap();
+    assert_eq!(dom.fqdn, fqdn);
+    assert_eq!(dom.tenant_id, t);
+    assert_eq!(dom.owner_user_id, owner.id);
+    assert_eq!(dom.status, DomainStatus::Pending);
+    assert_eq!(dom.verified_at, None);
+    assert_eq!(
+        DomainRepository::get(b, &ctx, dom.id)
+            .await
+            .unwrap()
+            .as_ref(),
+        Some(&dom)
+    );
+    assert!(DomainRepository::list(b, &ctx)
+        .await
+        .unwrap()
+        .contains(&dom));
+
+    // Validation, ownership, uniqueness.
+    assert!(matches!(
+        DomainRepository::create(b, &ctx, new_domain(owner.id, "not a host")).await,
+        Err(Error::Invalid(_))
+    ));
+    assert!(matches!(
+        DomainRepository::create(
+            b,
+            &ctx,
+            new_domain(UserId(i64::MAX - 7), &format!("x.{fqdn}"))
+        )
+        .await,
+        Err(Error::Invalid(_))
+    ));
+    let (_, member_ctx) = mk_user(b, t, Role::Member).await;
+    assert!(matches!(
+        DomainRepository::create(b, &member_ctx, new_domain(owner.id, &format!("m.{fqdn}"))).await,
+        Err(Error::Forbidden)
+    ));
+    assert!(matches!(
+        DomainRepository::create(b, &ctx, new_domain(owner.id, &fqdn)).await,
+        Err(Error::Conflict(_))
+    ));
+    assert!(matches!(
+        DomainRepository::set_domain_status(
+            b,
+            DomainId(i64::MAX - 7),
+            DomainStatus::Active,
+            at(2031, 1, 1, 0)
+        )
+        .await,
+        Err(Error::NotFound)
+    ));
+
+    // A code parked on it, and a default-namespace code.
+    let code = QrcodeRepository::create(b, &ctx, parked(&uniq("dom_"), dom.id))
+        .await
+        .unwrap();
+    let ident = ident_of(&code);
+    let plain = QrcodeRepository::create(b, &ctx, dynamic(&uniq("dom_plain_"), None))
+        .await
+        .unwrap();
+    let plain_ident = ident_of(&plain);
+
+    // Not active yet: its host is just another unknown host.
+    assert!(b.resolve(Some(&fqdn), &ident).await.unwrap().is_none());
+    assert!(b.resolve(None, &ident).await.unwrap().is_none());
+    assert!(b
+        .resolve(Some(&fqdn), &plain_ident)
+        .await
+        .unwrap()
+        .is_some());
+
+    // Active: the domain serves its codes only; default host doesn't.
+    let when = at(2031, 2, 3, 4);
+    DomainRepository::set_domain_status(b, dom.id, DomainStatus::Active, when)
+        .await
+        .unwrap();
+    let got = DomainRepository::get(b, &ctx, dom.id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(got.status, DomainStatus::Active);
+    assert_eq!(got.verified_at, Some(when));
+    let r = b
+        .resolve(Some(&fqdn.to_uppercase()), &ident)
+        .await
+        .unwrap()
+        .expect("active domain resolves its code");
+    assert_eq!(r.qrcode_id, code.id);
+    assert_eq!(r.tenant_id, t);
+    assert!(b.resolve(None, &ident).await.unwrap().is_none());
+    assert!(b
+        .resolve(Some("unknown.example"), &ident)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(b
+        .resolve(Some(&fqdn), &plain_ident)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(b
+        .resolve(Some("unknown.example"), &plain_ident)
+        .await
+        .unwrap()
+        .is_some());
+
+    // Re-verification keeps the first verified_at.
+    DomainRepository::set_domain_status(b, dom.id, DomainStatus::Verifying, at(2031, 3, 1, 0))
+        .await
+        .unwrap();
+    DomainRepository::set_domain_status(b, dom.id, DomainStatus::Active, at(2031, 3, 2, 0))
+        .await
+        .unwrap();
+    let got = DomainRepository::get(b, &ctx, dom.id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(got.verified_at, Some(when));
+
+    // Removed: stops serving, can't take new codes, fqdn is free again.
+    DomainRepository::set_domain_status(b, dom.id, DomainStatus::Removed, at(2031, 4, 1, 0))
+        .await
+        .unwrap();
+    assert!(b.resolve(Some(&fqdn), &ident).await.unwrap().is_none());
+    assert!(matches!(
+        QrcodeRepository::create(b, &ctx, parked(&uniq("dom_"), dom.id)).await,
+        Err(Error::Invalid(_))
+    ));
+    let again = DomainRepository::create(b, &ctx, new_domain(owner.id, &fqdn))
+        .await
+        .unwrap();
+    assert_ne!(again.id, dom.id);
+    let list = DomainRepository::list(b, &ctx).await.unwrap();
+    assert!(list
+        .iter()
+        .any(|d| d.id == dom.id && d.status == DomainStatus::Removed));
+
+    // Other tenants: can't see it, can't claim it, can't park on it.
+    if let Some(o) = other_tenant {
+        let (o_user, o_ctx) = mk_user(b, o, Role::Super).await;
+        assert!(DomainRepository::get(b, &o_ctx, again.id)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(!DomainRepository::list(b, &o_ctx)
+            .await
+            .unwrap()
+            .iter()
+            .any(|d| d.tenant_id == t));
+        assert!(matches!(
+            DomainRepository::create(b, &o_ctx, new_domain(o_user.id, &fqdn)).await,
+            Err(Error::Conflict(_))
+        ));
+        assert!(matches!(
+            QrcodeRepository::create(b, &o_ctx, parked(&uniq("dom_x_"), again.id)).await,
+            Err(Error::Invalid(_))
+        ));
+    }
 }

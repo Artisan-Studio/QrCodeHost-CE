@@ -12,6 +12,7 @@ pub struct AppState {
     pub remember: Arc<dyn RememberTokenRepository>,
     pub qrcodes: Arc<dyn QrcodeRepository>,
     pub resolver: Arc<dyn ResolverRepository>,
+    pub domains: Arc<dyn DomainRepository>,
     pub renderer: Arc<dyn QrRenderer>,
     pub artifacts: Arc<dyn ArtifactStorage>,
     /// What each account may do (CE: `AllowAll`).

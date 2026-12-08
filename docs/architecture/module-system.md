@@ -56,6 +56,7 @@ pub struct AppState {
     pub tenants: Arc<dyn TenantRepository>,   pub users: Arc<dyn UserRepository>,
     pub sessions: Arc<dyn SessionRepository>, pub remember: Arc<dyn RememberTokenRepository>,
     pub qrcodes: Arc<dyn QrcodeRepository>,   pub resolver: Arc<dyn ResolverRepository>,
+    pub domains: Arc<dyn DomainRepository>,
     pub renderer: Arc<dyn QrRenderer>,        pub artifacts: Arc<dyn ArtifactStorage>,
     pub entitlements: Arc<dyn EntitlementsProvider>, // what each account may do (CE: AllowAll)
     pub mailer: Option<Arc<dyn Mailer>>,      // outgoing email (CE: None)

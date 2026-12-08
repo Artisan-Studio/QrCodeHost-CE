@@ -205,10 +205,31 @@ pub struct Resolved {
 }
 
 #[async_trait]
+pub trait DomainRepository: Send + Sync {
+    /// `Invalid` for a bad fqdn or an owner outside the tenant; `Forbidden`
+    /// if a Member names another owner; `Conflict` if any tenant holds the
+    /// fqdn in a status other than `Removed`. Starts `Pending`.
+    async fn create(&self, ctx: &TenantContext, new: NewDomain) -> Result<Domain>;
+    async fn get(&self, ctx: &TenantContext, id: DomainId) -> Result<Option<Domain>>;
+    /// Every domain of the tenant, `Removed` included, by fqdn.
+    async fn list(&self, ctx: &TenantContext) -> Result<Vec<Domain>>;
+    /// PLATFORM-LEVEL: the verification job. Becoming `Active` stamps
+    /// `verified_at = at` the first time. `NotFound` if unknown.
+    async fn set_domain_status(
+        &self,
+        id: DomainId,
+        status: DomainStatus,
+        at: DateTime<Utc>,
+    ) -> Result<()>;
+}
+
+#[async_trait]
 pub trait ResolverRepository: Send + Sync {
-    /// PUBLIC, PRE-TENANT. `host` selects the parked domain (hosted);
-    /// None/unknown host = instance default (CE). Not tenant-scoped at
-    /// the call site: the domain determines the tenant.
+    /// PUBLIC, PRE-TENANT. A `host` naming an `Active` domain resolves only
+    /// codes parked on that domain (and of that domain's tenant). Any other
+    /// host, or none, resolves instance-default codes (`domain_id` None):
+    /// CE has no domains, so CE resolves every host the same way. The host
+    /// is normalized like [`normalize_fqdn`] (callers strip the port).
     async fn resolve(
         &self,
         host: Option<&str>,

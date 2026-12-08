@@ -115,7 +115,7 @@ async fn fetch_qr(
     row.as_ref().map(qr_from_row).transpose()
 }
 
-async fn check_owner(
+pub(crate) async fn check_owner(
     conn: &mut SqliteConnection,
     ctx: &TenantContext,
     owner: Option<UserId>,
@@ -142,6 +142,9 @@ impl QrcodeRepository for SqliteBackend {
     async fn create(&self, ctx: &TenantContext, new: NewQrcode) -> Result<Qrcode> {
         let mut tx = self.pool.begin().await.map_err(db_err)?;
         check_owner(&mut tx, ctx, new.owner_user_id).await?;
+        if let QrKind::Dynamic(d) = &new.kind {
+            crate::domain::check_domain(&mut tx, ctx, d.domain_id).await?;
+        }
         let now = ts(Utc::now());
         let kind = match &new.kind {
             QrKind::Dynamic(_) => "dynamic",
@@ -488,22 +491,28 @@ impl QrcodeRepository for SqliteBackend {
 
 #[async_trait]
 impl ResolverRepository for SqliteBackend {
-    /// CE ignores `host`: only instance-default rows (`domain_id IS NULL`)
-    /// resolve.
     async fn resolve(
         &self,
-        _host: Option<&str>,
+        host: Option<&str>,
         identifier: &Identifier,
     ) -> Result<Option<Resolved>> {
+        // (domain id, tenant id), or (NULL, NULL) for the default namespace.
+        let (domain, tenant) = match crate::domain::active_for_host(self, host).await? {
+            Some((d, t)) => (Some(d), Some(t)),
+            None => (None, None),
+        };
         let row = sqlx::query(
             "SELECT q.id, q.tenant_id, d.target, d.state, \
                     t.status AS tenant_status, t.scan_notice, t.scan_notice_secs \
              FROM dynamic_qrcodes d \
              JOIN qrcodes q ON q.id = d.qrcode_id \
              JOIN tenants t ON t.id = q.tenant_id \
-             WHERE d.identifier = ? AND d.domain_id IS NULL",
+             WHERE d.identifier = ? AND d.domain_id IS ? AND (? IS NULL OR q.tenant_id = ?)",
         )
         .bind(&identifier.0)
+        .bind(domain)
+        .bind(tenant)
+        .bind(tenant)
         .fetch_optional(&self.pool)
         .await
         .map_err(db_err)?;

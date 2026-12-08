@@ -51,6 +51,7 @@ async fn harness() -> H {
         remember: db.clone(),
         qrcodes: db.clone(),
         resolver: db.clone(),
+        domains: db.clone(),
         renderer: Arc::new(QrCodeRenderer::new()),
         artifacts: Arc::new(FsArtifactStorage::new(dir.path().join("cache"))),
         config: Arc::new(config),
@@ -1306,4 +1307,80 @@ async fn entitlements_gate_writes_but_not_reads_or_scans() {
     c.post("/static_qrcodes/delete", &format!("del_id={st}"))
         .await;
     assert!(h.statics().await.is_empty());
+}
+
+#[tokio::test]
+async fn active_domain_serves_its_codes_by_host() {
+    let h = harness().await;
+    let dom = h
+        .state
+        .domains
+        .create(
+            &h.super_ctx,
+            NewDomain {
+                owner_user_id: h.super_ctx.actor,
+                fqdn: "Go.Cafe.Example".into(),
+                kind: DomainKind::Custom,
+                verification_txt: "t".into(),
+            },
+        )
+        .await
+        .unwrap();
+    let code = h
+        .state
+        .qrcodes
+        .create(
+            &h.super_ctx,
+            NewQrcode {
+                owner_user_id: None,
+                label: "parked".into(),
+                render: RenderOptions::default(),
+                kind: QrKind::Dynamic(Dynamic {
+                    identifier: Identifier::generate(),
+                    domain_id: Some(dom.id),
+                    target: url::Url::parse("https://cafe.example/menu").unwrap(),
+                    state: QrState::Enabled,
+                    scan_count: 0,
+                }),
+            },
+        )
+        .await
+        .unwrap();
+    let QrKind::Dynamic(d) = &code.kind else {
+        panic!()
+    };
+    let path = format!("/r/{}", d.identifier.0);
+    let scan = |host: &'static str| {
+        let app = h.app.clone();
+        let path = path.clone();
+        async move {
+            app.oneshot(
+                Request::get(&path)
+                    .header(header::HOST, host)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap()
+        }
+    };
+
+    // Pending domain: nothing answers for the code anywhere.
+    assert_eq!(
+        scan("go.cafe.example").await.status(),
+        StatusCode::NOT_FOUND
+    );
+    h.state
+        .domains
+        .set_domain_status(dom.id, DomainStatus::Active, chrono::Utc::now())
+        .await
+        .unwrap();
+    // Active: served on its own host (any case, any port) and nowhere else.
+    let r = scan("GO.cafe.example:8443").await;
+    assert!(r.status().is_redirection(), "{}", r.status());
+    assert_eq!(r.headers()[header::LOCATION], "https://cafe.example/menu");
+    assert_eq!(
+        scan("qr.example.test").await.status(),
+        StatusCode::NOT_FOUND
+    );
 }

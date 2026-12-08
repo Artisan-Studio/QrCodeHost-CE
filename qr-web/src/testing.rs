@@ -19,6 +19,7 @@ struct Inner {
     remember: HashMap<String, RememberToken>,
     suspended: bool,
     notice: ScanNotice,
+    domains: Vec<Domain>,
 }
 
 /// One object implementing every fake repository trait.
@@ -376,6 +377,69 @@ impl ResolverRepository for FakeStore {
     }
 }
 
+#[async_trait]
+impl DomainRepository for FakeStore {
+    async fn create(&self, ctx: &TenantContext, new: NewDomain) -> Result<Domain> {
+        let fqdn = normalize_fqdn(&new.fqdn).ok_or_else(|| Error::Invalid("fqdn".into()))?;
+        let mut g = self.inner.lock().unwrap();
+        if g.domains
+            .iter()
+            .any(|d| d.fqdn == fqdn && d.status != DomainStatus::Removed)
+        {
+            return Err(Error::Conflict("domain already registered".into()));
+        }
+        let d = Domain {
+            id: DomainId(g.domains.len() as i64 + 1),
+            tenant_id: ctx.tenant_id,
+            owner_user_id: new.owner_user_id,
+            fqdn,
+            kind: new.kind,
+            status: DomainStatus::Pending,
+            verification_txt: new.verification_txt,
+            verified_at: None,
+            created_at: Utc::now(),
+        };
+        g.domains.push(d.clone());
+        Ok(d)
+    }
+    async fn get(&self, ctx: &TenantContext, id: DomainId) -> Result<Option<Domain>> {
+        let g = self.inner.lock().unwrap();
+        Ok(g.domains
+            .iter()
+            .find(|d| d.id == id && d.tenant_id == ctx.tenant_id)
+            .cloned())
+    }
+    async fn list(&self, ctx: &TenantContext) -> Result<Vec<Domain>> {
+        let g = self.inner.lock().unwrap();
+        let mut v: Vec<_> = g
+            .domains
+            .iter()
+            .filter(|d| d.tenant_id == ctx.tenant_id)
+            .cloned()
+            .collect();
+        v.sort_by(|a, b| a.fqdn.cmp(&b.fqdn));
+        Ok(v)
+    }
+    async fn set_domain_status(
+        &self,
+        id: DomainId,
+        status: DomainStatus,
+        at: DateTime<Utc>,
+    ) -> Result<()> {
+        let mut g = self.inner.lock().unwrap();
+        let d = g
+            .domains
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(Error::NotFound)?;
+        d.status = status;
+        if status == DomainStatus::Active && d.verified_at.is_none() {
+            d.verified_at = Some(at);
+        }
+        Ok(())
+    }
+}
+
 pub struct NullRenderer;
 impl QrRenderer for NullRenderer {
     fn render(&self, payload: &str, _: &RenderOptions) -> Result<ImageBytes> {
@@ -420,6 +484,7 @@ pub fn app_state(config: Config) -> (AppState, Arc<FakeStore>) {
         remember: s.clone(),
         qrcodes: s.clone(),
         resolver: s.clone(),
+        domains: s.clone(),
         renderer: Arc::new(NullRenderer),
         artifacts: Arc::new(NullArtifacts),
         config: Arc::new(config),
