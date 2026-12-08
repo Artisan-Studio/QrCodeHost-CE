@@ -105,18 +105,51 @@ pub fn sqlite_path(url: &str) -> Option<PathBuf> {
     }
 }
 
-/// Create `data_dir` and the database file's parent directory.
+/// Create `data_dir` and the database file's parent directory, and check
+/// that this process can actually write there. The check exists because the
+/// common container failure (a bind-mounted host directory owned by another
+/// user) otherwise surfaces as SQLite's `unable to open database file`.
 pub fn prepare_dirs(env: &Env) -> anyhow::Result<()> {
     std::fs::create_dir_all(&env.data_dir)
         .with_context(|| format!("creating DATA_DIR {}", env.data_dir.display()))?;
-    if let Some(parent) = sqlite_path(&env.database_url)
-        .as_deref()
-        .and_then(Path::parent)
-        .filter(|p| !p.as_os_str().is_empty())
-    {
-        std::fs::create_dir_all(parent)
-            .with_context(|| format!("creating database directory {}", parent.display()))?;
+    ensure_writable(&env.data_dir)?;
+    if let Some(db) = sqlite_path(&env.database_url) {
+        if let Some(parent) = db.parent().filter(|p| !p.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent)
+                .with_context(|| format!("creating database directory {}", parent.display()))?;
+            ensure_writable(parent)?;
+        }
+        // A database file copied in by another user (e.g. produced by
+        // `qr-import` as root) can sit in a writable directory yet be read-only.
+        if db.exists() {
+            std::fs::OpenOptions::new()
+                .write(true)
+                .open(&db)
+                .map_err(|e| not_writable(&db, &e))?;
+        }
     }
+    Ok(())
+}
+
+fn not_writable(path: &Path, err: &std::io::Error) -> anyhow::Error {
+    anyhow::anyhow!(
+        "{} is not writable by this process ({err}). If this is a bind-mounted \
+         host directory or a database file copied in from elsewhere, give the \
+         user that runs qr-ce write access to it. The official image runs as \
+         uid/gid 10001, so on the host: chown -R 10001:10001 <that path>",
+        path.display()
+    )
+}
+
+/// Prove `dir` is writable by creating and removing a probe file.
+fn ensure_writable(dir: &Path) -> anyhow::Result<()> {
+    let probe = dir.join(format!(".qr-write-test-{}", std::process::id()));
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&probe)
+        .map_err(|e| not_writable(dir, &e))?;
+    let _ = std::fs::remove_file(&probe);
     Ok(())
 }
 
@@ -250,6 +283,24 @@ mod tests {
         assert_eq!(e.bind_addr.port(), 9);
         assert_eq!(e.cache_dir(), PathBuf::from("/d/cache"));
         assert!(Env::from_lookup(|k| (k == "BIND_ADDR").then(|| "nope".into())).is_err());
+    }
+
+    #[test]
+    fn writable_check_passes_and_cleans_up_and_explains_failures() {
+        let d = tempfile::tempdir().unwrap();
+        ensure_writable(d.path()).unwrap();
+        assert_eq!(
+            std::fs::read_dir(d.path()).unwrap().count(),
+            0,
+            "probe removed"
+        );
+
+        // (Permission bits cannot be used here: tests may run as root.)
+        let err = ensure_writable(&d.path().join("missing"))
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("not writable"), "{err}");
+        assert!(err.contains("chown -R 10001:10001"), "{err}");
     }
 
     #[test]
