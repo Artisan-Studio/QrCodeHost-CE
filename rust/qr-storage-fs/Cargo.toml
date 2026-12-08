@@ -7,3 +7,9 @@ rust-version.workspace = true
 
 [dependencies]
 qr-core.workspace = true
+async-trait.workspace = true
+tokio = { version = "1", features = ["fs", "rt", "macros"] }
+hex = "0.4"
+
+[dev-dependencies]
+tempfile = "3"

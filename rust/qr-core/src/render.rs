@@ -5,18 +5,13 @@
 use serde::{Deserialize, Serialize};
 
 /// Error-correction level, as in the PHP app.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Ecc {
+    #[default]
     L,
     M,
     Q,
     H,
-}
-
-impl Default for Ecc {
-    fn default() -> Self {
-        Ecc::L
-    }
 }
 
 /// CE core supports PNG + SVG only (settled). jpg/gif/eps can be added
