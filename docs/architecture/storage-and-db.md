@@ -44,27 +44,41 @@ own sqlx target.
 
 ## Crate layout
 
+The crates are split across two repositories (see
+[`repo-structure.md`](./repo-structure.md)). The SQLite/filesystem
+backends are public (CE); the Postgres/object backends are private
+(hosted).
+
 ```
+# public repo (AGPL)
 qr-core/            # domain types + repository traits. Zero SQL. Zero sqlx.
 qr-db-sqlite/        # impl of the repository traits, backend = SQLite. Used by CE.
-qr-db-postgres/      # impl of the repository traits, backend = Postgres. Used by hosted.
 qr-storage-fs/       # Storage trait impl, local filesystem. Used by CE.
+
+# private repo (proprietary), depends on a pinned qr-core
+qr-db-postgres/      # impl of the repository traits, backend = Postgres. Used by hosted.
 qr-storage-object/   # Storage trait impl, S3-compatible object storage. Used by hosted.
 ```
 
 CE's binary depends on `qr-db-sqlite` + `qr-storage-fs`. The hosted
 binary depends on `qr-db-postgres` + `qr-storage-object`. Both depend on
-the same `qr-core`. Neither backend crate depends on the other.
+the same `qr-core`. Neither backend crate depends on the other, and the
+dependency direction between repos is strictly one-way: public never
+depends on private.
 
 ## Conformance, not duplication
 
 Because both backends implement the same trait, a single test suite
-runs against both:
+runs against both. Since the Postgres impl lives in the private repo and
+Rust's `tests/` dir is not importable across crates, the generic
+conformance functions live in a `pub`, feature-gated module in
+`qr-core` (see [`repo-structure.md`](./repo-structure.md)):
 
 ```
-qr-core/tests/repo_conformance.rs   # generic test fns, e.g. fn test_create_and_fetch<R: QrcodeRepository>(repo: R)
-qr-db-sqlite/tests/conformance.rs   # instantiates the suite against an in-memory SQLite repo
-qr-db-postgres/tests/conformance.rs # instantiates the suite against a testcontainers Postgres repo
+qr-core/src/test_support.rs         # pub, feature = "test-support"; generic fns like
+                                    #   fn test_create_and_fetch<R: QrcodeRepository>(repo: R)
+qr-db-sqlite/tests/conformance.rs   # (public repo) runs the suite against in-memory SQLite
+qr-db-postgres/tests/conformance.rs # (private repo) runs the suite against testcontainers Postgres
 ```
 
 This is what keeps "two backends" cheap instead of "two implementations
