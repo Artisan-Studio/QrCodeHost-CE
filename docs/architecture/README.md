@@ -29,6 +29,10 @@ contract the implementation will be checked against.
   roles, ownership, and load-balancer-safe server-side sessions. The
   largest net-new surface vs. the PHP app. Also records where the
   security-review fixes land.
+- [`qrcode-domain-model.md`](./qrcode-domain-model.md) — the QR codes
+  themselves: the dynamic/static split as one aggregate, the ~15 static
+  content types, render options, the renderer seam, derived/cached
+  images, and scan tracking.
 - `module-system.md` — *planned.* The `Module` trait: what a module
   contributes (routes, per-backend migrations, nav, config, lifecycle),
   and how CE-core vs. commercial modules are composed at compile time.
