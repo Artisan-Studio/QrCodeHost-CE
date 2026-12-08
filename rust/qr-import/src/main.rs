@@ -57,7 +57,9 @@ async fn real_main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     let source = MysqlSource::connect(&cli.mysql_url, cli.prefix.as_deref()).await?;
-    let target = open_target(&cli.sqlite_url).await?;
+    // Held until the end so a dry-run scratch directory outlives the run.
+    let plan = qr_import::plan_target(&cli.sqlite_url, cli.commit)?;
+    let target = open_target(&plan.url).await?;
     let have = target.target_contents().await?;
     if !have.is_empty() {
         bail!(

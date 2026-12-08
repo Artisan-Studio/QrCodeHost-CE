@@ -192,3 +192,95 @@ fn build_map(batch: &ImportBatch, report: &Report, outcome: &ImportOutcome) -> I
             .collect(),
     }
 }
+
+/// Where a run opens its target. A dry run against a database file that does
+/// not exist yet works in a throwaway directory instead, so it leaves nothing
+/// behind (opening the real path would create and migrate an empty database).
+/// A dry run against an existing file, or any `--commit`, uses the real path.
+/// The scratch directory is removed when this value is dropped.
+#[derive(Debug)]
+pub struct TargetPlan {
+    pub url: String,
+    scratch: Option<std::path::PathBuf>,
+}
+
+impl TargetPlan {
+    pub fn is_scratch(&self) -> bool {
+        self.scratch.is_some()
+    }
+}
+
+impl Drop for TargetPlan {
+    fn drop(&mut self) {
+        if let Some(dir) = &self.scratch {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+}
+
+pub fn plan_target(url: &str, commit: bool) -> std::io::Result<TargetPlan> {
+    let real = TargetPlan {
+        url: url.to_owned(),
+        scratch: None,
+    };
+    if commit {
+        return Ok(real);
+    }
+    match qr_ce::sqlite_path(url) {
+        Some(path) if !path.exists() => {
+            let nanos = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0);
+            let dir = std::env::temp_dir()
+                .join(format!("qr-import-dryrun-{}-{nanos}", std::process::id()));
+            std::fs::create_dir_all(&dir)?;
+            Ok(TargetPlan {
+                url: format!("sqlite://{}", dir.join("dryrun.db").display()),
+                scratch: Some(dir),
+            })
+        }
+        _ => Ok(real),
+    }
+}
+
+#[cfg(test)]
+mod target_plan_tests {
+    use super::*;
+
+    #[test]
+    fn dry_run_to_a_new_path_uses_scratch_and_leaves_nothing() {
+        let d = tempfile::tempdir().unwrap();
+        let wanted = d.path().join("new.db");
+        let url = format!("sqlite://{}", wanted.display());
+
+        let scratch_dir;
+        {
+            let plan = plan_target(&url, false).unwrap();
+            assert!(plan.is_scratch());
+            assert_ne!(plan.url, url);
+            scratch_dir = qr_ce::sqlite_path(&plan.url)
+                .unwrap()
+                .parent()
+                .unwrap()
+                .to_owned();
+            assert!(scratch_dir.exists());
+        }
+        assert!(!scratch_dir.exists(), "scratch dir removed on drop");
+        assert!(!wanted.exists(), "the real path was never created");
+    }
+
+    #[test]
+    fn commit_and_existing_files_use_the_real_path() {
+        let d = tempfile::tempdir().unwrap();
+        let wanted = d.path().join("x.db");
+        let url = format!("sqlite://{}", wanted.display());
+        let p = plan_target(&url, true).unwrap();
+        assert!(!p.is_scratch());
+        assert_eq!(p.url, url);
+
+        std::fs::write(&wanted, b"").unwrap();
+        let p = plan_target(&url, false).unwrap();
+        assert!(!p.is_scratch(), "an existing target is inspected in place");
+    }
+}

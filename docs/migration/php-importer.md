@@ -30,6 +30,14 @@ already **printed dynamic codes**, which must keep working.
   pass `--prefix` (`--prefix ""` for none).
 * Know the time zone of the PHP server (PHP `date()` wrote the timestamps
   in it). Default is `UTC`.
+* Text that is already garbled in MySQL stays garbled. The importer reads
+  what the database contains. If names such as `Jörg` show up as `JÃ¶rg` in
+  the dry-run report, the PHP app's connection charset did not match the
+  column charset when the data was written. That is a property of the old
+  data (it will look the same in the old app), not something the importer
+  introduces. Fix the source or accept it. When you load a SQL dump into a
+  scratch server to rehearse, pass `--default-character-set=utf8mb4` to the
+  `mysql`/`mariadb` client, or you will create exactly this problem yourself.
 
 ## Commands
 
@@ -207,6 +215,34 @@ WARNINGS (imported, but check):
 "Source ids" are the ids in the PHP tables (dynamic and static ids are
 separate). The JSON report lists every issue with `entity`, `kind`,
 `severity` (`warning` | `skipped`), `source_id` and message.
+
+## Running the migrated database in Docker
+
+The importer writes an ordinary SQLite file. To serve it from the official
+image, mount the directory that contains it at `/data`:
+
+```sh
+# 1. Import (as root or any user). Use a directory you will mount.
+qr-import --mysql-url mysql://qr_import:...@old-db:3306/qrcode \
+          --sqlite-url sqlite:///srv/qr/data/qrcode.db --commit
+
+# 2. The container runs as uid/gid 10001, not root. Give it the directory.
+chown -R 10001:10001 /srv/qr/data
+
+# 3. Run. No ADMIN_* needed if a Super user was imported.
+docker run -d --name qr -p 8080:8080 -v /srv/qr/data:/data \
+           -e BASE_URL=https://qr.example.com qr-ce:latest
+```
+
+If step 2 is skipped the container refuses to start and says so:
+`/data is not writable by this process ... chown -R 10001:10001 <that path>`.
+
+A dry run (no `--commit`) to a path that does not exist yet works in a
+temporary directory and leaves nothing behind.
+
+With the shipped `docker-compose.yml` (named volume `qr-data`), either copy
+the file into the volume once, or replace the volume line with a bind mount
+(`- /srv/qr/data:/data`).
 
 ## After the migration
 
