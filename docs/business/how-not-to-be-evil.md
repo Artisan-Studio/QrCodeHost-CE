@@ -35,9 +35,11 @@ and October 2026; many are vendor-written. Re-check before quoting them.
 
 ## Our rules
 
-1. **A printed code keeps working.** If a subscription lapses, dynamic codes
-   keep redirecting to their last target. What stops is editing, creating
-   and new analytics. The resolver never checks billing.
+1. **A printed code never stops working.** Throwing away printed material to
+   extract a payment is the market's worst habit. But a lapse cannot be
+   invisible either, or there is no reason to pay. So an unpaid account
+   gets an honest, escalating notice (see [The lapse ladder](#the-lapse-ladder)),
+   never a dead code. The account and its data are kept indefinitely.
 2. **No lock-in.** Codes can be exported, and a customer whose codes use
    their own domain can point that domain at a self-hosted Community Edition
    and keep every printed code working. Open core makes this real.
@@ -47,6 +49,43 @@ and October 2026; many are vendor-written. Re-check before quoting them.
    is handled by fair use and abuse review, not by metering honest users.
 5. **Static codes are actually static.** Free static codes encode the content
    directly and never pass through our servers.
+
+## The lapse ladder
+
+**Grace first.** Most lapses are an expired or declined card. While the
+payment processor retries (about two weeks), codes redirect normally and
+the owner is emailed. A deliberate cancellation skips the grace period.
+
+**Then the notice.** Scans land on a page shown to the person scanning:
+
+> **The subscription for this QR code is unpaid.**
+> We don't break printed codes, so you'll still get where you're going:
+> **example.com** in 8 seconds.
+> *Is this your code? Sign in to renew.*
+
+It says plainly that this is a billing problem, so nobody mistakes it for a
+fault in our service or theirs, without naming or shaming the owner. It
+always shows the destination domain, which doubles as a phishing safeguard.
+No ads, ever.
+
+| Time after grace ends | What a scan sees |
+|---|---|
+| Week 1 | Notice, auto-redirect after 3 s |
+| Week 2 | 8 s |
+| Week 3 | 15 s |
+| Week 4 | 30 s |
+| After ~30 days | Notice with a "Continue to example.com" button; no auto-redirect, indefinitely |
+
+- The owner is emailed when the ladder starts and at each step, and sees a
+  banner in the dashboard. Ideally they hear it from us, not their customers.
+- Scans keep counting, so a returning owner sees what the lapse cost them.
+- Paying again restores normal redirects immediately.
+- A lapsed Pro customer's **custom domain keeps being served** (with the
+  same notice); falling back to our domain would break their printed codes.
+- The account is read-only while lapsed: list, view and download work;
+  creating, editing and new analytics do not.
+- Leaving stays possible at any point: export, and point a custom domain at
+  a self-hosted CE (rule 2).
 
 ## The lineup
 
@@ -79,8 +118,8 @@ real extra is multiple users; that returns later as Teams.
   required, not optional.
 - **Custom domains carry support cost** (DNS help, certificates) even with
   the domain service doing the heavy lifting.
-- **Rule 1 has a cost**: lapsed accounts still consume redirect capacity.
-  We accept it; it is the product's reputation.
+- **Rule 1 has a cost**: lapsed accounts still consume redirect capacity and
+  certificate renewals. We accept it; it is the product's reputation.
 
 ## Sources
 
