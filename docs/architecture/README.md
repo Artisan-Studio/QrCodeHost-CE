@@ -33,11 +33,11 @@ contract the implementation will be checked against.
   themselves: the dynamic/static split as one aggregate, the ~15 static
   content types, render options, the renderer seam, derived/cached
   images, and scan tracking.
-- `module-system.md` — *planned.* The `Module` trait: what a module
-  contributes (routes, per-backend migrations, nav, config, lifecycle),
-  and how CE-core vs. commercial modules are composed at compile time.
-  To be written after 2–3 real modules exist, so the trait is extracted
-  from working code rather than guessed upfront.
+- [`module-system.md`](./module-system.md) — *provisional.* The minimum
+  `Module` trait and composer needed for the first vertical slice to
+  plug in: routes vs. public_routes, per-backend migrations, nav, shared
+  `AppState`, and compile-time composition. The *final* trait is still
+  extracted later from 2–3 real modules; this exists to build against.
 - `resolver.md` — *planned.* The public scan/redirect path: how
   `(host, identifier) -> target` resolution works in CE (same binary) vs.
   hosted (possibly a separate service), both calling into the same core.
