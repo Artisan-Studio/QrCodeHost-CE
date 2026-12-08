@@ -1,0 +1,34 @@
+# Single-service CE deployment. From the rust/ directory:
+#   ADMIN_USERNAME=admin ADMIN_PASSWORD='choose-a-strong-one' docker compose up -d --build
+services:
+  qr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: qr-ce:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - qr-data:/data
+    environment:
+      # First-run super user. Only used while the instance has no super
+      # user; there is no default password. Required on the first start.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Public URL used inside dynamic QR codes ({BASE_URL}/r/{identifier}).
+      BASE_URL: ${BASE_URL:-http://localhost:8080}
+      APP_NAME: ${APP_NAME:-Qrcode Generator}
+      # Set to true ONLY behind a reverse proxy that overwrites
+      # X-Forwarded-For / X-Forwarded-Proto.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # COOKIE_SECURE defaults to true when BASE_URL is https.
+      # COOKIE_SECURE: "true"
+      # SESSION_TTL_HOURS: 12
+      # SESSION_IDLE_TTL_MINUTES: 120
+      # REMEMBER_TTL_DAYS: 30
+      # RUST_LOG: info
+      # DATABASE_URL / DATA_DIR / BIND_ADDR / ASSET_DIR are preset in the image.
+
+volumes:
+  qr-data:
