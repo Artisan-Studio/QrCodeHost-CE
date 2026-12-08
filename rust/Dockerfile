@@ -12,8 +12,9 @@ RUN cargo build --release -p qr-ce
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --uid 10001 --home-dir /app --shell /usr/sbin/nologin qr \
-    && mkdir -p /app /data && chown qr:qr /data
+    && groupadd --system --gid 10001 qr \
+    && useradd --system --uid 10001 --gid 10001 --home-dir /app --shell /usr/sbin/nologin qr \
+    && mkdir -p /app /data && chown 10001:10001 /data
 WORKDIR /app
 COPY --from=build /src/target/release/qr-ce /usr/local/bin/qr-ce
 COPY qr-ce/assets /app/assets
