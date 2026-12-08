@@ -27,9 +27,7 @@ impl Identifier {
     /// Accepts only the characters we generate, so a hostile path segment
     /// can never reach a query as anything but a plain token.
     pub fn parse(s: &str) -> Option<Identifier> {
-        let ok = !s.is_empty()
-            && s.len() <= 32
-            && s.bytes().all(|b| Self::ALPHABET.contains(&b));
+        let ok = !s.is_empty() && s.len() <= 32 && s.bytes().all(|b| Self::ALPHABET.contains(&b));
         ok.then(|| Identifier(s.to_owned()))
     }
 }

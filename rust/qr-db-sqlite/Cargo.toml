@@ -7,3 +7,12 @@ rust-version.workspace = true
 
 [dependencies]
 qr-core.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+qr-core = { workspace = true, features = ["test-support"] }
+tokio.workspace = true
