@@ -58,3 +58,17 @@ system fonts.
 ## Tests
 
 `cargo test -p qr-ce`: the whole app in-process on a temp SQLite DB.
+
+## Old PHP URLs
+
+`LegacyPhpModule` permanently redirects (HTTP 308, GET only) the PHP app's
+page URLs so bookmarks survive a migration, keeping the query string:
+`users.php`, `user.php`, `index.php`, `login.php`, `dynamic_qrcodes.php`,
+`dynamic_qrcode.php?edit=true&id=N`, `static_qrcodes.php`, `static_qrcode.php`
+(`?type=wifi` maps to `/static_qrcode/new/wifi`). `logout.php` and
+`authenticate.php` redirect to `/` and `/login`.
+
+Not redirected, on purpose: `read.php?id=` is a real route (printed QR codes
+encode it), and POST endpoints (`authenticate.php`, `bulk_action.php`, form
+posts) cannot map onto the CSRF-protected handlers. Remove
+`LegacyPhpModule` from `modules()` if you do not want the redirects.

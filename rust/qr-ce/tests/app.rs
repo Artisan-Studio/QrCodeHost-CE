@@ -214,3 +214,51 @@ async fn full_flow_super_creates_member_who_is_limited() {
     assert_eq!(r.status(), 303);
     assert_eq!(send(&e, get("/", &mc)).await.status(), 303);
 }
+
+#[tokio::test]
+async fn legacy_php_urls_redirect_into_the_real_app() {
+    let e = start().await;
+
+    // An old bookmark is permanently redirected, query intact...
+    let r = send(&e, get("/users.php?search_str=bob&page=2", "")).await;
+    assert_eq!(r.status(), 308);
+    assert_eq!(
+        r.headers()[header::LOCATION],
+        "/users?search_str=bob&page=2"
+    );
+
+    // ...and the destination still enforces authentication: an old link is
+    // not a way around the login (and leaks no page content).
+    let r = send(&e, get("/users", "")).await;
+    assert_eq!(r.status(), 303);
+    assert_eq!(r.headers()[header::LOCATION], "/login");
+    assert!(!text(r).await.contains("Users"));
+
+    // Logged in, the old edit link lands on the real edit page.
+    let (cookie, _csrf) = login(&e, "admin", "admin-password-1").await;
+    let loc = send(&e, get("/user.php?edit=true&id=1", &cookie)).await;
+    assert_eq!(loc.status(), 308);
+    let target = loc.headers()[header::LOCATION].to_str().unwrap().to_owned();
+    assert_eq!(target, "/user?edit=true&id=1");
+    let page = send(&e, get(&target, &cookie)).await;
+    assert_eq!(page.status(), 200);
+
+    // The dashboard, list pages and the static-type picker map too.
+    for (old, new) in [
+        ("/index.php", "/"),
+        ("/dynamic_qrcodes.php", "/dynamic_qrcodes"),
+        ("/static_qrcodes.php", "/static_qrcodes"),
+        ("/static_qrcode.php?type=wifi", "/static_qrcode/new/wifi"),
+    ] {
+        let r = send(&e, get(old, &cookie)).await;
+        assert_eq!(r.status(), 308, "{old}");
+        assert_eq!(r.headers()[header::LOCATION], new, "{old}");
+        let dest = send(&e, get(new, &cookie)).await;
+        assert_eq!(dest.status(), 200, "{new} should render");
+    }
+
+    // read.php is a real resolver route, never a redirect: an unknown
+    // identifier is a 404, not a 308.
+    let r = send(&e, get("/read.php?id=ZZZZZZZZZZ", "")).await;
+    assert_eq!(r.status(), 404);
+}
