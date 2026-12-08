@@ -236,7 +236,7 @@ async fn list_page(
         (confirm_delete_modal(
             "delete-modal", del_action, "del_id", &page.auth.csrf_token,
             if dynamic {
-                "Are you sure you want to delete this row? Proceeding with the deletion it will no longer be possible to recover the unique identifier, and printed codes will stop working."
+                "Are you sure you want to delete this row? Proceeding with the deletion it will no longer be possible to recover the unique identifier, printed codes will stop working and the created QR code will be deleted from the server."
             } else {
                 "Are you sure you want to delete this row?"
             },

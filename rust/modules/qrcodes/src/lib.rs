@@ -69,17 +69,21 @@ impl Module for QrcodesModule {
 
     fn nav(&self) -> Vec<NavEntry> {
         vec![
-            NavEntry::new("Dynamic QR Codes", "/dynamic_qrcodes")
-                .icon("fa-qrcode")
+            NavEntry::new("List all", "/dynamic_qrcodes")
+                .icon("far fa-circle")
+                .group("Dynamic Qr codes", "fa-qrcode")
                 .order(20),
-            NavEntry::new("Add dynamic", "/dynamic_qrcode")
+            NavEntry::new("Add new", "/dynamic_qrcode")
                 .icon("far fa-circle")
+                .group("Dynamic Qr codes", "fa-qrcode")
                 .order(21),
-            NavEntry::new("Static QR Codes", "/static_qrcodes")
-                .icon("fa-qrcode")
-                .order(30),
-            NavEntry::new("Add static", "/static_qrcode")
+            NavEntry::new("List all", "/static_qrcodes")
                 .icon("far fa-circle")
+                .group("Static Qr codes", "fa-qrcode")
+                .order(30),
+            NavEntry::new("Add new", "/static_qrcode")
+                .icon("far fa-circle")
+                .group("Static Qr codes", "fa-qrcode")
                 .order(31),
         ]
     }

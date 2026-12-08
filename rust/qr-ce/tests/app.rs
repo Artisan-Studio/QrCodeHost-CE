@@ -294,3 +294,24 @@ async fn assets_are_served_from_the_binary_when_asset_dir_is_missing() {
         assert_eq!(r.status(), 404, "{p}");
     }
 }
+
+/// PHP parity: sidebar groups "Dynamic/Static Qr codes" as collapsible trees
+/// (List all / Add new); the group holding the current page is open.
+#[tokio::test]
+async fn sidebar_groups_are_trees_and_open_on_their_pages() {
+    let e = start().await;
+    let (cookie, _) = login(&e, "admin", "admin-password-1").await;
+    let home = text(send(&e, get("/", &cookie)).await).await;
+    assert_eq!(home.matches("has-treeview").count(), 2, "{home}");
+    assert!(!home.contains("menu-open"));
+    for t in ["Dynamic Qr codes", "Static Qr codes", "List all", "Add new"] {
+        assert!(home.contains(t), "{t}");
+    }
+    let page = text(send(&e, get("/dynamic_qrcodes", &cookie)).await).await;
+    assert_eq!(page.matches("menu-open").count(), 1);
+    let at = page.find("menu-open").unwrap();
+    assert!(page[at..].contains("Dynamic Qr codes"));
+    let page = text(send(&e, get("/static_qrcode", &cookie)).await).await;
+    let at = page.find("menu-open").unwrap();
+    assert!(page[at..at + 400].contains("Static Qr codes"));
+}

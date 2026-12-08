@@ -19,6 +19,9 @@ pub struct NavEntry {
     pub order: i32,
     /// Hidden unless the actor's role is at least this (Super > Admin > Member).
     pub required_role: Option<Role>,
+    /// Collapsible sidebar group `(label, icon)`. Entries sharing a group
+    /// label are rendered together as a tree, at the position of the first.
+    pub group: Option<(String, String)>,
 }
 
 impl NavEntry {
@@ -29,6 +32,7 @@ impl NavEntry {
             icon: None,
             order: 100,
             required_role: None,
+            group: None,
         }
     }
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
@@ -37,6 +41,10 @@ impl NavEntry {
     }
     pub fn order(mut self, order: i32) -> Self {
         self.order = order;
+        self
+    }
+    pub fn group(mut self, label: impl Into<String>, icon: impl Into<String>) -> Self {
+        self.group = Some((label.into(), icon.into()));
         self
     }
     pub fn required_role(mut self, role: Role) -> Self {

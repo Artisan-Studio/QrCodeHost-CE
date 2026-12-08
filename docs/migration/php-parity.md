@@ -34,8 +34,11 @@ choice (almost all are security or architecture fixes); everything under
 
 ## Open gaps
 
-1. **Scan graph semantics.** PHP plots, per day, the scans of codes *created* that day (it has no scan log). Rust plots scan *events* per day, which is what the chart is meant to show, but migrated data has no events, so history before the migration is flat zero. "Total Scans" uses the counter and is correct. Decide: keep, or port PHP's behaviour for the chart.
-2. **Sidebar** is a flat list; PHP groups "Dynamic Qr codes" / "Static Qr codes" as collapsible trees (List all / Add new). Needs a `parent`/group on `NavEntry`; best done with the Module-trait extraction.
-3. **Users link** is hidden for non-supers (PHP showed it and bounced them with a flash message).
-4. **Delete-confirmation copy** for dynamic codes (PHP warns the identifier is lost forever) was not carried over.
-5. **Static codes created before migration** keep a degraded payload for vCard/event (see `php-importer.md`).
+1. **Users link** is hidden for non-supers (PHP showed it and bounced them with a flash message).
+2. **Static codes created before migration** keep a degraded payload for vCard/event (see `php-importer.md`).
+
+## Decided
+
+- **Scan graph** plots scan *events* per day (kept deliberately). Migrated history has no events, so the graph starts at the migration date; "Total Scans" uses the counter and is complete.
+- **Sidebar** groups Dynamic / Static codes as collapsible trees (List all / Add new), via `NavEntry::group`.
+- **Delete warning** on the dynamic list carries PHP's wording (identifier unrecoverable, printed codes stop working, image deleted).

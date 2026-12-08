@@ -123,6 +123,58 @@ fn is_active(path: &str, href: &str) -> bool {
             .unwrap_or(false)
 }
 
+enum SidebarItem<'a> {
+    Single(&'a NavEntry),
+    Group {
+        label: &'a str,
+        icon: &'a str,
+        entries: Vec<&'a NavEntry>,
+    },
+}
+
+/// Role-filtered nav entries, with grouped ones gathered under a single
+/// tree node placed where the group's first entry sorts.
+fn sidebar_items<'a>(ctx: &'a PageContext) -> Vec<SidebarItem<'a>> {
+    let mut out: Vec<SidebarItem<'a>> = Vec::new();
+    for e in ctx.nav.iter().filter(|e| {
+        e.required_role
+            .map(|r| role_satisfies(ctx.auth.ctx.role, r))
+            .unwrap_or(true)
+    }) {
+        match &e.group {
+            None => out.push(SidebarItem::Single(e)),
+            Some((label, icon)) => {
+                let existing = out.iter_mut().find_map(|i| match i {
+                    SidebarItem::Group {
+                        label: l, entries, ..
+                    } if *l == label.as_str() => Some(entries),
+                    _ => None,
+                });
+                match existing {
+                    Some(entries) => entries.push(e),
+                    None => out.push(SidebarItem::Group {
+                        label,
+                        icon,
+                        entries: vec![e],
+                    }),
+                }
+            }
+        }
+    }
+    out
+}
+
+fn nav_link(ctx: &PageContext, e: &NavEntry) -> Markup {
+    html! {
+        li class="nav-item" {
+            a href=(e.href) class={"nav-link" @if is_active(&ctx.path, &e.href) { " active" }} {
+                i class={"nav-icon " (icon_class(e.icon.as_deref().unwrap_or("far fa-circle")))} {}
+                p { (e.label) }
+            }
+        }
+    }
+}
+
 fn sidebar(ctx: &PageContext) -> Markup {
     html! {
         aside class="main-sidebar sidebar-dark-primary elevation-4" {
@@ -133,11 +185,20 @@ fn sidebar(ctx: &PageContext) -> Markup {
             div class="sidebar" {
                 nav class="mt-2" {
                     ul class="nav nav-pills nav-sidebar flex-column nav-legacy" role="menu" data-accordion="false" {
-                        @for e in ctx.nav.iter().filter(|e| e.required_role.map(|r| role_satisfies(ctx.auth.ctx.role, r)).unwrap_or(true)) {
-                            li class="nav-item" {
-                                a href=(e.href) class={"nav-link" @if is_active(&ctx.path, &e.href) { " active" }} {
-                                    i class={"nav-icon " (icon_class(e.icon.as_deref().unwrap_or("far fa-circle")))} {}
-                                    p { (e.label) }
+                        @for item in sidebar_items(ctx) {
+                            @match item {
+                                SidebarItem::Single(e) => { (nav_link(ctx, e)) }
+                                SidebarItem::Group { label, icon, entries } => {
+                                    @let open = entries.iter().any(|e| is_active(&ctx.path, &e.href));
+                                    li class={"nav-item has-treeview" @if open { " menu-open" }} {
+                                        a href="#" class={"nav-link" @if open { " active" }} {
+                                            i class={"nav-icon " (icon_class(icon))} {}
+                                            p { (label) i class="right fas fa-angle-left" {} }
+                                        }
+                                        ul class="nav nav-treeview" {
+                                            @for e in entries { (nav_link(ctx, e)) }
+                                        }
+                                    }
                                 }
                             }
                         }
