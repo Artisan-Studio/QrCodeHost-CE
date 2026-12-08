@@ -133,11 +133,11 @@ variant's fields — 15 wildly different field sets cannot be typed
 columns, and JSON keeps the structured input editable (unlike storing
 only the rendered payload string).
 
-Feature-parity note (not blocking): **Skype** (`skype:` is largely
-defunct) and **Paypal** (PayPal's hosted-button URLs have shifted over
-the years) are the two variants I'd flag for a product review — carried
-for parity, but worth confirming they still scan to something useful
-before we spend effort porting their exact formats.
+Feature-parity note: **Skype** (`skype:` is largely defunct) and
+**Paypal** (PayPal's hosted-button URLs have shifted over the years)
+will both be ported as-is for backwards compatibility with existing
+PHP-app data and printed codes, even though their real-world usefulness
+is questionable today.
 
 ## Render options and formats
 
@@ -152,13 +152,12 @@ pub struct RenderOptions {
 }
 ```
 
-**Format decision (needs your nod):** the PHP app supports
-png/jpg/gif/svg/eps, and the gif/jpg/eps paths needed Imagick (a heavy
-dependency). I recommend **CE core supports PNG + SVG only** — they
-cover every real use (raster + infinitely scalable vector), need no
-Imagick, and are trivial with the `qrcode` + `image` crates. The
-renderer is behind a trait, so jpg/gif/eps can be added later if a
-customer actually needs them, without committing to the sprawl now.
+**Format decision (settled): CE core supports PNG + SVG only.** The PHP
+app supported png/jpg/gif/svg/eps, with gif/jpg/eps needing Imagick (a
+heavy dependency). PNG + SVG cover every real use (raster + infinitely
+scalable vector), need no Imagick, and are trivial with the `qrcode` +
+`image` crates. The renderer is behind a trait, so jpg/gif/eps can be
+added later if a customer actually needs them, without the sprawl now.
 
 ## The renderer is a pure, swappable service
 
@@ -208,11 +207,10 @@ with the `scan_count` on the dynamic row kept as a denormalized
 convenience counter. This makes the dashboard honest and opens real
 analytics.
 
-Cost: the resolver is the hot path, so each scan becomes an insert. For
-V1 a synchronous insert is fine; at hosted scale we can move scan
-ingestion off the request path (queue/batch) without changing the model.
-Flagging it as a decision: **single counter (cheap, no history)** vs.
-**event log (history, slightly heavier hot path)** — I lean event log.
+**Settled: event log.** The resolver is the hot path, so each scan
+becomes an insert. For V1 a synchronous insert is fine; at hosted scale
+we can move scan ingestion off the request path (queue/batch) without
+changing the model.
 
 ## Editing semantics
 
@@ -248,12 +246,13 @@ QR-code analogue of the login flow's single pre-tenant lookup.
 - Image is derived/cached, keyed by content hash; DB row is truth.
 - Identifier generation is CSPRNG/base62, unique within resolving scope.
 - Dynamic image is guaranteed stable across target/state edits.
+- **Formats: PNG + SVG only** for CE core (jpg/gif/eps can be added
+  behind the renderer later if needed).
+- **Scan tracking: append-only event log** + denormalized counter.
+- **Skype and Paypal are ported as-is** for backwards compatibility.
 
 ## Open questions
 
-- **Formats:** confirm PNG + SVG only for CE core (recommended).
-- **Scan tracking:** confirm event log vs. single counter (I lean event
-  log).
-- **Skype / Paypal variants:** confirm they're worth porting as-is.
 - Exact vCard version (3.0 vs 4.0) and whether `photo` is a URL or
-  embedded — affects payload size and scannability; deferred to porting.
+  embedded — affects payload size and scannability. Agreed to defer this
+  to the porting stage.
