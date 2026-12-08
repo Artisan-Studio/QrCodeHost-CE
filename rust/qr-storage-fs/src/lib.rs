@@ -31,10 +31,7 @@ impl FsArtifactStorage {
     fn path_for(&self, ctx: &TenantContext, key: &ArtifactKey) -> Result<(PathBuf, PathBuf)> {
         let k = Self::validate(key)?;
         // i64 Display yields only digits (and a leading '-'), never a separator.
-        let dir = self
-            .root
-            .join(ctx.tenant_id.to_string())
-            .join(&k[0..2]);
+        let dir = self.root.join(ctx.tenant_id.to_string()).join(&k[0..2]);
         let file = dir.join(k);
         Ok((dir, file))
     }
@@ -81,7 +78,11 @@ mod tests {
     use qr_core::{Role, TenantId, UserId};
 
     fn ctx(t: i64) -> TenantContext {
-        TenantContext { tenant_id: TenantId(t), actor: UserId(1), role: Role::Member }
+        TenantContext {
+            tenant_id: TenantId(t),
+            actor: UserId(1),
+            role: Role::Member,
+        }
     }
     fn key(c: char) -> ArtifactKey {
         ArtifactKey(c.to_string().repeat(64))
@@ -114,8 +115,14 @@ mod tests {
         ];
         for b in bad {
             let k = ArtifactKey(b);
-            assert!(matches!(s.get_cached(&ctx(1), &k).await, Err(Error::Invalid(_))));
-            assert!(matches!(s.put_cached(&ctx(1), &k, b"x").await, Err(Error::Invalid(_))));
+            assert!(matches!(
+                s.get_cached(&ctx(1), &k).await,
+                Err(Error::Invalid(_))
+            ));
+            assert!(matches!(
+                s.put_cached(&ctx(1), &k, b"x").await,
+                Err(Error::Invalid(_))
+            ));
         }
     }
 

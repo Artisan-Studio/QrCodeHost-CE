@@ -105,7 +105,13 @@ fn render_svg(code: &QrCode, opts: &RenderOptions) -> String {
                 while x < w && colors[y * w + x] == Color::Dark {
                     x += 1;
                 }
-                path.push_str(&format!("M{},{}h{}v1h-{}z", start + q, y + q, x - start, x - start));
+                path.push_str(&format!(
+                    "M{},{}h{}v1h-{}z",
+                    start + q,
+                    y + q,
+                    x - start,
+                    x - start
+                ));
             } else {
                 x += 1;
             }
@@ -155,7 +161,10 @@ mod tests {
     #[test]
     fn png_magic_and_dimensions() {
         for size in [100u16, 137, 300, 1000] {
-            let o = RenderOptions { size_px: size, ..opts() };
+            let o = RenderOptions {
+                size_px: size,
+                ..opts()
+            };
             let b = QrCodeRenderer.render("hello", &o).unwrap();
             assert_eq!(&b[..8], b"\x89PNG\r\n\x1a\n");
             let img = decode(&b);
@@ -166,7 +175,11 @@ mod tests {
     #[test]
     fn quiet_zone_pixel_is_background() {
         let o = RenderOptions {
-            background: Rgb { r: 10, g: 200, b: 30 },
+            background: Rgb {
+                r: 10,
+                g: 200,
+                b: 30,
+            },
             foreground: Rgb { r: 250, g: 0, b: 0 },
             size_px: 200,
             ..opts()
@@ -180,8 +193,16 @@ mod tests {
     fn svg_output() {
         let o = RenderOptions {
             format: ImageFormat::Svg,
-            foreground: Rgb { r: 0x12, g: 0x34, b: 0x56 },
-            background: Rgb { r: 0xab, g: 0xcd, b: 0xef },
+            foreground: Rgb {
+                r: 0x12,
+                g: 0x34,
+                b: 0x56,
+            },
+            background: Rgb {
+                r: 0xab,
+                g: 0xcd,
+                b: 0xef,
+            },
             ..opts()
         };
         let s = String::from_utf8(QrCodeRenderer.render("hello", &o).unwrap()).unwrap();
@@ -202,10 +223,25 @@ mod tests {
         let variants = [
             RenderOptions { ecc: Ecc::H, ..o },
             RenderOptions { size_px: 101, ..o },
-            RenderOptions { foreground: Rgb { r: 1, ..o.foreground }, ..o },
-            RenderOptions { background: Rgb { b: 1, ..o.background }, ..o },
+            RenderOptions {
+                foreground: Rgb {
+                    r: 1,
+                    ..o.foreground
+                },
+                ..o
+            },
+            RenderOptions {
+                background: Rgb {
+                    b: 1,
+                    ..o.background
+                },
+                ..o
+            },
             RenderOptions { quiet_zone: 3, ..o },
-            RenderOptions { format: ImageFormat::Svg, ..o },
+            RenderOptions {
+                format: ImageFormat::Svg,
+                ..o
+            },
         ];
         for v in variants {
             assert_ne!(k, artifact_key("x", &v));
@@ -231,7 +267,12 @@ mod tests {
         ];
         for p in &payloads {
             for ecc in [Ecc::L, Ecc::M, Ecc::Q, Ecc::H] {
-                let o = RenderOptions { ecc, size_px: 600, quiet_zone: 4, ..opts() };
+                let o = RenderOptions {
+                    ecc,
+                    size_px: 600,
+                    quiet_zone: 4,
+                    ..opts()
+                };
                 let img = decode(&QrCodeRenderer.render(p, &o).unwrap());
                 let luma = image::DynamicImage::ImageRgb8(img).to_luma8();
                 let mut prep = rqrr::PreparedImage::prepare(luma);
