@@ -1,0 +1,129 @@
+//! Central configuration. V1 uses one `Config` that every module reads
+//! (module-declared config sections are explicitly deferred).
+//!
+//! Environment variable names stay compatible with the PHP app's
+//! `config/environment.php` where a counterpart exists (`BASE_URL`).
+
+use std::path::PathBuf;
+use std::time::Duration;
+
+#[derive(Debug, Clone)]
+pub struct Config {
+    /// Name shown in the navbar/brand/title. Env `APP_NAME`.
+    pub app_name: String,
+    /// Public base URL of the platform / resolver, no trailing slash needed.
+    /// Dynamic QR payloads are `{base_url}/{identifier}`. Env `BASE_URL`.
+    pub base_url: String,
+    /// Set the `Secure` attribute on session/remember cookies. Env
+    /// `COOKIE_SECURE` (true/false); default: true iff `base_url` is https.
+    pub cookie_secure: bool,
+    /// Absolute session lifetime. Env `SESSION_TTL_HOURS` (default 12).
+    pub session_ttl: Duration,
+    /// A session unused for longer than this is dead even if not yet
+    /// absolutely expired. Env `SESSION_IDLE_TTL_MINUTES` (default 120).
+    pub session_idle_ttl: Duration,
+    /// Remember-me lifetime, sliding (re-armed on every rotation). Env
+    /// `REMEMBER_TTL_DAYS` (default 30, as in the PHP app).
+    pub remember_ttl: Duration,
+    /// Honour `X-Forwarded-For` / `X-Forwarded-Proto`. ONLY set when every
+    /// request really arrives through a proxy that overwrites those
+    /// headers; otherwise clients can spoof their IP. Env `TRUST_PROXY`.
+    pub trust_proxy: bool,
+    /// Directory holding `plugins/` and `dist/` (the AdminLTE assets).
+    /// Env `ASSET_DIR` (default `./assets`).
+    pub asset_dir: PathBuf,
+    /// URL of the htmx script tag. Env `HTMX_SRC`
+    /// (default `/dist/js/htmx.min.js`, i.e. `{asset_dir}/dist/js/htmx.min.js`).
+    pub htmx_src: String,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config {
+            app_name: "Qrcode Generator".into(),
+            base_url: "http://localhost".into(),
+            cookie_secure: false,
+            session_ttl: Duration::from_secs(12 * 3600),
+            session_idle_ttl: Duration::from_secs(120 * 60),
+            remember_ttl: Duration::from_secs(30 * 86400),
+            trust_proxy: false,
+            asset_dir: PathBuf::from("./assets"),
+            htmx_src: "/dist/js/htmx.min.js".into(),
+        }
+    }
+}
+
+fn parse_bool(s: &str) -> Option<bool> {
+    match s.trim().to_ascii_lowercase().as_str() {
+        "1" | "true" | "yes" | "on" => Some(true),
+        "0" | "false" | "no" | "off" => Some(false),
+        _ => None,
+    }
+}
+
+impl Config {
+    /// Load from the process environment.
+    pub fn from_env() -> Config {
+        Config::from_lookup(|k| std::env::var(k).ok())
+    }
+
+    /// Load from an arbitrary key lookup (testable without touching the
+    /// process environment). Unset/unparseable values fall back to defaults.
+    pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Config {
+        let d = Config::default();
+        let get = |k: &str| get(k).filter(|v| !v.trim().is_empty());
+        let base_url = get("BASE_URL")
+            .map(|u| u.trim_end_matches('/').to_owned())
+            .unwrap_or(d.base_url);
+        let secure_default = base_url.starts_with("https://");
+        let num = |k: &str| get(k).and_then(|v| v.trim().parse::<u64>().ok());
+        Config {
+            app_name: get("APP_NAME").unwrap_or(d.app_name),
+            cookie_secure: get("COOKIE_SECURE")
+                .and_then(|v| parse_bool(&v))
+                .unwrap_or(secure_default),
+            session_ttl: num("SESSION_TTL_HOURS")
+                .map(|h| Duration::from_secs(h * 3600))
+                .unwrap_or(d.session_ttl),
+            session_idle_ttl: num("SESSION_IDLE_TTL_MINUTES")
+                .map(|m| Duration::from_secs(m * 60))
+                .unwrap_or(d.session_idle_ttl),
+            remember_ttl: num("REMEMBER_TTL_DAYS")
+                .map(|d| Duration::from_secs(d * 86400))
+                .unwrap_or(d.remember_ttl),
+            trust_proxy: get("TRUST_PROXY")
+                .and_then(|v| parse_bool(&v))
+                .unwrap_or(d.trust_proxy),
+            asset_dir: get("ASSET_DIR").map(PathBuf::from).unwrap_or(d.asset_dir),
+            htmx_src: get("HTMX_SRC").unwrap_or(d.htmx_src),
+            base_url,
+        }
+    }
+
+    pub(crate) fn chrono(d: Duration) -> chrono::Duration {
+        chrono::Duration::from_std(d).unwrap_or_else(|_| chrono::Duration::days(365))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn env_lookup_and_defaults() {
+        let c = Config::from_lookup(|k| match k {
+            "BASE_URL" => Some("https://qr.example.com/".into()),
+            "TRUST_PROXY" => Some("true".into()),
+            "REMEMBER_TTL_DAYS" => Some("7".into()),
+            "SESSION_TTL_HOURS" => Some("bogus".into()),
+            _ => None,
+        });
+        assert_eq!(c.base_url, "https://qr.example.com");
+        assert!(c.cookie_secure, "https base_url implies secure cookies");
+        assert!(c.trust_proxy);
+        assert_eq!(c.remember_ttl, Duration::from_secs(7 * 86400));
+        assert_eq!(c.session_ttl, Config::default().session_ttl);
+        let d = Config::from_lookup(|_| None);
+        assert!(!d.cookie_secure);
+    }
+}

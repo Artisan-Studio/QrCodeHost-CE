@@ -164,8 +164,22 @@ pub struct VCardFields {
 impl VCardFields {
     pub fn payload(&self) -> String {
         let VCardFields {
-            full_name, nickname, email, website, phone, home_phone, work_phone, company,
-            role, categories, note, photo, address, city, post_code, state,
+            full_name,
+            nickname,
+            email,
+            website,
+            phone,
+            home_phone,
+            work_phone,
+            company,
+            role,
+            categories,
+            note,
+            photo,
+            address,
+            city,
+            post_code,
+            state,
         } = self;
         let mut l: Vec<String> = vec!["BEGIN:VCARD".into(), "VERSION:3.0".into()];
         l.push(format!("N:{};;;;", escape_vcard(full_name)));
@@ -214,9 +228,15 @@ impl VCardFields {
             l.push(format!("NOTE:{}", escape_vcard(note)));
         }
         if let Some(ty) = photo_type(photo) {
-            l.push(format!("PHOTO;VALUE=uri;TYPE={ty}:{}", escape_vcard_uri(photo)));
+            l.push(format!(
+                "PHOTO;VALUE=uri;TYPE={ty}:{}",
+                escape_vcard_uri(photo)
+            ));
         }
-        if [address, city, post_code, state].iter().any(|s| !s.is_empty()) {
+        if [address, city, post_code, state]
+            .iter()
+            .any(|s| !s.is_empty())
+        {
             // ADR: pobox;ext;street;locality;region;code;country
             l.push(format!(
                 "ADR:;;{};{};{};{};",
@@ -352,18 +372,28 @@ impl StaticContent {
                 }
                 required("message", message)
             }
-            StaticContent::Phone { country_code, phone_number } => {
-                check_phone(country_code, phone_number)
-            }
-            StaticContent::Sms { country_code, phone_number, message } => {
+            StaticContent::Phone {
+                country_code,
+                phone_number,
+            } => check_phone(country_code, phone_number),
+            StaticContent::Sms {
+                country_code,
+                phone_number,
+                message,
+            } => {
                 check_phone(country_code, phone_number)?;
                 required("message", message)
             }
-            StaticContent::Whatsapp { country_code, phone_number, .. } => {
-                check_phone(country_code, phone_number)
-            }
+            StaticContent::Whatsapp {
+                country_code,
+                phone_number,
+                ..
+            } => check_phone(country_code, phone_number),
             StaticContent::Skype { skype_username } => required("skype_username", skype_username),
-            StaticContent::Location { latitude, longitude } => {
+            StaticContent::Location {
+                latitude,
+                longitude,
+            } => {
                 if !latitude.is_finite() || !(-90.0..=90.0).contains(latitude) {
                     return invalid("latitude: must be between -90 and 90");
                 }
@@ -373,7 +403,12 @@ impl StaticContent {
                 Ok(())
             }
             StaticContent::VCard(v) => {
-                let VCardFields { full_name, phone, photo, .. } = &**v;
+                let VCardFields {
+                    full_name,
+                    phone,
+                    photo,
+                    ..
+                } = &**v;
                 required("full_name", full_name)?;
                 required("phone", phone)?;
                 if !photo.is_empty() && photo_type(photo).is_none() {
@@ -381,7 +416,13 @@ impl StaticContent {
                 }
                 Ok(())
             }
-            StaticContent::Event { title, start, end, timezone, .. } => {
+            StaticContent::Event {
+                title,
+                start,
+                end,
+                timezone,
+                ..
+            } => {
                 required("title", title)?;
                 let s = parse_local(start)
                     .ok_or_else(|| Error::Invalid("start: expected 'YYYY-MM-DD HH:MM'".into()))?;
@@ -396,14 +437,23 @@ impl StaticContent {
                 Ok(())
             }
             StaticContent::Bookmark { url, .. } => required("url", url),
-            StaticContent::Wifi { encryption, ssid, .. } => {
+            StaticContent::Wifi {
+                encryption, ssid, ..
+            } => {
                 required("ssid", ssid)?;
                 match encryption.as_str() {
                     "" | "WPA" | "WEP" | "nopass" => Ok(()),
                     _ => invalid("encryption: must be WPA, WEP or empty"),
                 }
             }
-            StaticContent::Paypal { payment_type, email, item_name, amount, currency, .. } => {
+            StaticContent::Paypal {
+                payment_type,
+                email,
+                item_name,
+                amount,
+                currency,
+                ..
+            } => {
                 if !matches!(payment_type.as_str(), "_click" | "_cart" | "_donations") {
                     return invalid("payment_type: must be _click, _cart or _donations");
                 }
@@ -412,19 +462,29 @@ impl StaticContent {
                 check_amount(amount)?;
                 required("currency", currency)
             }
-            StaticContent::Bitcoin { address, amount, .. } => {
+            StaticContent::Bitcoin {
+                address, amount, ..
+            } => {
                 required("address", address)?;
                 if !address.chars().all(|c| c.is_ascii_alphanumeric()) {
                     return invalid("address: must be alphanumeric");
                 }
                 check_amount(amount)
             }
-            StaticContent::TwoFa { algorithm, secret, label, .. } => {
+            StaticContent::TwoFa {
+                algorithm,
+                secret,
+                label,
+                ..
+            } => {
                 if !matches!(algorithm.as_str(), "totp" | "hotp") {
                     return invalid("algorithm: must be totp or hotp");
                 }
                 required("secret", secret)?;
-                if !secret.chars().all(|c| matches!(c, 'A'..='Z' | 'a'..='z' | '2'..='7' | '=')) {
+                if !secret
+                    .chars()
+                    .all(|c| matches!(c, 'A'..='Z' | 'a'..='z' | '2'..='7' | '='))
+                {
                     return invalid("secret: must be base32 (A-Z, 2-7)");
                 }
                 required("label", label)
@@ -435,7 +495,15 @@ impl StaticContent {
     // ---- iCalendar ------------------------------------------------------
 
     fn event_payload(&self) -> String {
-        let StaticContent::Event { title, start, end, timezone, location, description, url } = self
+        let StaticContent::Event {
+            title,
+            start,
+            end,
+            timezone,
+            location,
+            description,
+            url,
+        } = self
         else {
             unreachable!()
         };
@@ -467,7 +535,10 @@ impl StaticContent {
             lines.push(fold_ical(&format!("LOCATION:{}", escape_ical(location))));
         }
         if !description.is_empty() {
-            lines.push(fold_ical(&format!("DESCRIPTION:{}", escape_ical(description))));
+            lines.push(fold_ical(&format!(
+                "DESCRIPTION:{}",
+                escape_ical(description)
+            )));
         }
         lines.push(format!("DTSTART:{dtstart}"));
         lines.push(format!("DTEND:{dtend}"));
@@ -502,7 +573,10 @@ fn check_phone(cc: &str, number: &str) -> Result<(), Error> {
         return invalid("country_code: digits only");
     }
     required("phone_number", number)?;
-    if !number.chars().all(|c| c.is_ascii_digit() || " -().".contains(c)) {
+    if !number
+        .chars()
+        .all(|c| c.is_ascii_digit() || " -().".contains(c))
+    {
         return invalid("phone_number: invalid characters");
     }
     Ok(())
@@ -610,9 +684,14 @@ fn fold_ical(line: &str) -> String {
 
 fn parse_local(s: &str) -> Option<NaiveDateTime> {
     let s = s.trim();
-    ["%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"]
-        .iter()
-        .find_map(|f| NaiveDateTime::parse_from_str(s, f).ok())
+    [
+        "%Y-%m-%d %H:%M",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%dT%H:%M",
+        "%Y-%m-%dT%H:%M:%S",
+    ]
+    .iter()
+    .find_map(|f| NaiveDateTime::parse_from_str(s, f).ok())
 }
 
 /// Local time in `tz` -> UTC `YYYYMMDDTHHMMSSZ`. If the time cannot be parsed
@@ -651,7 +730,9 @@ mod tests {
 
     #[test]
     fn text() {
-        let c = StaticContent::Text { text: s("hello\nworld") };
+        let c = StaticContent::Text {
+            text: s("hello\nworld"),
+        };
         assert_eq!(c.content_type(), "text");
         assert_eq!(c.payload(), "hello\nworld");
         assert!(c.validate().is_ok());
@@ -665,15 +746,25 @@ mod tests {
             subject: s("Hi; there"),
             message: s("x:y,z"),
         };
-        assert_eq!(c.payload(), r"MATMSG:TO:a@b.com;SUB:Hi\; there;BODY:x\:y\,z;;");
+        assert_eq!(
+            c.payload(),
+            r"MATMSG:TO:a@b.com;SUB:Hi\; there;BODY:x\:y\,z;;"
+        );
         assert!(c.validate().is_ok());
-        let bad = StaticContent::Email { email: s("nope"), subject: s(""), message: s("m") };
+        let bad = StaticContent::Email {
+            email: s("nope"),
+            subject: s(""),
+            message: s("m"),
+        };
         assert!(bad.validate().is_err());
     }
 
     #[test]
     fn phone_sms_whatsapp() {
-        let p = StaticContent::Phone { country_code: s("44"), phone_number: s("7911123456") };
+        let p = StaticContent::Phone {
+            country_code: s("44"),
+            phone_number: s("7911123456"),
+        };
         assert_eq!(p.payload(), "TEL:447911123456");
         assert!(p.validate().is_ok());
         let sms = StaticContent::Sms {
@@ -687,22 +778,48 @@ mod tests {
             phone_number: s("5551234"),
             message: s("a b&c=d/é"),
         };
-        assert_eq!(wa.payload(), "https://wa.me/15551234?text=a%20b%26c%3Dd%2F%C3%A9");
-        assert!(StaticContent::Phone { country_code: s("+1"), phone_number: s("1") }
-            .validate()
-            .is_err());
+        assert_eq!(
+            wa.payload(),
+            "https://wa.me/15551234?text=a%20b%26c%3Dd%2F%C3%A9"
+        );
+        assert!(StaticContent::Phone {
+            country_code: s("+1"),
+            phone_number: s("1")
+        }
+        .validate()
+        .is_err());
     }
 
     #[test]
     fn skype_and_location() {
-        let k = StaticContent::Skype { skype_username: s("live:bob") };
+        let k = StaticContent::Skype {
+            skype_username: s("live:bob"),
+        };
         assert_eq!(k.payload(), "skype:live:bob?call");
-        let l = StaticContent::Location { latitude: 40.7127753, longitude: -74.0059728 };
+        let l = StaticContent::Location {
+            latitude: 40.7127753,
+            longitude: -74.0059728,
+        };
         assert_eq!(l.payload(), "GEO:40.7127753,-74.0059728;");
         assert!(l.validate().is_ok());
-        assert!(StaticContent::Location { latitude: 91.0, longitude: 0.0 }.validate().is_err());
-        assert!(StaticContent::Location { latitude: 0.0, longitude: 181.0 }.validate().is_err());
-        assert!(StaticContent::Location { latitude: f64::NAN, longitude: 0.0 }.validate().is_err());
+        assert!(StaticContent::Location {
+            latitude: 91.0,
+            longitude: 0.0
+        }
+        .validate()
+        .is_err());
+        assert!(StaticContent::Location {
+            latitude: 0.0,
+            longitude: 181.0
+        }
+        .validate()
+        .is_err());
+        assert!(StaticContent::Location {
+            latitude: f64::NAN,
+            longitude: 0.0
+        }
+        .validate()
+        .is_err());
     }
 
     fn vcard() -> StaticContent {
@@ -795,7 +912,9 @@ PHOTO;VALUE=uri;TYPE=PNG:https://x.com/p.PNG\nADR:;;1 Main St;NYC;NY;10001;\nEND
         assert!(lines.contains(&"LOCATION:Hall\\nA"));
         assert!(!lines.iter().any(|l| l.starts_with("DESCRIPTION")));
         assert!(lines.contains(&"DTSTART:20240701T180000Z"));
-        assert!(lines.contains(&"DTEND:20240702T200000Z") || lines.contains(&"DTEND:20240701T200000Z"));
+        assert!(
+            lines.contains(&"DTEND:20240702T200000Z") || lines.contains(&"DTEND:20240701T200000Z")
+        );
         assert!(lines.contains(&"SUMMARY:Party\\, big\\; fun"));
         assert!(lines.contains(&"URL;VALUE=URI:https://e.com/?a=1;b"));
         assert!(lines.contains(&"DTSTAMP:20240701T180000Z"));
@@ -811,12 +930,16 @@ PHOTO;VALUE=uri;TYPE=PNG:https://x.com/p.PNG\nADR:;;1 Main St;NYC;NY;10001;\nEND
         let ny = event("2024-01-15 10:00", "America/New_York").payload();
         assert!(ny.contains("DTSTART:20240115T150000Z"));
         // Event end is parsed too: 22:00 Berlin summer == 20:00Z
-        assert!(event("2024-07-01 20:00", "Europe/Berlin").payload().contains("DTEND:20240701T200000Z"));
+        assert!(event("2024-07-01 20:00", "Europe/Berlin")
+            .payload()
+            .contains("DTEND:20240701T200000Z"));
     }
 
     #[test]
     fn event_validation() {
-        assert!(event("2024-07-01 20:00", "Europe/Berlin").validate().is_ok());
+        assert!(event("2024-07-01 20:00", "Europe/Berlin")
+            .validate()
+            .is_ok());
         assert!(event("garbage", "Europe/Berlin").validate().is_err());
         assert!(event("2024-07-01 20:00", "Mars/Base").validate().is_err());
         assert!(event("2024-07-02 20:00", "").validate().is_err()); // end before start
@@ -835,15 +958,26 @@ PHOTO;VALUE=uri;TYPE=PNG:https://x.com/p.PNG\nADR:;;1 Main St;NYC;NY;10001;\nEND
         for l in folded.split("\r\n") {
             assert!(l.len() <= 75);
         }
-        assert_eq!(folded.replace("\r\n ", ""), format!("SUMMARY:{}", "é".repeat(100)));
+        assert_eq!(
+            folded.replace("\r\n ", ""),
+            format!("SUMMARY:{}", "é".repeat(100))
+        );
     }
 
     #[test]
     fn bookmark() {
-        let c = StaticContent::Bookmark { url: s("https://a.com/x"), title: s("My; site") };
+        let c = StaticContent::Bookmark {
+            url: s("https://a.com/x"),
+            title: s("My; site"),
+        };
         assert_eq!(c.payload(), r"MEBKM:TITLE:My\; site;URL:https\://a.com/x;;");
         assert!(c.validate().is_ok());
-        assert!(StaticContent::Bookmark { url: s(""), title: s("t") }.validate().is_err());
+        assert!(StaticContent::Bookmark {
+            url: s(""),
+            title: s("t")
+        }
+        .validate()
+        .is_err());
     }
 
     #[test]
@@ -853,16 +987,31 @@ PHOTO;VALUE=uri;TYPE=PNG:https://x.com/p.PNG\nADR:;;1 Main St;NYC;NY;10001;\nEND
             ssid: s(r#"My;Net:"1",\"#),
             password: s("p;a:s,s"),
         };
-        assert_eq!(c.payload(), r#"WIFI:T:WPA;S:My\;Net\:\"1\"\,\\;P:p\;a\:s\,s;;"#);
+        assert_eq!(
+            c.payload(),
+            r#"WIFI:T:WPA;S:My\;Net\:\"1\"\,\\;P:p\;a\:s\,s;;"#
+        );
         assert!(c.validate().is_ok());
-        let open = StaticContent::Wifi { encryption: s(""), ssid: s("Cafe"), password: s("") };
+        let open = StaticContent::Wifi {
+            encryption: s(""),
+            ssid: s("Cafe"),
+            password: s(""),
+        };
         assert_eq!(open.payload(), "WIFI:T:nopass;S:Cafe;P:;;");
-        assert!(StaticContent::Wifi { encryption: s("WPA3"), ssid: s("x"), password: s("") }
-            .validate()
-            .is_err());
-        assert!(StaticContent::Wifi { encryption: s("WPA"), ssid: s(""), password: s("") }
-            .validate()
-            .is_err());
+        assert!(StaticContent::Wifi {
+            encryption: s("WPA3"),
+            ssid: s("x"),
+            password: s("")
+        }
+        .validate()
+        .is_err());
+        assert!(StaticContent::Wifi {
+            encryption: s("WPA"),
+            ssid: s(""),
+            password: s("")
+        }
+        .validate()
+        .is_err());
     }
 
     #[test]
@@ -902,9 +1051,14 @@ PHOTO;VALUE=uri;TYPE=PNG:https://x.com/p.PNG\nADR:;;1 Main St;NYC;NY;10001;\nEND
             "bitcoin:1BoatSLRHtKNngkdXEeobR76b53LETtpyT?amount=0.5&label=Joe%27s%20shop"
         );
         assert!(c.validate().is_ok());
-        assert!(StaticContent::Bitcoin { address: s("a b"), amount: s("1"), label: s(""), message: s("") }
-            .validate()
-            .is_err());
+        assert!(StaticContent::Bitcoin {
+            address: s("a b"),
+            amount: s("1"),
+            label: s(""),
+            message: s("")
+        }
+        .validate()
+        .is_err());
     }
 
     #[test]
@@ -928,28 +1082,65 @@ PHOTO;VALUE=uri;TYPE=PNG:https://x.com/p.PNG\nADR:;;1 Main St;NYC;NY;10001;\nEND
             issuer: s(""),
         };
         assert_eq!(no_issuer.payload(), "otpauth://hotp/a?secret=JBSWY3DP");
-        assert!(StaticContent::TwoFa { algorithm: s("md5"), secret: s("AA"), label: s("a"), issuer: s("") }
-            .validate()
-            .is_err());
-        assert!(StaticContent::TwoFa { algorithm: s("totp"), secret: s("a1"), label: s("a"), issuer: s("") }
-            .validate()
-            .is_err());
+        assert!(StaticContent::TwoFa {
+            algorithm: s("md5"),
+            secret: s("AA"),
+            label: s("a"),
+            issuer: s("")
+        }
+        .validate()
+        .is_err());
+        assert!(StaticContent::TwoFa {
+            algorithm: s("totp"),
+            secret: s("a1"),
+            label: s("a"),
+            issuer: s("")
+        }
+        .validate()
+        .is_err());
     }
 
     #[test]
     fn serde_round_trip_all_variants() {
         let all = vec![
             StaticContent::Text { text: s("t") },
-            StaticContent::Email { email: s("a@b.c"), subject: s("s"), message: s("m") },
-            StaticContent::Phone { country_code: s("1"), phone_number: s("2") },
-            StaticContent::Sms { country_code: s("1"), phone_number: s("2"), message: s("m") },
-            StaticContent::Whatsapp { country_code: s("1"), phone_number: s("2"), message: s("") },
-            StaticContent::Skype { skype_username: s("u") },
-            StaticContent::Location { latitude: 1.5, longitude: -2.5 },
+            StaticContent::Email {
+                email: s("a@b.c"),
+                subject: s("s"),
+                message: s("m"),
+            },
+            StaticContent::Phone {
+                country_code: s("1"),
+                phone_number: s("2"),
+            },
+            StaticContent::Sms {
+                country_code: s("1"),
+                phone_number: s("2"),
+                message: s("m"),
+            },
+            StaticContent::Whatsapp {
+                country_code: s("1"),
+                phone_number: s("2"),
+                message: s(""),
+            },
+            StaticContent::Skype {
+                skype_username: s("u"),
+            },
+            StaticContent::Location {
+                latitude: 1.5,
+                longitude: -2.5,
+            },
             vcard(),
             event("2024-07-01 20:00", "Europe/Berlin"),
-            StaticContent::Bookmark { url: s("u"), title: s("") },
-            StaticContent::Wifi { encryption: s("WEP"), ssid: s("x"), password: s("y") },
+            StaticContent::Bookmark {
+                url: s("u"),
+                title: s(""),
+            },
+            StaticContent::Wifi {
+                encryption: s("WEP"),
+                ssid: s("x"),
+                password: s("y"),
+            },
             StaticContent::Paypal {
                 payment_type: s("_cart"),
                 email: s("e"),
@@ -960,8 +1151,18 @@ PHOTO;VALUE=uri;TYPE=PNG:https://x.com/p.PNG\nADR:;;1 Main St;NYC;NY;10001;\nEND
                 shipping: s(""),
                 tax_rate: s(""),
             },
-            StaticContent::Bitcoin { address: s("a"), amount: s("1"), label: s(""), message: s("") },
-            StaticContent::TwoFa { algorithm: s("totp"), secret: s("AA"), label: s("l"), issuer: s("") },
+            StaticContent::Bitcoin {
+                address: s("a"),
+                amount: s("1"),
+                label: s(""),
+                message: s(""),
+            },
+            StaticContent::TwoFa {
+                algorithm: s("totp"),
+                secret: s("AA"),
+                label: s("l"),
+                issuer: s(""),
+            },
         ];
         for c in all {
             let json = serde_json::to_string(&c).unwrap();
@@ -974,8 +1175,7 @@ PHOTO;VALUE=uri;TYPE=PNG:https://x.com/p.PNG\nADR:;;1 Main St;NYC;NY;10001;\nEND
 
     #[test]
     fn serde_defaults_and_alias() {
-        let c: StaticContent =
-            serde_json::from_str(r#"{"type":"wifi","ssid":"x"}"#).unwrap();
+        let c: StaticContent = serde_json::from_str(r#"{"type":"wifi","ssid":"x"}"#).unwrap();
         assert_eq!(c.payload(), "WIFI:T:nopass;S:x;P:;;");
         let c: StaticContent = serde_json::from_str(
             r#"{"type":"two_fa","algorithms":"totp","secret":"AA","label":"l"}"#,

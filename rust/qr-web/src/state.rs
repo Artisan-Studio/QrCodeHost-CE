@@ -1,0 +1,18 @@
+use crate::config::Config;
+use qr_core::*;
+use std::sync::Arc;
+
+/// Shared, cheaply clonable application state. Repositories are trait
+/// objects so the same `build()` serves the SQLite and Postgres editions.
+#[derive(Clone)]
+pub struct AppState {
+    pub tenants: Arc<dyn TenantRepository>,
+    pub users: Arc<dyn UserRepository>,
+    pub sessions: Arc<dyn SessionRepository>,
+    pub remember: Arc<dyn RememberTokenRepository>,
+    pub qrcodes: Arc<dyn QrcodeRepository>,
+    pub resolver: Arc<dyn ResolverRepository>,
+    pub renderer: Arc<dyn QrRenderer>,
+    pub artifacts: Arc<dyn ArtifactStorage>,
+    pub config: Arc<Config>,
+}

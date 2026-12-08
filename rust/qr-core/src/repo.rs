@@ -17,7 +17,10 @@ pub struct Pagination {
 
 impl Default for Pagination {
     fn default() -> Self {
-        Pagination { page: 1, per_page: 15 }
+        Pagination {
+            page: 1,
+            per_page: 15,
+        }
     }
 }
 
@@ -152,7 +155,12 @@ pub trait RememberTokenRepository: Send + Sync {
     async fn issue(&self, token: &RememberToken) -> Result<()>;
     async fn get_by_series(&self, series_id: &str) -> Result<Option<RememberToken>>;
     /// Replace the token hash + expiry for a series (rotation on use).
-    async fn rotate(&self, series_id: &str, token_hash: &str, expires_at: DateTime<Utc>) -> Result<()>;
+    async fn rotate(
+        &self,
+        series_id: &str,
+        token_hash: &str,
+        expires_at: DateTime<Utc>,
+    ) -> Result<()>;
     async fn revoke(&self, series_id: &str) -> Result<()>;
     async fn revoke_all_for_user(&self, user_id: UserId) -> Result<()>;
 }
@@ -164,7 +172,8 @@ pub trait QrcodeRepository: Send + Sync {
     /// Non-super users see their own + unowned codes (PHP semantics);
     /// Super sees everything in the tenant.
     async fn list(&self, ctx: &TenantContext, q: &QrListQuery) -> Result<Page<Qrcode>>;
-    async fn update(&self, ctx: &TenantContext, id: QrcodeId, patch: QrcodePatch) -> Result<Qrcode>;
+    async fn update(&self, ctx: &TenantContext, id: QrcodeId, patch: QrcodePatch)
+        -> Result<Qrcode>;
     async fn delete(&self, ctx: &TenantContext, id: QrcodeId) -> Result<()>;
     async fn stats(&self, ctx: &TenantContext, today: chrono::NaiveDate) -> Result<DashboardStats>;
 }
@@ -182,7 +191,16 @@ pub trait ResolverRepository: Send + Sync {
     /// PUBLIC, PRE-TENANT. `host` selects the parked domain (hosted);
     /// None/unknown host = instance default (CE). Not tenant-scoped at
     /// the call site: the domain determines the tenant.
-    async fn resolve(&self, host: Option<&str>, identifier: &Identifier) -> Result<Option<Resolved>>;
+    async fn resolve(
+        &self,
+        host: Option<&str>,
+        identifier: &Identifier,
+    ) -> Result<Option<Resolved>>;
     /// Appends a scan_events row AND bumps the denormalized counter.
-    async fn record_scan(&self, qrcode_id: QrcodeId, tenant_id: TenantId, at: DateTime<Utc>) -> Result<()>;
+    async fn record_scan(
+        &self,
+        qrcode_id: QrcodeId,
+        tenant_id: TenantId,
+        at: DateTime<Utc>,
+    ) -> Result<()>;
 }
