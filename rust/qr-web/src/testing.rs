@@ -18,6 +18,7 @@ struct Inner {
     sessions: HashMap<String, Session>,
     remember: HashMap<String, RememberToken>,
     suspended: bool,
+    notice: ScanNotice,
 }
 
 /// One object implementing every fake repository trait.
@@ -87,8 +88,9 @@ impl FakeStore {
     }
 }
 
-fn tenant(suspended: bool) -> Tenant {
+fn tenant(suspended: bool, notice: ScanNotice) -> Tenant {
     Tenant {
+        scan_notice: notice,
         id: DEFAULT_TENANT,
         slug: "default".into(),
         status: if suspended {
@@ -103,10 +105,26 @@ fn tenant(suspended: bool) -> Tenant {
 #[async_trait]
 impl TenantRepository for FakeStore {
     async fn ensure_default(&self) -> Result<Tenant> {
-        Ok(tenant(self.inner.lock().unwrap().suspended))
+        let i = self.inner.lock().unwrap();
+        Ok(tenant(i.suspended, i.notice))
     }
     async fn get(&self, id: TenantId) -> Result<Option<Tenant>> {
-        Ok((id == DEFAULT_TENANT).then(|| tenant(self.inner.lock().unwrap().suspended)))
+        let i = self.inner.lock().unwrap();
+        Ok((id == DEFAULT_TENANT).then(|| tenant(i.suspended, i.notice)))
+    }
+    async fn set_scan_notice(&self, id: TenantId, notice: ScanNotice) -> Result<()> {
+        if id != DEFAULT_TENANT {
+            return Err(Error::NotFound);
+        }
+        self.inner.lock().unwrap().notice = notice.normalized();
+        Ok(())
+    }
+    async fn set_status(&self, id: TenantId, status: TenantStatus) -> Result<()> {
+        if id != DEFAULT_TENANT {
+            return Err(Error::NotFound);
+        }
+        self.inner.lock().unwrap().suspended = status == TenantStatus::Suspended;
+        Ok(())
     }
 }
 

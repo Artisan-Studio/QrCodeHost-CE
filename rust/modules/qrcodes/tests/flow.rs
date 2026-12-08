@@ -1139,3 +1139,81 @@ async fn cached_images_are_purged_on_delete_and_render_change() {
     .await;
     assert_eq!(cached_files(&h), 0);
 }
+
+/// The lapse ladder as a scanner sees it, and abuse suspension.
+#[tokio::test]
+async fn scan_notice_ladder_and_suspension() {
+    use qr_core::{ScanNotice, TenantStatus};
+    let h = harness().await;
+    let c = h.login("root", "root-pass-1").await;
+    c.post(
+        "/dynamic_qrcode",
+        &dynamic_form("menu", "https://cafe.example/menu"),
+    )
+    .await;
+    let code = h.dynamics().await.remove(0);
+    let QrKind::Dynamic(d) = &code.kind else {
+        panic!()
+    };
+    let path = format!("/r/{}", d.identifier.0);
+    let tenant = h.super_ctx.tenant_id;
+
+    // Delay: 200 notice, says it is billing, names the destination domain,
+    // redirects via Refresh after N seconds, never indexed; scan counted.
+    h.state
+        .tenants
+        .set_scan_notice(tenant, ScanNotice::Delay { seconds: 8 })
+        .await
+        .unwrap();
+    let r = h.public(&path).await;
+    assert_eq!(r.status(), StatusCode::OK);
+    assert_eq!(
+        r.headers()[header::REFRESH],
+        "8; url=https://cafe.example/menu"
+    );
+    assert_eq!(r.headers()[header::CACHE_CONTROL], "no-store");
+    assert!(r.headers()["x-robots-tag"]
+        .to_str()
+        .unwrap()
+        .contains("noindex"));
+    let b = body_string(r).await;
+    assert!(b.contains("The subscription for this QR code is unpaid."));
+    assert!(b.contains("cafe.example") && b.contains(">8<"));
+    assert!(b.contains("/login"), "owner can sign in to renew");
+    assert_eq!(scan_count(&h, code.id).await, 1);
+
+    // Click-through: no automatic redirect, a continue button instead.
+    h.state
+        .tenants
+        .set_scan_notice(tenant, ScanNotice::ClickThrough)
+        .await
+        .unwrap();
+    let r = h.public(&path).await;
+    assert_eq!(r.status(), StatusCode::OK);
+    assert!(r.headers().get(header::REFRESH).is_none());
+    assert!(r.headers().get(header::LOCATION).is_none());
+    let b = body_string(r).await;
+    assert!(
+        b.contains("Continue to cafe.example") && b.contains("href=\"https://cafe.example/menu\"")
+    );
+    assert_eq!(scan_count(&h, code.id).await, 2);
+
+    // Paid again: straight redirect.
+    h.state
+        .tenants
+        .set_scan_notice(tenant, ScanNotice::None)
+        .await
+        .unwrap();
+    assert_eq!(h.public(&path).await.status(), StatusCode::FOUND);
+
+    // Suspended (abuse): disabled, not counted.
+    h.state
+        .tenants
+        .set_status(tenant, TenantStatus::Suspended)
+        .await
+        .unwrap();
+    let r = h.public(&path).await;
+    assert_eq!(r.status(), StatusCode::GONE);
+    assert!(r.headers().get(header::LOCATION).is_none());
+    assert_eq!(scan_count(&h, code.id).await, 3);
+}

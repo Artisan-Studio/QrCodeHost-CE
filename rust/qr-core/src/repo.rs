@@ -128,6 +128,12 @@ pub trait TenantRepository: Send + Sync {
     /// CE: creates (first run) or returns the single seeded tenant.
     async fn ensure_default(&self) -> Result<Tenant>;
     async fn get(&self, id: TenantId) -> Result<Option<Tenant>>;
+    /// PLATFORM-LEVEL (no TenantContext): set by the hosted billing job.
+    /// `NotFound` for an unknown tenant. Stored normalized.
+    async fn set_scan_notice(&self, id: TenantId, notice: ScanNotice) -> Result<()>;
+    /// PLATFORM-LEVEL: suspend (abuse) or reactivate. A suspended tenant
+    /// cannot log in and its codes stop resolving. `NotFound` if unknown.
+    async fn set_status(&self, id: TenantId, status: TenantStatus) -> Result<()>;
 }
 
 #[async_trait]
@@ -192,6 +198,10 @@ pub struct Resolved {
     pub tenant_id: TenantId,
     pub target: url::Url,
     pub state: QrState,
+    /// The owning tenant's notice level (see [`ScanNotice`]).
+    pub notice: ScanNotice,
+    /// The owning tenant's status; suspended tenants' codes do not resolve.
+    pub tenant_status: TenantStatus,
 }
 
 #[async_trait]

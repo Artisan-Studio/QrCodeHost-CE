@@ -8,6 +8,39 @@ pub enum TenantStatus {
     Suspended,
 }
 
+/// What a scan of a tenant's dynamic codes shows before it redirects.
+///
+/// A neutral core concept: the resolver renders it and never knows why it
+/// is set. The hosted billing job walks unpaid accounts down the "lapse
+/// ladder" (docs/business/how-not-to-be-evil.md); CE never sets it, so CE
+/// always redirects straight away.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum ScanNotice {
+    /// Redirect immediately.
+    #[default]
+    None,
+    /// Show the notice, then redirect after this many seconds.
+    Delay { seconds: u16 },
+    /// Show the notice with a continue button; no automatic redirect.
+    ClickThrough,
+}
+
+impl ScanNotice {
+    /// Upper bound for `Delay`, so a bad value can never strand a scanner.
+    pub const MAX_DELAY_SECS: u16 = 120;
+
+    /// Clamp `Delay` into `1..=MAX_DELAY_SECS`; `Delay { 0 }` means `None`.
+    pub fn normalized(self) -> Self {
+        match self {
+            ScanNotice::Delay { seconds: 0 } => ScanNotice::None,
+            ScanNotice::Delay { seconds } => ScanNotice::Delay {
+                seconds: seconds.min(Self::MAX_DELAY_SECS),
+            },
+            other => other,
+        }
+    }
+}
+
 /// Isolation boundary. CE: exactly one, seeded at install. Hosted V1:
 /// one per customer account.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,6 +48,7 @@ pub struct Tenant {
     pub id: TenantId,
     pub slug: String,
     pub status: TenantStatus,
+    pub scan_notice: ScanNotice,
     pub created_at: DateTime<Utc>,
 }
 

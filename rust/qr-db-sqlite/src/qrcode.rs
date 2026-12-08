@@ -496,8 +496,11 @@ impl ResolverRepository for SqliteBackend {
         identifier: &Identifier,
     ) -> Result<Option<Resolved>> {
         let row = sqlx::query(
-            "SELECT q.id, q.tenant_id, d.target, d.state FROM dynamic_qrcodes d \
+            "SELECT q.id, q.tenant_id, d.target, d.state, \
+                    t.status AS tenant_status, t.scan_notice, t.scan_notice_secs \
+             FROM dynamic_qrcodes d \
              JOIN qrcodes q ON q.id = d.qrcode_id \
+             JOIN tenants t ON t.id = q.tenant_id \
              WHERE d.identifier = ? AND d.domain_id IS NULL",
         )
         .bind(&identifier.0)
@@ -513,6 +516,13 @@ impl ResolverRepository for SqliteBackend {
                 target: Url::parse(&target)
                     .map_err(|e| Error::Storage(format!("bad stored url: {e}")))?,
                 state: parse_state(&state)?,
+                notice: crate::identity::scan_notice_from(
+                    &r.try_get::<String, _>("scan_notice").map_err(db_err)?,
+                    r.try_get("scan_notice_secs").map_err(db_err)?,
+                )?,
+                tenant_status: crate::identity::tenant_status_from(
+                    &r.try_get::<String, _>("tenant_status").map_err(db_err)?,
+                )?,
             })
         })
         .transpose()

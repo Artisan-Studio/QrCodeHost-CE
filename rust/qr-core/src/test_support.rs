@@ -53,6 +53,7 @@ pub async fn run_all<B: Backend>(b: &B, other_tenant: Option<TenantId>) {
     qrcode_update_delete(b).await;
     identifier_conflict(b).await;
     resolver_and_stats(b).await;
+    tenant_notice_and_status(b).await;
     if let Some(t) = other_tenant {
         cross_tenant_isolation(b, t).await;
     }
@@ -162,6 +163,68 @@ pub async fn tenant_ensure_default<B: Backend>(b: &B) {
         .await
         .unwrap()
         .is_none());
+}
+
+/// Platform-level tenant switches and how the resolver reports them. Runs
+/// on the default tenant and restores it afterwards.
+pub async fn tenant_notice_and_status<B: Backend>(b: &B) {
+    let t = default_tenant(b).await;
+    let (_, ctx) = mk_user(b, t, Role::Super).await;
+    let d = QrcodeRepository::create(b, &ctx, dynamic(&uniq("ntc_"), None))
+        .await
+        .unwrap();
+    let ident = ident_of(&d);
+    let r = b.resolve(None, &ident).await.unwrap().unwrap();
+    assert_eq!(r.notice, ScanNotice::None);
+    assert_eq!(r.tenant_status, TenantStatus::Active);
+
+    for (set, want) in [
+        (
+            ScanNotice::Delay { seconds: 8 },
+            ScanNotice::Delay { seconds: 8 },
+        ),
+        (
+            ScanNotice::Delay { seconds: 9999 },
+            ScanNotice::Delay {
+                seconds: ScanNotice::MAX_DELAY_SECS,
+            },
+        ),
+        (ScanNotice::Delay { seconds: 0 }, ScanNotice::None),
+        (ScanNotice::ClickThrough, ScanNotice::ClickThrough),
+    ] {
+        b.set_scan_notice(t, set).await.unwrap();
+        assert_eq!(
+            TenantRepository::get(b, t)
+                .await
+                .unwrap()
+                .unwrap()
+                .scan_notice,
+            want
+        );
+        assert_eq!(b.resolve(None, &ident).await.unwrap().unwrap().notice, want);
+    }
+    b.set_status(t, TenantStatus::Suspended).await.unwrap();
+    assert_eq!(
+        b.resolve(None, &ident)
+            .await
+            .unwrap()
+            .unwrap()
+            .tenant_status,
+        TenantStatus::Suspended
+    );
+    assert!(matches!(
+        b.set_scan_notice(TenantId(i64::MAX), ScanNotice::None)
+            .await,
+        Err(Error::NotFound)
+    ));
+    assert!(matches!(
+        b.set_status(TenantId(i64::MAX), TenantStatus::Active).await,
+        Err(Error::NotFound)
+    ));
+    // restore
+    b.set_status(t, TenantStatus::Active).await.unwrap();
+    b.set_scan_notice(t, ScanNotice::None).await.unwrap();
+    QrcodeRepository::delete(b, &ctx, d.id).await.unwrap();
 }
 
 pub async fn users<B: Backend>(b: &B) {

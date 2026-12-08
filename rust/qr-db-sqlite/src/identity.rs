@@ -38,16 +38,37 @@ fn user_from_row(r: &SqliteRow) -> Result<User> {
     })
 }
 
+pub(crate) const TENANT_COLS: &str = "id, slug, status, scan_notice, scan_notice_secs, created_at";
+
+pub(crate) fn tenant_status_from(s: &str) -> Result<TenantStatus> {
+    match s {
+        "active" => Ok(TenantStatus::Active),
+        "suspended" => Ok(TenantStatus::Suspended),
+        o => Err(Error::Storage(format!("bad tenant status {o:?}"))),
+    }
+}
+
+pub(crate) fn scan_notice_from(kind: &str, secs: i64) -> Result<ScanNotice> {
+    Ok(match kind {
+        "none" => ScanNotice::None,
+        "delay" => ScanNotice::Delay {
+            seconds: secs.clamp(0, i64::from(u16::MAX)) as u16,
+        }
+        .normalized(),
+        "click" => ScanNotice::ClickThrough,
+        o => return Err(Error::Storage(format!("bad scan notice {o:?}"))),
+    })
+}
+
 fn tenant_from_row(r: &SqliteRow) -> Result<Tenant> {
     let status: String = r.try_get("status").map_err(db_err)?;
+    let notice: String = r.try_get("scan_notice").map_err(db_err)?;
+    let secs: i64 = r.try_get("scan_notice_secs").map_err(db_err)?;
     Ok(Tenant {
         id: TenantId(r.try_get("id").map_err(db_err)?),
         slug: r.try_get("slug").map_err(db_err)?,
-        status: match status.as_str() {
-            "active" => TenantStatus::Active,
-            "suspended" => TenantStatus::Suspended,
-            o => return Err(Error::Storage(format!("bad tenant status {o:?}"))),
-        },
+        status: tenant_status_from(&status)?,
+        scan_notice: scan_notice_from(&notice, secs)?,
         created_at: parse_ts(&r.try_get::<String, _>("created_at").map_err(db_err)?)?,
     })
 }
@@ -76,21 +97,59 @@ impl TenantRepository for SqliteBackend {
         .execute(&self.pool)
         .await
         .map_err(db_err)?;
-        let row =
-            sqlx::query("SELECT id, slug, status, created_at FROM tenants WHERE slug = 'default'")
-                .fetch_one(&self.pool)
-                .await
-                .map_err(db_err)?;
+        let row = sqlx::query(&format!(
+            "SELECT {TENANT_COLS} FROM tenants WHERE slug = 'default'"
+        ))
+        .fetch_one(&self.pool)
+        .await
+        .map_err(db_err)?;
         tenant_from_row(&row)
     }
 
     async fn get(&self, id: TenantId) -> Result<Option<Tenant>> {
-        let row = sqlx::query("SELECT id, slug, status, created_at FROM tenants WHERE id = ?")
+        let row = sqlx::query(&format!("SELECT {TENANT_COLS} FROM tenants WHERE id = ?"))
             .bind(id.0)
             .fetch_optional(&self.pool)
             .await
             .map_err(db_err)?;
         row.as_ref().map(tenant_from_row).transpose()
+    }
+
+    async fn set_scan_notice(&self, id: TenantId, notice: ScanNotice) -> Result<()> {
+        let (kind, secs) = match notice.normalized() {
+            ScanNotice::None => ("none", 0),
+            ScanNotice::Delay { seconds } => ("delay", i64::from(seconds)),
+            ScanNotice::ClickThrough => ("click", 0),
+        };
+        let r =
+            sqlx::query("UPDATE tenants SET scan_notice = ?, scan_notice_secs = ? WHERE id = ?")
+                .bind(kind)
+                .bind(secs)
+                .bind(id.0)
+                .execute(&self.pool)
+                .await
+                .map_err(db_err)?;
+        if r.rows_affected() == 0 {
+            return Err(Error::NotFound);
+        }
+        Ok(())
+    }
+
+    async fn set_status(&self, id: TenantId, status: TenantStatus) -> Result<()> {
+        let s = match status {
+            TenantStatus::Active => "active",
+            TenantStatus::Suspended => "suspended",
+        };
+        let r = sqlx::query("UPDATE tenants SET status = ? WHERE id = ?")
+            .bind(s)
+            .bind(id.0)
+            .execute(&self.pool)
+            .await
+            .map_err(db_err)?;
+        if r.rows_affected() == 0 {
+            return Err(Error::NotFound);
+        }
+        Ok(())
     }
 }
 

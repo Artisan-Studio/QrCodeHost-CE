@@ -28,6 +28,10 @@ pub static MIGRATIONS: &[(&str, &str)] = &[
         "0002_remember_tenant",
         include_str!("../migrations/0002_remember_tenant.sql"),
     ),
+    (
+        "0003_tenant_scan_notice",
+        include_str!("../migrations/0003_tenant_scan_notice.sql"),
+    ),
 ];
 
 /// The embedded migrations, for the module-system composer.
@@ -135,6 +139,7 @@ impl SqliteBackend {
             id: qr_core::TenantId(res.last_insert_rowid()),
             slug: slug.to_owned(),
             status: qr_core::TenantStatus::Active,
+            scan_notice: qr_core::ScanNotice::None,
             created_at: now,
         })
     }
