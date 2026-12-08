@@ -56,7 +56,15 @@ pub async fn build(modules: Vec<Box<dyn Module>>, state: AppState) -> Router {
                     "/plugins/*path",
                     get(move |p| embedded(lookup, "plugins", p)),
                 )
-                .route("/dist/*path", get(move |p| embedded(lookup, "dist", p)));
+                .route("/dist/*path", get(move |p| embedded(lookup, "dist", p)))
+                .route(
+                    "/plugins/",
+                    get(|| async { axum::http::StatusCode::NOT_FOUND }),
+                )
+                .route(
+                    "/dist/",
+                    get(|| async { axum::http::StatusCode::NOT_FOUND }),
+                );
         }
         // On-disk assets (or none at all: ServeDir then answers 404 rather
         // than letting the auth fallback redirect asset requests to /login).
