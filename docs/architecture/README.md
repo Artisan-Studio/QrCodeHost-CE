@@ -25,6 +25,10 @@ contract the implementation will be checked against.
 - [`storage-and-db.md`](./storage-and-db.md) — repository trait, the two
   backend implementations (SQLite for CE, Postgres for hosted), tenancy
   shape, and image/QR artifact storage.
+- [`tenancy-and-auth.md`](./tenancy-and-auth.md) — tenants, users,
+  roles, ownership, and load-balancer-safe server-side sessions. The
+  largest net-new surface vs. the PHP app. Also records where the
+  security-review fixes land.
 - `module-system.md` — *planned.* The `Module` trait: what a module
   contributes (routes, per-backend migrations, nav, config, lifecycle),
   and how CE-core vs. commercial modules are composed at compile time.
@@ -33,8 +37,10 @@ contract the implementation will be checked against.
 - `resolver.md` — *planned.* The public scan/redirect path: how
   `(host, identifier) -> target` resolution works in CE (same binary) vs.
   hosted (possibly a separate service), both calling into the same core.
-- `auth.md` — *planned.* `AuthProvider` seam: CE cookie sessions now,
-  hosted SSO/API-keys later, without touching core.
+- `domains.md` — *planned.* Custom/linked domain verification (the TXT
+  record flow), certificate issuance, and the gRPC call to the existing
+  Rust domain-management service. The storage shape is already defined
+  in `tenancy-and-auth.md`; this covers the mechanics.
 
 ## Non-goals (for now)
 
