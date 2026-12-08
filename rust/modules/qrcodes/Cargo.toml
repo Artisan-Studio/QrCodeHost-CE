@@ -7,3 +7,9 @@ rust-version.workspace = true
 
 [dependencies]
 qr-core.workspace = true
+qr-web.workspace = true
+axum.workspace = true
+maud.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+serde.workspace = true

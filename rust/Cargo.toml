@@ -8,6 +8,8 @@ members = [
     "qr-web",
     "modules/auth",
     "modules/qrcodes",
+    "modules/users",
+    "modules/dashboard",
     "qr-ce",
 ]
 
@@ -24,6 +26,8 @@ qr-storage-fs = { path = "qr-storage-fs" }
 qr-web = { path = "qr-web" }
 qr-mod-auth = { path = "modules/auth" }
 qr-mod-qrcodes = { path = "modules/qrcodes" }
+qr-mod-users = { path = "modules/users" }
+qr-mod-dashboard = { path = "modules/dashboard" }
 
 async-trait = "0.1"
 chrono = { version = "0.4", features = ["serde"] }

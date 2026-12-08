@@ -1,0 +1,15 @@
+[package]
+name = "qr-mod-users"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+qr-core.workspace = true
+qr-web.workspace = true
+axum.workspace = true
+maud.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+serde.workspace = true

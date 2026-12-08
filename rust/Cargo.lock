@@ -1416,10 +1416,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "qr-mod-dashboard"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "maud",
+ "qr-core",
+ "qr-web",
+ "serde",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "qr-mod-qrcodes"
 version = "0.1.0"
 dependencies = [
+ "axum",
+ "maud",
  "qr-core",
+ "qr-web",
+ "serde",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "qr-mod-users"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "maud",
+ "qr-core",
+ "qr-web",
+ "serde",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
