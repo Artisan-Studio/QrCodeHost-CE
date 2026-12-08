@@ -33,11 +33,13 @@ contract the implementation will be checked against.
   themselves: the dynamic/static split as one aggregate, the ~15 static
   content types, render options, the renderer seam, derived/cached
   images, and scan tracking.
-- [`module-system.md`](./module-system.md) — *provisional.* The minimum
-  `Module` trait and composer needed for the first vertical slice to
-  plug in: routes vs. public_routes, per-backend migrations, nav, shared
-  `AppState`, and compile-time composition. The *final* trait is still
-  extracted later from 2–3 real modules; this exists to build against.
+- [`module-system.md`](./module-system.md) — *settled for V1.* The `Module`
+  trait (routes vs. public_routes, grouped nav, per-backend migrations,
+  `depends_on`, `startup_check`), shared `AppState` plus the `Extensions`
+  service registry for edition-specific services, and compile-time
+  composition. Extracted from the four CE modules.
+- [`writing-a-module.md`](./writing-a-module.md) — step-by-step guide, with
+  `rust/modules/hello` as the tested reference module.
 - `resolver.md` — *planned.* The public scan/redirect path: how
   `(host, identifier) -> target` resolution works in CE (same binary) vs.
   hosted (possibly a separate service), both calling into the same core.

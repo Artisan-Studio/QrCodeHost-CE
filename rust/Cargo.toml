@@ -10,6 +10,7 @@ members = [
     "modules/qrcodes",
     "modules/users",
     "modules/dashboard",
+    "modules/hello",
     "qr-ce",
     "qr-import",
 ]
@@ -29,6 +30,7 @@ qr-mod-auth = { path = "modules/auth" }
 qr-mod-qrcodes = { path = "modules/qrcodes" }
 qr-mod-users = { path = "modules/users" }
 qr-mod-dashboard = { path = "modules/dashboard" }
+qr-mod-hello = { path = "modules/hello" }
 qr-ce = { path = "qr-ce" }
 
 async-trait = "0.1"

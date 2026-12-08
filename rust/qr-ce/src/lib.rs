@@ -203,6 +203,7 @@ pub fn app_state(
         renderer: Arc::new(QrCodeRenderer::new()),
         artifacts: Arc::new(FsArtifactStorage::new(cache_dir)),
         config: Arc::new(config),
+        ext: Default::default(),
     }
 }
 

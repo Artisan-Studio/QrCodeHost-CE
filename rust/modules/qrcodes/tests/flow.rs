@@ -43,6 +43,7 @@ async fn harness() -> H {
         renderer: Arc::new(QrCodeRenderer::new()),
         artifacts: Arc::new(FsArtifactStorage::new(dir.path().join("cache"))),
         config: Arc::new(config),
+        ext: Default::default(),
     };
     let su = seed_super_user(&state, "root", "root-pass-1")
         .await

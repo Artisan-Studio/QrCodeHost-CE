@@ -1,5 +1,5 @@
 //! The `Module` trait and the data a module contributes (nav, migrations).
-//! See docs/architecture/module-system.md (provisional shapes).
+//! See docs/architecture/module-system.md and writing-a-module.md.
 
 use crate::state::AppState;
 use axum::Router;
@@ -124,6 +124,20 @@ pub trait Module: Send + Sync {
 
     fn migrations(&self) -> Migrations {
         Migrations::none()
+    }
+
+    /// Names of modules that must be composed **before** this one (their
+    /// tables, nav groups or services are assumed). Checked by
+    /// [`crate::compose::validate`]; also fixes migration order.
+    fn depends_on(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    /// Boot-time sanity check against the wired state, e.g. "the service I
+    /// need is registered in `state.ext`". An `Err` aborts startup with the
+    /// message.
+    fn startup_check(&self, _state: &AppState) -> Result<(), String> {
+        Ok(())
     }
 }
 

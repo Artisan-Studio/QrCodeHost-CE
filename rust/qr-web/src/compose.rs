@@ -26,6 +26,11 @@ use tower_http::trace::TraceLayer;
 /// Applying migrations is NOT done here (qr-web has no sqlx): the binary
 /// calls `MigrationRunner::plan` and applies the result before serving.
 pub async fn build(modules: Vec<Box<dyn Module>>, state: AppState) -> Router {
+    // A bad composition is a programming/deployment error: fail at boot
+    // with a precise message rather than serve a half-wired app.
+    if let Err(e) = validate(&modules, &state) {
+        panic!("invalid module composition: {e}");
+    }
     let mut nav: Vec<(i32, &'static str, NavEntry)> = Vec::new();
     let mut authed: Router<AppState> = Router::new();
     let mut public: Router<AppState> = Router::new();
@@ -81,6 +86,62 @@ pub async fn build(modules: Vec<Box<dyn Module>>, state: AppState) -> Router {
         .layer(Extension(nav))
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+/// Why a module list cannot be composed.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum ComposeError {
+    #[error("module `{0}` appears more than once")]
+    Duplicate(&'static str),
+    #[error("module `{module}` depends on `{dep}`, which is not in the composition")]
+    MissingDependency {
+        module: &'static str,
+        dep: &'static str,
+    },
+    #[error("module `{module}` depends on `{dep}`, which must be listed before it")]
+    DependencyOrder {
+        module: &'static str,
+        dep: &'static str,
+    },
+    #[error("module `{module}` startup check failed: {reason}")]
+    StartupCheck {
+        module: &'static str,
+        reason: String,
+    },
+}
+
+/// Checks a composition: unique names, every `depends_on` present and listed
+/// earlier, every `startup_check` passing. `build` calls this; binaries and
+/// tests may call it to get an error instead of a panic.
+pub fn validate(modules: &[Box<dyn Module>], state: &AppState) -> Result<(), ComposeError> {
+    let mut seen: Vec<&'static str> = Vec::new();
+    for m in modules {
+        if seen.contains(&m.name()) {
+            return Err(ComposeError::Duplicate(m.name()));
+        }
+        for dep in m.depends_on() {
+            if !seen.contains(dep) {
+                return Err(if modules.iter().any(|o| o.name() == *dep) {
+                    ComposeError::DependencyOrder {
+                        module: m.name(),
+                        dep,
+                    }
+                } else {
+                    ComposeError::MissingDependency {
+                        module: m.name(),
+                        dep,
+                    }
+                });
+            }
+        }
+        m.startup_check(state)
+            .map_err(|reason| ComposeError::StartupCheck {
+                module: m.name(),
+                reason,
+            })?;
+        seen.push(m.name());
+    }
+    Ok(())
 }
 
 async fn embedded(

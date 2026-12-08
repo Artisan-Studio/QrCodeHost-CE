@@ -1,151 +1,93 @@
-# Module system (provisional)
+# Module system
 
-Status: **provisional.** This is the minimum convention needed so the
-first vertical slice has somewhere to plug in. The *final* `Module`
-trait is still extracted later from 2–3 real modules (the rule of three)
-— do not treat the shapes here as frozen. They exist to be built
-against and then refined.
+Status: **settled for V1** (extracted from the four CE modules: auth,
+qrcodes, users, dashboard, plus the legacy-redirect module, and exercised
+by the reference module `rust/modules/hello`). How to write one:
+[writing-a-module.md](writing-a-module.md).
 
 Modules are **compile-time** (Cargo crates + trait objects composed in a
-binary), never runtime `.so` plugins — Rust has no stable ABI. CE's
+binary), never runtime `.so` plugins: Rust has no stable ABI. The CE
 binary composes the core module crates; the hosted binary composes the
 same list plus the commercial module crates. That list difference is the
 entire mechanism behind "CE is the core."
 
-## What a module contributes
+## The trait
 
 ```rust
-// qr-web
-
 pub trait Module: Send + Sync {
-    /// Stable short name; used for logging, nav grouping, migration order.
-    fn name(&self) -> &'static str;
-
-    /// Authenticated-app routes, merged under the platform-domain router
-    /// (session + CSRF + TenantContext middleware applied by the composer).
-    fn routes(&self) -> Router<AppState>;
-
-    /// Public, unauthenticated routes (e.g. the resolver). Mounted
-    /// WITHOUT the auth/CSRF stack. Default: none.
-    fn public_routes(&self) -> Router<AppState> { Router::new() }
-
-    /// Sidebar entries this module contributes. Default: none.
-    fn nav(&self) -> Vec<NavEntry> { Vec::new() }
-
-    /// Migrations this module owns, per backend. The composer applies the
-    /// set matching the active backend at startup. Default: none.
-    fn migrations(&self) -> Migrations { Migrations::none() }
+    fn name(&self) -> &'static str;                       // unique; migration + log id
+    fn routes(&self) -> Router<AppState>;                 // behind session + TenantContext + CSRF
+    fn public_routes(&self) -> Router<AppState> { .. }    // no auth stack (login, resolver)
+    fn nav(&self) -> Vec<NavEntry> { vec![] }             // sidebar, optionally grouped
+    fn migrations(&self) -> Migrations { none }           // SQL per backend
+    fn depends_on(&self) -> &'static [&'static str] { &[] }          // must be listed earlier
+    fn startup_check(&self, state: &AppState) -> Result<(), String> { Ok(()) }
 }
 ```
 
-### Routes vs. public_routes
+What the real modules taught us:
 
-This split enforces the security boundary from `tenancy-and-auth.md`:
-the authenticated app lives on the platform domain behind the full
-middleware stack; the resolver is public and runs on customer domains
-with no auth cookie in play. A module declares routes into whichever
-group it belongs to. In the 1:1 port, the qrcodes module puts CRUD in
-`routes()` and the scan/redirect endpoint in `public_routes()`.
-
-### Migrations are per-backend, embedded as SQL
-
-```rust
-pub struct Migrations {
-    pub sqlite: &'static [Migration],   // embedded .sql
-    pub postgres: &'static [Migration], // embedded .sql
-}
-```
-
-A core/CE module ships both sets (they are just SQL text, so the public
-repo carries the Postgres SQL even though it doesn't depend on the
-Postgres backend crate). A hosted-only module ships Postgres only. The
-composer applies `migrations().for_backend(BACKEND)` in
-composition-list order, then per-module version order — a deterministic
-total order. Migrate-on-startup gives CE its single-binary "just run it"
-UX.
+- **`routes` vs `public_routes`** held up unchanged. It is the security
+  boundary: the composer wraps only `routes()` in session-load ->
+  `TenantContext` -> CSRF; a handler there cannot run unauthenticated. The
+  resolver and login are public.
+- **Per-module state is closure capture, not a trait feature.** `auth` keeps
+  its login throttle in the module struct and captures it in handler
+  closures; nothing else needed it. No `Module::state()` hook was added.
+- **Nav needed grouping.** The PHP sidebar has collapsible trees, so
+  `NavEntry::group(label, icon)` is part of the trait's data. Entries with
+  the same group label render as one tree where the first sorts;
+  `required_role` hides entries below a role.
+- **Hosted modules need services the core must not know about.** Instead of a
+  field per feature on `AppState`, the binary registers typed services in
+  `AppState::ext` (`Extensions`) and handlers take `Ext<T>`. Core crates
+  never name hosted types.
+- **Wiring mistakes should fail at boot.** `depends_on` (present and listed
+  earlier, which also fixes migration order), unique names, and
+  `startup_check` (e.g. "my service is registered") are verified by
+  `qr_web::validate`, which `build` calls and panics on with a precise
+  message.
 
 ## Shared state
 
 ```rust
-#[derive(Clone)] // Arc-backed; cloned into every handler
+#[derive(Clone)]
 pub struct AppState {
-    pub tenants:  Arc<dyn TenantRepository>,
-    pub users:    Arc<dyn UserRepository>,
-    pub sessions: Arc<dyn SessionRepository>,
-    pub remember: Arc<dyn RememberTokenRepository>,
-    pub qrcodes:  Arc<dyn QrcodeRepository>,
-    pub resolver: Arc<dyn ResolverRepository>,
-    pub renderer: Arc<dyn QrRenderer>,
-    pub artifacts: Arc<dyn ArtifactStorage>,
-    pub config:   Arc<Config>,
+    pub tenants: Arc<dyn TenantRepository>,   pub users: Arc<dyn UserRepository>,
+    pub sessions: Arc<dyn SessionRepository>, pub remember: Arc<dyn RememberTokenRepository>,
+    pub qrcodes: Arc<dyn QrcodeRepository>,   pub resolver: Arc<dyn ResolverRepository>,
+    pub renderer: Arc<dyn QrRenderer>,        pub artifacts: Arc<dyn ArtifactStorage>,
+    pub config: Arc<Config>,
+    pub ext: Extensions,                      // edition/module-specific services
 }
 ```
 
-The repositories are trait objects, so `AppState` is backend-agnostic:
-the CE binary fills it with the SQLite impls, the hosted binary with the
-Postgres impls. Handlers get `TenantContext` from a request extractor
-(built by the middleware after the session loads), never by reaching
-into `AppState` for the acting user.
-
-> **Provisional caveat.** A single shared `AppState` holding every core
-> repo means adding a core repo edits this struct. That is fine for the
-> known V1 core, but it is exactly the kind of coupling the rule-of-three
-> extraction should revisit — likely toward modules declaring their own
-> state/repo needs. Not solving that now, on purpose.
+Repositories are trait objects, so `AppState` is backend-agnostic: CE fills
+it with SQLite, hosted with Postgres. `AppState` holds only what *every*
+edition has; anything else goes in `ext`. Handlers get the acting user from
+`AuthContext` / `PageContext` (built by the middleware), never from state.
 
 ## Composition
 
 ```rust
-// qr-ce (the CE binary)
+// qr-ce
 fn modules() -> Vec<Box<dyn Module>> {
-    vec![
-        Box::new(AuthModule::default()),
-        Box::new(QrcodesModule::default()),
-        Box::new(UsersModule::default()),
-        Box::new(DashboardModule::default()),
-    ]
+    vec![Box::new(AuthModule::default()), Box::new(QrcodesModule::default()),
+         Box::new(UsersModule::default()), Box::new(DashboardModule::default()),
+         Box::new(LegacyPhpModule::default())]
 }
 ```
 
-```rust
-// qr-web: the composer
-pub async fn build(modules: Vec<Box<dyn Module>>, state: AppState) -> Router {
-    // 1. migrations: collect per-backend sets, apply in order, on startup
-    // 2. authenticated app router: merge every module.routes(),
-    //    wrap with [session-load -> TenantContext -> CSRF] middleware
-    // 3. public router: merge every module.public_routes(), NO auth stack
-    // 4. nav: collect module.nav(), sort by (order, name), inject into
-    //    the template context so the sidebar renders from live modules
-    // 5. attach AppState
-}
-```
+`qr_web::build(modules, state)`: validate the composition, merge every
+`routes()` under the auth stack and every `public_routes()` without it,
+collect and sort `nav()` by `(order, module name, label)`, and attach
+state. Migrations are planned by `MigrationRunner::plan` (list order, then
+version) and applied by the binary through its backend crate, so `qr-web`
+stays free of sqlx. The hosted binary is the same call with its modules
+appended and its services registered in `ext`.
 
-The hosted binary is the same `build(...)` call with the commercial
-modules appended to the list — nothing about the composer changes.
-
-### Cross-cutting middleware is the composer's job, not a module's
-
-Session loading, `TenantContext` construction, and CSRF enforcement are
-applied once by the composer around the authenticated router. Modules do
-not each re-implement them. The auth module *provides* login/logout
-routes and the session-issuing logic; the composer *applies* the
-session-loading layer globally.
-
-## Nav entry
-
-```rust
-pub struct NavEntry {
-    pub label: String,
-    pub href: String,
-    pub icon: Option<String>,     // icon name for the template
-    pub order: i32,
-    pub required_role: Option<Role>, // entry hidden when the actor lacks it
-}
-```
-
-Rendered into the AdminLTE-style sidebar from the live module list, so
-removing a module from the composition list removes its nav with it — no
-central menu file to keep in sync.
+Cross-cutting middleware (session, `TenantContext`, CSRF, security headers,
+flash) belongs to the composer, never to a module.
 
 ## Where modules live
 
@@ -168,24 +110,13 @@ qr-hosted/           # composes CE modules + commercial + postgres + object
 Each module is a crate depending on `qr-core` + `qr-web`. The binary
 depends on the module crates and nothing else wires them together.
 
-## Explicitly deferred (do not build yet)
+## Still deferred (decided against building now)
 
-- Module-declared **config sections** — V1 uses one central `Config`
-  that modules read from.
-- Module-declared **state/repo extensions** — V1 uses the shared
-  `AppState` above.
-- **Inter-module dependencies** beyond composition-list order.
-- Runtime enable/disable — not a goal; composition is compile-time.
-- The **final trait shape** — extracted once auth + qrcodes +
-  users/dashboard exist as real modules, then this doc is rewritten from
-  provisional to settled.
-
-## First slice this unblocks
-
-Auth module (login/logout against `SessionRepository`) + the qrcodes
-module carrying one dynamic and one static type end-to-end through
-axum/tokio/sqlx-sqlite/maud/HTMX. That slice exercises the composer,
-both route groups, per-backend migrations, the repository trait against
-real SQLite, and the renderer — i.e. every moving part of the stack —
-before the remaining ~14 static builders and the users/dashboard modules
-are ported.
+- **Module-declared config sections.** A module that needs settings gets
+  them through the service the binary builds and registers in `ext`; the
+  binary owns its own configuration. Revisit if three modules want the same
+  thing.
+- **Runtime enable/disable.** Not a goal; composition is compile-time.
+- **Host-based routing** (customer domains vs the platform domain). That is a
+  hosted-tier contract and will be designed with `domains.md`; the
+  `public_routes`/`routes` split is already the seam it will use.

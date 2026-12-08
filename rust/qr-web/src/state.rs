@@ -15,4 +15,7 @@ pub struct AppState {
     pub renderer: Arc<dyn QrRenderer>,
     pub artifacts: Arc<dyn ArtifactStorage>,
     pub config: Arc<Config>,
+    /// Services registered by the binary for modules that need more than
+    /// the core provides (see [`crate::extensions`]).
+    pub ext: crate::extensions::Extensions,
 }

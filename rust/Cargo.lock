@@ -1655,6 +1655,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "qr-mod-hello"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "http-body-util",
+ "maud",
+ "qr-core",
+ "qr-mod-auth",
+ "qr-web",
+ "serde",
+ "tokio",
+ "tower",
+]
+
+[[package]]
 name = "qr-mod-qrcodes"
 version = "0.1.0"
 dependencies = [
