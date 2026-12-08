@@ -55,6 +55,7 @@ async fn harness() -> H {
         artifacts: Arc::new(FsArtifactStorage::new(dir.path().join("cache"))),
         config: Arc::new(config),
         entitlements: ent.clone(),
+        mailer: None,
         ext: Default::default(),
     };
     let su = seed_super_user(&state, "root", "root-pass-1")

@@ -204,6 +204,7 @@ pub fn app_state(
         artifacts: Arc::new(FsArtifactStorage::new(cache_dir)),
         config: Arc::new(config),
         entitlements: Arc::new(AllowAll),
+        mailer: None,
         ext: Default::default(),
     }
 }

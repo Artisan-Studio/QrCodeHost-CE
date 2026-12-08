@@ -4,6 +4,7 @@
 pub mod entitlements;
 pub mod error;
 pub mod ids;
+pub mod mail;
 pub mod model;
 pub mod render;
 pub mod repo;
@@ -15,6 +16,7 @@ pub mod test_support;
 pub use entitlements::*;
 pub use error::{Error, Result};
 pub use ids::*;
+pub use mail::{Email, Mailer};
 pub use model::*;
 pub use render::*;
 pub use repo::*;

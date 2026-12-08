@@ -58,6 +58,7 @@ pub struct AppState {
     pub qrcodes: Arc<dyn QrcodeRepository>,   pub resolver: Arc<dyn ResolverRepository>,
     pub renderer: Arc<dyn QrRenderer>,        pub artifacts: Arc<dyn ArtifactStorage>,
     pub entitlements: Arc<dyn EntitlementsProvider>, // what each account may do (CE: AllowAll)
+    pub mailer: Option<Arc<dyn Mailer>>,      // outgoing email (CE: None)
     pub config: Arc<Config>,
     pub ext: Extensions,                      // edition/module-specific services
 }

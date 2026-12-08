@@ -16,6 +16,8 @@ pub struct AppState {
     pub artifacts: Arc<dyn ArtifactStorage>,
     /// What each account may do (CE: `AllowAll`).
     pub entitlements: Arc<dyn EntitlementsProvider>,
+    /// Outgoing email, if configured. CE: `None` (email features off).
+    pub mailer: Option<Arc<dyn Mailer>>,
     pub config: Arc<Config>,
     /// Services registered by the binary for modules that need more than
     /// the core provides (see [`crate::extensions`]).

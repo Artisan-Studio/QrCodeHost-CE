@@ -383,6 +383,19 @@ impl QrRenderer for NullRenderer {
     }
 }
 
+/// Records every message instead of sending it.
+#[derive(Default)]
+pub struct RecordingMailer {
+    pub sent: Mutex<Vec<Email>>,
+}
+#[async_trait]
+impl Mailer for RecordingMailer {
+    async fn send(&self, email: &Email) -> Result<()> {
+        self.sent.lock().unwrap().push(email.clone());
+        Ok(())
+    }
+}
+
 pub struct NullArtifacts;
 #[async_trait]
 impl ArtifactStorage for NullArtifacts {
@@ -411,6 +424,7 @@ pub fn app_state(config: Config) -> (AppState, Arc<FakeStore>) {
         artifacts: Arc::new(NullArtifacts),
         config: Arc::new(config),
         entitlements: Arc::new(AllowAll),
+        mailer: None,
         ext: Default::default(),
     };
     (state, s)
