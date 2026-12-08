@@ -114,6 +114,40 @@ Ownership is always *within* a tenant. Assigning an owner outside the
 acting tenant is not expressible — the candidate set comes from the
 tenant-scoped user list.
 
+## Login identifier and uniqueness scope
+
+Both username and email are supported as login identifiers — a user logs
+in with whichever they set. `email` stays `Option<String>` in the model.
+
+- **CE:** email is optional and stays that way — a self-hoster who
+  doesn't want to bother with email just uses a username.
+- **Hosted V1:** email is also optional for now. It becomes *required*
+  when billing lands (billing needs a deliverable address), enforced as
+  a hosted-tier policy at signup — not as a schema constraint, so CE is
+  unaffected.
+
+**Uniqueness scope differs by edition, and it matters:**
+
+- **CE** has one tenant, so a login identifier is unique within that
+  tenant and the login lookup is naturally tenant-local.
+- **Hosted** resolves the identifier *before* a tenant is established
+  (each user is their own tenant, so there is no tenant yet at the login
+  form). The identifier — username, and email when present — must
+  therefore be **globally unique across tenants** on hosted, or "log in
+  as bob" would be ambiguous between two customers. The Postgres schema
+  enforces this with a platform-wide unique index; the SQLite schema
+  enforces it within the single tenant.
+
+**The one pre-tenant repository operation.** Everything in this system
+is tenant-scoped through `TenantContext` — except the authentication
+lookup, which is precisely the step that *determines* which tenant you
+are in. `UserRepository` therefore exposes a single deliberately
+unscoped method (e.g. `find_by_login_identifier`) used only by the login
+flow; it runs with no `TenantContext`. Immediately after it succeeds, a
+`TenantContext` is built from the resolved user and every subsequent
+operation is scoped. This is the only sanctioned cross-tenant read, and
+isolating it to one named method keeps it auditable.
+
 ## Domains are stored per user
 
 Per the V1 spec, custom-domain registration text and linked domains are
@@ -194,13 +228,19 @@ conformance suite:
 
 Every method takes `&TenantContext`.
 
+## Decisions settled
+
+- **Tenant is 1:1 with a user in hosted V1** (assumption 1 confirmed).
+- **`Session` and `RememberToken` are two separate tables** — different
+  lifetimes and rotation rules, so they don't share a row.
+- **Login identifier: both username and email supported.** Email
+  optional in CE and in hosted V1; required on hosted once billing is
+  implemented (policy, not schema). Uniqueness is within-tenant for CE
+  and global across tenants for hosted (see above).
+
 ## Open questions
 
-- Username vs. email as the hosted login identifier (CE is username
-  today; hosted signups may want email). The `User` model carries both;
-  which is the credential is a hosted-auth decision.
-- Whether `RememberToken` and `Session` are one table or two. Leaning
-  two — different lifetimes and rotation rules.
 - Password reset / email verification flows for hosted — needs an email
-  sender abstraction; deferred, but it will hang off `UserRepository`
-  plus a notification seam.
+  sender abstraction, and they become load-bearing once billing enforces
+  email. Deferred, but they will hang off `UserRepository` plus a
+  notification seam.
