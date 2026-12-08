@@ -109,24 +109,27 @@ impl StaticContent {
 ```
 
 Variants, their fields (faithful to the PHP signatures), and the payload
-format each produces:
+format each produces. **Payload shapes match the PHP app exactly** (verified
+against `StaticQrcode.php`) so already-printed codes keep scanning; the port
+only fixes escaping and format terminators (`;;`), see the porting notes in
+`rust/qr-core/src/model/static_content.rs`:
 
 | Variant | Fields | Payload format |
 |---|---|---|
 | Text | text | raw text |
-| Email | email, subject, message | `mailto:EMAIL?subject=…&body=…` |
-| Phone | country_code, number | `tel:+CCNUMBER` |
-| Sms | country_code, number, message | `SMSTO:+CCNUMBER:MESSAGE` |
-| Whatsapp | country_code, number, message | `https://wa.me/CCNUMBER?text=…` |
-| Skype | username | `skype:USERNAME?call` |
-| Location | latitude, longitude | `geo:LAT,LNG` |
+| Email | email, subject, message | `MATMSG:TO:…;SUB:…;BODY:…;;` |
+| Phone | country_code, phone_number | `TEL:CCNUMBER` (no `+`) |
+| Sms | country_code, phone_number, message | `SMSTO:CCNUMBER:MESSAGE` |
+| Whatsapp | country_code, phone_number, message | `https://wa.me/CCNUMBER?text=…` |
+| Skype | skype_username | `skype:USERNAME?call` |
+| Location | latitude, longitude | `GEO:LAT,LNG;` |
 | VCard | full_name, nickname, email, website, phone, home_phone, work_phone, company, role, categories, note, photo, address, city, post_code, state | vCard 3.0 block |
 | Event | title, start, end, timezone, location, description, url | iCalendar `VEVENT` |
 | Bookmark | url, title | `MEBKM:TITLE:…;URL:…;;` |
 | Wifi | encryption, ssid, password | `WIFI:T:ENC;S:SSID;P:PASSWORD;;` |
 | Paypal | payment_type, email, item_name, item_id, amount, currency, shipping, tax_rate | PayPal checkout URL |
 | Bitcoin | address, amount, label, message | `bitcoin:ADDRESS?amount=…&label=…&message=…` |
-| TwoFa | algorithm, secret, label, issuer | `otpauth://totp/LABEL?secret=…&issuer=…&algorithm=…` |
+| TwoFa | algorithm (PHP: `algorithms`), secret, label, issuer | `otpauth://totp/LABEL?secret=…&issuer=…&algorithm=…` |
 
 Stored as `content_type` (the discriminator) + a JSON column holding the
 variant's fields — 15 wildly different field sets cannot be typed
