@@ -184,7 +184,7 @@ fn sidebar(ctx: &PageContext) -> Markup {
             }
             div class="sidebar" {
                 nav class="mt-2" {
-                    ul class="nav nav-pills nav-sidebar flex-column nav-legacy" role="menu" data-accordion="false" {
+                    ul class="nav nav-pills nav-sidebar flex-column nav-legacy" data-widget="treeview" role="menu" data-accordion="false" {
                         @for item in sidebar_items(ctx) {
                             @match item {
                                 SidebarItem::Single(e) => { (nav_link(ctx, e)) }

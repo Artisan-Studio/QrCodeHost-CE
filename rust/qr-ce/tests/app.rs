@@ -303,6 +303,8 @@ async fn sidebar_groups_are_trees_and_open_on_their_pages() {
     let (cookie, _) = login(&e, "admin", "admin-password-1").await;
     let home = text(send(&e, get("/", &cookie)).await).await;
     assert_eq!(home.matches("has-treeview").count(), 2, "{home}");
+    // AdminLTE only wires expand/collapse on this widget hook.
+    assert!(home.contains("data-widget=\"treeview\""));
     assert!(!home.contains("menu-open"));
     for t in ["Dynamic Qr codes", "Static Qr codes", "List all", "Add new"] {
         assert!(home.contains(t), "{t}");
