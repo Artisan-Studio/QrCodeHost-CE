@@ -206,6 +206,7 @@ pub fn app_state(
         config: Arc::new(config),
         entitlements: Arc::new(AllowAll),
         mailer: None,
+        geo: None,
         ext: Default::default(),
     }
 }

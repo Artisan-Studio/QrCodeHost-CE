@@ -57,6 +57,7 @@ pub async fn run_all<B: Backend>(b: &B, other_tenant: Option<TenantId>) {
     resolver_and_stats(b).await;
     tenant_notice_and_status(b).await;
     domains_and_host_resolving(b, other_tenant).await;
+    scan_meta_and_salts(b, other_tenant).await;
     if let Some(t) = other_tenant {
         cross_tenant_isolation(b, t).await;
     }
@@ -1014,7 +1015,9 @@ pub async fn qrcode_update_delete<B: Backend>(b: &B) {
     assert!(matches!(&s2.kind, QrKind::Static(c) if c.payload() == "new"));
 
     // Delete; scans of the code go with it.
-    b.record_scan(d.id, t, Utc::now()).await.unwrap();
+    b.record_scan(d.id, t, Utc::now(), &ScanMeta::default())
+        .await
+        .unwrap();
     QrcodeRepository::delete(b, &ctx, d.id).await.unwrap();
     assert!(QrcodeRepository::get(b, &ctx, d.id)
         .await
@@ -1121,29 +1124,47 @@ pub async fn resolver_and_stats<B: Backend>(b: &B) {
 
     // record_scan: counter + event.
     for h in [10, 11] {
-        b.record_scan(d.id, t, Utc.with_ymd_and_hms(2031, 6, 15, h, 0, 0).unwrap())
-            .await
-            .unwrap();
-    }
-    b.record_scan(d.id, t, Utc.with_ymd_and_hms(2031, 6, 12, 1, 0, 0).unwrap())
+        b.record_scan(
+            d.id,
+            t,
+            Utc.with_ymd_and_hms(2031, 6, 15, h, 0, 0).unwrap(),
+            &ScanMeta::default(),
+        )
         .await
         .unwrap();
-    b.record_scan(d.id, t, Utc.with_ymd_and_hms(2031, 6, 1, 1, 0, 0).unwrap())
-        .await
-        .unwrap(); // outside window
+    }
+    b.record_scan(
+        d.id,
+        t,
+        Utc.with_ymd_and_hms(2031, 6, 12, 1, 0, 0).unwrap(),
+        &ScanMeta::default(),
+    )
+    .await
+    .unwrap();
+    b.record_scan(
+        d.id,
+        t,
+        Utc.with_ymd_and_hms(2031, 6, 1, 1, 0, 0).unwrap(),
+        &ScanMeta::default(),
+    )
+    .await
+    .unwrap(); // outside window
     let got = QrcodeRepository::get(b, &ctx, d.id).await.unwrap().unwrap();
     assert!(matches!(&got.kind, QrKind::Dynamic(x) if x.scan_count == 4));
     // Unknown code / wrong tenant / static code: NotFound, nothing recorded.
     assert!(matches!(
-        b.record_scan(QrcodeId(i64::MAX), t, Utc::now()).await,
+        b.record_scan(QrcodeId(i64::MAX), t, Utc::now(), &ScanMeta::default())
+            .await,
         Err(Error::NotFound)
     ));
     assert!(matches!(
-        b.record_scan(d.id, TenantId(i64::MAX), Utc::now()).await,
+        b.record_scan(d.id, TenantId(i64::MAX), Utc::now(), &ScanMeta::default())
+            .await,
         Err(Error::NotFound)
     ));
     assert!(matches!(
-        b.record_scan(s.id, t, Utc::now()).await,
+        b.record_scan(s.id, t, Utc::now(), &ScanMeta::default())
+            .await,
         Err(Error::NotFound)
     ));
 
@@ -1293,7 +1314,8 @@ pub async fn cross_tenant_isolation<B: Backend>(b: &B, other: TenantId) {
     ));
     // Scans must name the owning tenant.
     assert!(matches!(
-        b.record_scan(qa.id, other, Utc::now()).await,
+        b.record_scan(qa.id, other, Utc::now(), &ScanMeta::default())
+            .await,
         Err(Error::NotFound)
     ));
     // Stats are per tenant.
@@ -1491,4 +1513,73 @@ pub async fn domains_and_host_resolving<B: Backend>(b: &B, other_tenant: Option<
             Err(Error::Invalid(_))
         ));
     }
+}
+
+pub async fn scan_meta_and_salts<B: Backend>(b: &B, other_tenant: Option<TenantId>) {
+    let t = default_tenant(b).await;
+    let (_, ctx) = mk_user(b, t, Role::Super).await;
+    let d = QrcodeRepository::create(b, &ctx, dynamic(&uniq("meta_"), None))
+        .await
+        .unwrap();
+    let full = ScanMeta {
+        device: Some(DeviceClass::Mobile),
+        os: Some(Os::Ios),
+        country: Country::parse("nz"),
+        visitor: Some("00112233445566778899aabbccddeeff".into()),
+    };
+    b.record_scan(d.id, t, at(2031, 7, 1, 9), &full)
+        .await
+        .unwrap();
+    b.record_scan(d.id, t, at(2031, 7, 1, 10), &ScanMeta::default())
+        .await
+        .unwrap();
+    let ev = b.recent_scans(&ctx, d.id, 10).await.unwrap();
+    assert_eq!(ev.len(), 2);
+    assert_eq!(ev[0].scanned_at, at(2031, 7, 1, 10), "newest first");
+    assert_eq!(ev[0].meta, ScanMeta::default());
+    assert_eq!(ev[1].meta, full);
+    assert!(ev.iter().all(|e| e.qrcode_id == d.id));
+    assert_eq!(b.recent_scans(&ctx, d.id, 1).await.unwrap().len(), 1);
+    assert!(matches!(
+        b.recent_scans(&ctx, QrcodeId(i64::MAX), 10).await,
+        Err(Error::NotFound)
+    ));
+    // Members see scans only of codes they can see.
+    let (_, member) = mk_user(b, t, Role::Member).await;
+    let (owner, owner_ctx) = mk_user(b, t, Role::Member).await;
+    let private =
+        QrcodeRepository::create(b, &owner_ctx, dynamic(&uniq("meta_p_"), Some(owner.id)))
+            .await
+            .unwrap();
+    assert!(b
+        .recent_scans(&owner_ctx, private.id, 10)
+        .await
+        .unwrap()
+        .is_empty());
+    assert!(matches!(
+        b.recent_scans(&member, private.id, 10).await,
+        Err(Error::NotFound)
+    ));
+    if let Some(o) = other_tenant {
+        let (_, o_ctx) = mk_user(b, o, Role::Super).await;
+        assert!(matches!(
+            b.recent_scans(&o_ctx, d.id, 10).await,
+            Err(Error::NotFound)
+        ));
+    }
+
+    // Salts: first candidate wins for a day; old days are deleted.
+    let day = NaiveDate::from_ymd_opt(2031, 7, 1).unwrap();
+    let s1 = b.daily_salt(day, [1; 32]).await.unwrap();
+    assert_eq!(b.daily_salt(day, [2; 32]).await.unwrap(), s1);
+    let next = day + Duration::days(1);
+    let s2 = b.daily_salt(next, [3; 32]).await.unwrap();
+    assert_ne!(s1, s2);
+    // Yesterday's salt survives one more day (late scans near midnight)...
+    assert_eq!(b.daily_salt(day, [4; 32]).await.unwrap(), s1);
+    // ...but is gone once two days have passed.
+    b.daily_salt(day + Duration::days(2), [5; 32])
+        .await
+        .unwrap();
+    assert_eq!(b.daily_salt(day, [6; 32]).await.unwrap(), [6; 32]);
 }

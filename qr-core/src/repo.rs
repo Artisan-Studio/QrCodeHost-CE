@@ -5,6 +5,7 @@
 
 use crate::ids::*;
 use crate::model::*;
+use crate::scan::{ScanEvent, ScanMeta};
 use crate::Result;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
@@ -190,6 +191,14 @@ pub trait QrcodeRepository: Send + Sync {
         -> Result<Qrcode>;
     async fn delete(&self, ctx: &TenantContext, id: QrcodeId) -> Result<()>;
     async fn stats(&self, ctx: &TenantContext, today: chrono::NaiveDate) -> Result<DashboardStats>;
+    /// Newest first, at most `limit`. `NotFound` unless `get` would return
+    /// the code.
+    async fn recent_scans(
+        &self,
+        ctx: &TenantContext,
+        id: QrcodeId,
+        limit: u32,
+    ) -> Result<Vec<ScanEvent>>;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -241,5 +250,11 @@ pub trait ResolverRepository: Send + Sync {
         qrcode_id: QrcodeId,
         tenant_id: TenantId,
         at: DateTime<Utc>,
+        meta: &ScanMeta,
     ) -> Result<()>;
+    /// PLATFORM-LEVEL. The visitor-hash salt for `day`, shared by every
+    /// node: stores `candidate` if `day` has none yet, and returns whichever
+    /// is stored. Deletes salts older than the day before `day`, so old
+    /// visitor hashes become unlinkable.
+    async fn daily_salt(&self, day: chrono::NaiveDate, candidate: [u8; 32]) -> Result<[u8; 32]>;
 }

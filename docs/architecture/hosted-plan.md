@@ -121,7 +121,10 @@ everything" or "do nothing"), so CE behaviour does not change.
 
 **Progress (phase 0):** done: `Entitlements`, scan notice level + lapse
 interstitial + suspension, `Mailer`, `Domain` model + `DomainRepository` +
-host resolving (SQLite, conformance-tested). Next: richer scan events.
+host resolving (SQLite, conformance-tested), richer scan events (device
+class, OS, optional country via `GeoLookup`, a daily-salted visitor hash;
+no IP or raw User-Agent stored; salts deleted after a day). Phase 0 is
+complete. The analytics aggregations and pages are phase 5.
 
 Phases 0–4 are enough to launch Free and Dynamic. Pro waits for 5 and 6.
 Abuse handling (7) must be in place before any public launch, even if only

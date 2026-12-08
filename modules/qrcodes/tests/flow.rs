@@ -57,6 +57,7 @@ async fn harness() -> H {
         config: Arc::new(config),
         entitlements: ent.clone(),
         mailer: None,
+        geo: None,
         ext: Default::default(),
     };
     let su = seed_super_user(&state, "root", "root-pass-1")
@@ -1383,4 +1384,79 @@ async fn active_domain_serves_its_codes_by_host() {
         scan("qr.example.test").await.status(),
         StatusCode::NOT_FOUND
     );
+}
+
+#[tokio::test]
+async fn scans_record_device_os_and_daily_visitor_but_not_ip() {
+    use axum::extract::ConnectInfo;
+    let h = harness().await;
+    let c = h.login("root", "root-pass-1").await;
+    c.post(
+        "/dynamic_qrcode",
+        &dynamic_form("menu", "https://cafe.example/menu"),
+    )
+    .await;
+    let code = h.dynamics().await.remove(0);
+    let QrKind::Dynamic(d) = &code.kind else {
+        panic!()
+    };
+    let path = format!("/r/{}", d.identifier.0);
+    let iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) Mobile/15E148";
+    let scan = |ip: Option<&'static str>, ua: &'static str| {
+        let app = h.app.clone();
+        let path = path.clone();
+        async move {
+            let mut req = Request::get(&path)
+                .header(header::HOST, "qr.example.test")
+                .header(header::USER_AGENT, ua)
+                .body(Body::empty())
+                .unwrap();
+            if let Some(ip) = ip {
+                req.extensions_mut()
+                    .insert(ConnectInfo(std::net::SocketAddr::new(
+                        ip.parse().unwrap(),
+                        5555,
+                    )));
+            }
+            let r = app.oneshot(req).await.unwrap();
+            assert!(r.status().is_redirection());
+        }
+    };
+    scan(Some("203.0.113.9"), iphone).await;
+    scan(Some("203.0.113.9"), iphone).await;
+    scan(Some("198.51.100.7"), iphone).await;
+    scan(None, "curl/8.5.0").await;
+
+    let ev = h
+        .state
+        .qrcodes
+        .recent_scans(&h.super_ctx, code.id, 10)
+        .await
+        .unwrap();
+    assert_eq!(ev.len(), 4);
+    let bot = &ev
+        .iter()
+        .find(|e| e.meta.device == Some(DeviceClass::Bot))
+        .unwrap()
+        .meta;
+    assert_eq!(bot.visitor, None, "no address, no visitor hash");
+    let people: Vec<_> = ev
+        .iter()
+        .filter(|e| e.meta.device == Some(DeviceClass::Mobile))
+        .collect();
+    assert_eq!(people.len(), 3);
+    assert!(people
+        .iter()
+        .all(|e| e.meta.os == Some(Os::Ios) && e.meta.country.is_none()));
+    let mut visitors: Vec<_> = people
+        .iter()
+        .map(|e| e.meta.visitor.clone().unwrap())
+        .collect();
+    visitors.sort();
+    visitors.dedup();
+    assert_eq!(visitors.len(), 2, "same IP+UA on one day = one visitor");
+    assert!(visitors
+        .iter()
+        .all(|v| !v.contains("203.0.113.9") && v.len() == 32));
+    assert_eq!(scan_count(&h, code.id).await, 4);
 }

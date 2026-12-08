@@ -381,6 +381,28 @@ impl QrcodeRepository for SqliteBackend {
         Ok(())
     }
 
+    async fn recent_scans(
+        &self,
+        ctx: &TenantContext,
+        id: QrcodeId,
+        limit: u32,
+    ) -> Result<Vec<ScanEvent>> {
+        if QrcodeRepository::get(self, ctx, id).await?.is_none() {
+            return Err(Error::NotFound);
+        }
+        let rows = sqlx::query(
+            "SELECT id, qrcode_id, scanned_at, device, os, country, visitor FROM scan_events \
+             WHERE qrcode_id = ? AND tenant_id = ? ORDER BY scanned_at DESC, id DESC LIMIT ?",
+        )
+        .bind(id.0)
+        .bind(ctx.tenant_id.0)
+        .bind(i64::from(limit))
+        .fetch_all(&self.pool)
+        .await
+        .map_err(db_err)?;
+        rows.iter().map(crate::scan::event_from_row).collect()
+    }
+
     async fn stats(&self, ctx: &TenantContext, today: NaiveDate) -> Result<DashboardStats> {
         let start = today - Duration::days(6);
         let (start_s, today_s) = (start.to_string(), today.to_string());
@@ -491,6 +513,10 @@ impl QrcodeRepository for SqliteBackend {
 
 #[async_trait]
 impl ResolverRepository for SqliteBackend {
+    async fn daily_salt(&self, day: NaiveDate, candidate: [u8; 32]) -> Result<[u8; 32]> {
+        self.daily_salt_impl(day, candidate).await
+    }
+
     async fn resolve(
         &self,
         host: Option<&str>,
@@ -542,6 +568,7 @@ impl ResolverRepository for SqliteBackend {
         qrcode_id: QrcodeId,
         tenant_id: TenantId,
         at: DateTime<Utc>,
+        meta: &ScanMeta,
     ) -> Result<()> {
         let mut tx = self.pool.begin().await.map_err(db_err)?;
         let r = sqlx::query(
@@ -555,13 +582,20 @@ impl ResolverRepository for SqliteBackend {
         if r.rows_affected() == 0 {
             return Err(Error::NotFound);
         }
-        sqlx::query("INSERT INTO scan_events (qrcode_id, tenant_id, scanned_at) VALUES (?, ?, ?)")
-            .bind(qrcode_id.0)
-            .bind(tenant_id.0)
-            .bind(ts(at))
-            .execute(&mut *tx)
-            .await
-            .map_err(db_err)?;
+        sqlx::query(
+            "INSERT INTO scan_events (qrcode_id, tenant_id, scanned_at, device, os, country, visitor) \
+             VALUES (?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(qrcode_id.0)
+        .bind(tenant_id.0)
+        .bind(ts(at))
+        .bind(meta.device.map(crate::scan::device_str))
+        .bind(meta.os.map(crate::scan::os_str))
+        .bind(meta.country.as_ref().map(Country::as_str))
+        .bind(meta.visitor.as_deref())
+        .execute(&mut *tx)
+        .await
+        .map_err(db_err)?;
         tx.commit().await.map_err(db_err)?;
         Ok(())
     }

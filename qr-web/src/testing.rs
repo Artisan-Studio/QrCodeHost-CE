@@ -347,6 +347,9 @@ impl QrcodeRepository for FakeStore {
     async fn delete(&self, _: &TenantContext, _: QrcodeId) -> Result<()> {
         Err(Error::NotFound)
     }
+    async fn recent_scans(&self, _: &TenantContext, _: QrcodeId, _: u32) -> Result<Vec<ScanEvent>> {
+        Err(Error::NotFound)
+    }
     async fn stats(&self, _: &TenantContext, today: chrono::NaiveDate) -> Result<DashboardStats> {
         let days = (0..7)
             .rev()
@@ -372,8 +375,17 @@ impl ResolverRepository for FakeStore {
     async fn resolve(&self, _: Option<&str>, _: &Identifier) -> Result<Option<Resolved>> {
         Ok(None)
     }
-    async fn record_scan(&self, _: QrcodeId, _: TenantId, _: DateTime<Utc>) -> Result<()> {
+    async fn record_scan(
+        &self,
+        _: QrcodeId,
+        _: TenantId,
+        _: DateTime<Utc>,
+        _: &ScanMeta,
+    ) -> Result<()> {
         Ok(())
+    }
+    async fn daily_salt(&self, _: chrono::NaiveDate, candidate: [u8; 32]) -> Result<[u8; 32]> {
+        Ok(candidate)
     }
 }
 
@@ -490,6 +502,7 @@ pub fn app_state(config: Config) -> (AppState, Arc<FakeStore>) {
         config: Arc::new(config),
         entitlements: Arc::new(AllowAll),
         mailer: None,
+        geo: None,
         ext: Default::default(),
     };
     (state, s)

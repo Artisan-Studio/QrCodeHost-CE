@@ -19,6 +19,8 @@ pub struct AppState {
     pub entitlements: Arc<dyn EntitlementsProvider>,
     /// Outgoing email, if configured. CE: `None` (email features off).
     pub mailer: Option<Arc<dyn Mailer>>,
+    /// IP -> country for scan events. CE: `None`.
+    pub geo: Option<Arc<dyn GeoLookup>>,
     pub config: Arc<Config>,
     /// Services registered by the binary for modules that need more than
     /// the core provides (see [`crate::extensions`]).
