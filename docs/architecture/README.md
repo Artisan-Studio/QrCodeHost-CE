@@ -38,6 +38,9 @@ contract the implementation will be checked against.
   `depends_on`, `startup_check`), shared `AppState` plus the `Extensions`
   service registry for edition-specific services, and compile-time
   composition. Extracted from the four CE modules.
+- [`hosted-plan.md`](./hosted-plan.md) — *plan.* Every change the hosted
+  edition needs (public seams vs private modules), in phases, with the
+  open decisions. Pricing rationale: [`../business/how-not-to-be-evil.md`](../business/how-not-to-be-evil.md).
 - [`writing-a-module.md`](./writing-a-module.md) — step-by-step guide, with
   `rust/modules/hello` as the tested reference module.
 - `resolver.md` — *planned.* The public scan/redirect path: how
