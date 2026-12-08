@@ -48,6 +48,14 @@ pub enum QrSortBy {
     CreatedAt,
     UpdatedAt,
     ScanCount,
+    /// PHP `id_owner` ordering (by owner id; shared/NULL first when ascending).
+    Owner,
+    /// Dynamic only: the redirect identifier.
+    Identifier,
+    /// Dynamic only: the target URL.
+    Target,
+    /// Static only: the content type (text, wifi, ...).
+    ContentType,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

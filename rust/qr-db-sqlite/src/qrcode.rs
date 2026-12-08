@@ -216,7 +216,10 @@ impl QrcodeRepository for SqliteBackend {
                 "dynamic",
                 "d.identifier LIKE ? ESCAPE '\\' OR d.target LIKE ? ESCAPE '\\'",
             ),
-            KindFilter::Static => ("static", "s.content_type LIKE ? ESCAPE '\\'"),
+            KindFilter::Static => (
+                "static",
+                "s.content_type LIKE ? ESCAPE '\\' OR s.content LIKE ? ESCAPE '\\'",
+            ),
         };
         let pat = q
             .search
@@ -264,6 +267,10 @@ impl QrcodeRepository for SqliteBackend {
             QrSortBy::CreatedAt => "q.created_at",
             QrSortBy::UpdatedAt => "q.updated_at",
             QrSortBy::ScanCount => "COALESCE(d.scan_count, 0)",
+            QrSortBy::Owner => "q.owner_user_id",
+            QrSortBy::Identifier => "d.identifier",
+            QrSortBy::Target => "d.target",
+            QrSortBy::ContentType => "s.content_type",
         };
         let dir = match q.sort_dir {
             SortDir::Asc => "ASC",

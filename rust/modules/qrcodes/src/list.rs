@@ -23,6 +23,10 @@ pub(crate) fn parse_list_query(kind: KindFilter, q: &Fields) -> QrListQuery {
         Some("created_at") => QrSortBy::CreatedAt,
         Some("updated_at") => QrSortBy::UpdatedAt,
         Some("scan") | Some("scan_count") if kind == KindFilter::Dynamic => QrSortBy::ScanCount,
+        Some("id_owner") | Some("owner") => QrSortBy::Owner,
+        Some("identifier") if kind == KindFilter::Dynamic => QrSortBy::Identifier,
+        Some("link") if kind == KindFilter::Dynamic => QrSortBy::Target,
+        Some("type") if kind == KindFilter::Static => QrSortBy::ContentType,
         _ => QrSortBy::Id,
     };
     let sort_dir = match q
@@ -102,7 +106,10 @@ async fn list_page(
     let order_options: Vec<(&str, &str)> = if dynamic {
         vec![
             ("id", "ID"),
+            ("id_owner", "Owner"),
             ("label", "Label"),
+            ("identifier", "Identifier"),
+            ("link", "Link"),
             ("scan", "Scans"),
             ("created_at", "Created"),
             ("updated_at", "Updated"),
@@ -110,7 +117,9 @@ async fn list_page(
     } else {
         vec![
             ("id", "ID"),
+            ("id_owner", "Owner"),
             ("label", "Label"),
+            ("type", "Type"),
             ("created_at", "Created"),
             ("updated_at", "Updated"),
         ]
@@ -121,6 +130,10 @@ async fn list_page(
         QrSortBy::CreatedAt => "created_at",
         QrSortBy::UpdatedAt => "updated_at",
         QrSortBy::ScanCount => "scan",
+        QrSortBy::Owner => "id_owner",
+        QrSortBy::Identifier => "identifier",
+        QrSortBy::Target => "link",
+        QrSortBy::ContentType => "type",
     };
     let desc = query.sort_dir == SortDir::Desc;
     let search_val = query.search.clone().unwrap_or_default();

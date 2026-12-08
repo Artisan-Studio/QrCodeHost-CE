@@ -78,6 +78,11 @@ pub(crate) async fn bulk(
     match action.as_str() {
         "delete" => {
             for c in &codes {
+                if let Err(Error::Invalid(m)) = check_can_delete(ctx, c.owner_user_id) {
+                    return Ok(redirect_with_flash(back, FlashMessage::failure(m)));
+                }
+            }
+            for c in &codes {
                 state.qrcodes.delete(ctx, c.id).await?;
             }
             Ok(redirect_with_flash(

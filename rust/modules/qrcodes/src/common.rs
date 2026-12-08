@@ -90,6 +90,19 @@ pub(crate) fn parse_render(f: &Fields) -> Result<RenderOptions> {
     .with_clamped_size(size))
 }
 
+/// PHP rule (`deleteQrcode`): a Super may delete anything; everyone else only
+/// codes they own. Shared ("All", no owner) codes are NOT deletable by
+/// non-supers, and neither are other users' codes.
+pub(crate) fn check_can_delete(ctx: &TenantContext, owner: Option<qr_core::UserId>) -> Result<()> {
+    if ctx.is_super() || owner == Some(ctx.actor) {
+        return Ok(());
+    }
+    match owner {
+        None => invalid("You cannot delete this qrcode"),
+        Some(_) => invalid("You cannot delete this qrcode because it's of another user"),
+    }
+}
+
 pub(crate) fn can_pick_owner(ctx: &TenantContext) -> bool {
     matches!(ctx.role, Role::Super | Role::Admin)
 }

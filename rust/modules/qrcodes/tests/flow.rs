@@ -976,3 +976,88 @@ async fn list_parameters_are_safe_and_resolver_rejects_junk() {
         StatusCode::BAD_REQUEST
     );
 }
+
+/// PHP parity (`deleteQrcode`): non-supers may delete only codes they own;
+/// shared ("All") codes and other users' codes are refused with a flash
+/// failure, and the code survives.
+#[tokio::test]
+async fn non_super_can_delete_only_own_codes() {
+    let h = harness().await;
+    let root = h.login("root", "root-pass-1").await;
+    h.add_member("alice", "alice-pass-1").await;
+    // Shared (no owner) code created by the super.
+    root.post(
+        "/dynamic_qrcode",
+        &format!(
+            "{}&id_owner=",
+            dynamic_form("shared", "https://example.com/s")
+        ),
+    )
+    .await;
+    let alice = h.login("alice", "alice-pass-1").await;
+    alice
+        .post(
+            "/dynamic_qrcode",
+            &dynamic_form("mine", "https://example.com/m"),
+        )
+        .await;
+    let all = h.dynamics().await;
+    let shared = all.iter().find(|c| c.label == "shared").unwrap();
+    let mine = all.iter().find(|c| c.label == "mine").unwrap();
+
+    let r = alice
+        .post("/dynamic_qrcodes/delete", &format!("del_id={}", shared.id))
+        .await;
+    assert!(r.status().is_redirection());
+    assert_eq!(h.dynamics().await.len(), 2, "shared code must survive");
+
+    let r = alice
+        .post(
+            "/qrcodes/bulk",
+            &format!("action=delete&type=dynamic&id={}&id={}", shared.id, mine.id),
+        )
+        .await;
+    assert!(r.status().is_redirection());
+    assert_eq!(h.dynamics().await.len(), 2, "bulk is all-or-nothing");
+
+    alice
+        .post("/dynamic_qrcodes/delete", &format!("del_id={}", mine.id))
+        .await;
+    let left = h.dynamics().await;
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].label, "shared");
+
+    // Super may delete anything.
+    root.post("/dynamic_qrcodes/delete", &format!("del_id={}", left[0].id))
+        .await;
+    assert!(h.dynamics().await.is_empty());
+}
+
+/// PHP list parity: order by owner/identifier/link (dynamic) and type
+/// (static); static search also matches the content.
+#[tokio::test]
+async fn php_sort_columns_and_static_content_search() {
+    let h = harness().await;
+    let c = h.login("root", "root-pass-1").await;
+    for (l, u) in [("a", "https://zz.example/1"), ("b", "https://aa.example/2")] {
+        c.post("/dynamic_qrcode", &dynamic_form(l, u)).await;
+    }
+    c.post(
+        "/static_qrcode/new/text",
+        &format!("label=s1&text=needle-xyz&{OPTS}"),
+    )
+    .await;
+    c.post(
+        "/static_qrcode/new/text",
+        &format!("label=s2&text=other&{OPTS}"),
+    )
+    .await;
+    let body = body_string(c.get("/dynamic_qrcodes?order_by=link&order_dir=Asc").await).await;
+    assert!(body.find("aa.example").unwrap() < body.find("zz.example").unwrap());
+    let body = body_string(c.get("/dynamic_qrcodes?order_by=identifier").await).await;
+    assert!(body.contains("<table"));
+    let body = body_string(c.get("/static_qrcodes?search_str=needle-xyz").await).await;
+    assert!(body.contains("s1") && !body.contains(">s2<"), "{body}");
+    let body = body_string(c.get("/static_qrcodes?order_by=type").await).await;
+    assert!(body.contains("s1"));
+}

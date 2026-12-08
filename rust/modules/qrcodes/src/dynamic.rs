@@ -231,6 +231,9 @@ pub(crate) async fn delete_kind(
     if kind_of(&code) != kind {
         return Err(Error::NotFound.into());
     }
+    if let Err(Error::Invalid(m)) = check_can_delete(&auth.ctx, code.owner_user_id) {
+        return Ok(redirect_with_flash(back, FlashMessage::failure(m)));
+    }
     state.qrcodes.delete(&auth.ctx, id).await?;
     Ok(redirect_with_flash(back, FlashMessage::success("Qr code deleted")).into_response())
 }
