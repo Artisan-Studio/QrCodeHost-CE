@@ -14,6 +14,8 @@ pub struct AppState {
     pub resolver: Arc<dyn ResolverRepository>,
     pub renderer: Arc<dyn QrRenderer>,
     pub artifacts: Arc<dyn ArtifactStorage>,
+    /// What each account may do (CE: `AllowAll`).
+    pub entitlements: Arc<dyn EntitlementsProvider>,
     pub config: Arc<Config>,
     /// Services registered by the binary for modules that need more than
     /// the core provides (see [`crate::extensions`]).

@@ -103,6 +103,33 @@ pub(crate) fn check_can_delete(ctx: &TenantContext, owner: Option<qr_core::UserI
     }
 }
 
+/// What an edit needs from the account's [`qr_core::Entitlements`].
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Need {
+    /// Create or edit a static code.
+    Write,
+    /// Create or edit a dynamic code.
+    WriteDynamic,
+}
+
+/// Refuse (as a flash-able `Invalid`) what the account may not do.
+pub(crate) async fn ensure_allowed(
+    state: &AppState,
+    ctx: &TenantContext,
+    need: Need,
+) -> Result<()> {
+    let e = state.entitlements.for_tenant(ctx.tenant_id).await?;
+    if e.read_only {
+        return invalid(
+            "This account is read-only right now, so QR codes can't be created or changed.",
+        );
+    }
+    if need == Need::WriteDynamic && !e.dynamic_codes {
+        return invalid("Your plan doesn't include dynamic QR codes.");
+    }
+    Ok(())
+}
+
 pub(crate) fn can_pick_owner(ctx: &TenantContext) -> bool {
     matches!(ctx.role, Role::Super | Role::Admin)
 }

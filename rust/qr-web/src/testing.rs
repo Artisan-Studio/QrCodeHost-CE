@@ -410,6 +410,7 @@ pub fn app_state(config: Config) -> (AppState, Arc<FakeStore>) {
         renderer: Arc::new(NullRenderer),
         artifacts: Arc::new(NullArtifacts),
         config: Arc::new(config),
+        entitlements: Arc::new(AllowAll),
         ext: Default::default(),
     };
     (state, s)

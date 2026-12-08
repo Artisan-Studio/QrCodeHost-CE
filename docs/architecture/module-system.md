@@ -57,6 +57,7 @@ pub struct AppState {
     pub sessions: Arc<dyn SessionRepository>, pub remember: Arc<dyn RememberTokenRepository>,
     pub qrcodes: Arc<dyn QrcodeRepository>,   pub resolver: Arc<dyn ResolverRepository>,
     pub renderer: Arc<dyn QrRenderer>,        pub artifacts: Arc<dyn ArtifactStorage>,
+    pub entitlements: Arc<dyn EntitlementsProvider>, // what each account may do (CE: AllowAll)
     pub config: Arc<Config>,
     pub ext: Extensions,                      // edition/module-specific services
 }

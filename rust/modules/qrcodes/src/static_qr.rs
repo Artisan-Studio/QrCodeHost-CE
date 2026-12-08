@@ -251,6 +251,7 @@ async fn create_inner(
     f: &Fields,
 ) -> Result<Response> {
     let ctx = &auth.ctx;
+    ensure_allowed(state, ctx, Need::Write).await?;
     let label = parse_label(f)?;
     let render = parse_render(f)?;
     let content = build_content(slug, f)?;
@@ -298,6 +299,7 @@ async fn update_inner(
     if kind_of(&existing) != KindFilter::Static {
         return Err(Error::NotFound);
     }
+    ensure_allowed(state, ctx, Need::Write).await?;
     let patch = QrcodePatch {
         label: Some(parse_label(f)?),
         owner_user_id: owner_for_edit(state, ctx, f).await?,

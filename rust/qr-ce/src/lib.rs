@@ -30,7 +30,7 @@ pub mod legacy;
 use anyhow::Context;
 use axum::Router;
 use legacy::LegacyPhpModule;
-use qr_core::{Role, TenantContext, UserId};
+use qr_core::{AllowAll, Role, TenantContext, UserId};
 use qr_db_sqlite::SqliteBackend;
 use qr_mod_auth::AuthModule;
 use qr_mod_dashboard::DashboardModule;
@@ -203,6 +203,7 @@ pub fn app_state(
         renderer: Arc::new(QrCodeRenderer::new()),
         artifacts: Arc::new(FsArtifactStorage::new(cache_dir)),
         config: Arc::new(config),
+        entitlements: Arc::new(AllowAll),
         ext: Default::default(),
     }
 }

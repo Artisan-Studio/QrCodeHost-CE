@@ -19,8 +19,18 @@ use tower::ServiceExt;
 
 const BASE: &str = "https://qr.example.test";
 
+/// Switchable entitlements so tests can play a lapsed / dynamic-less plan.
+struct TestEnt(std::sync::Mutex<Entitlements>);
+#[axum::async_trait]
+impl EntitlementsProvider for TestEnt {
+    async fn for_tenant(&self, _: TenantId) -> qr_core::Result<Entitlements> {
+        Ok(*self.0.lock().unwrap())
+    }
+}
+
 struct H {
     app: Router,
+    ent: Arc<TestEnt>,
     state: AppState,
     super_ctx: TenantContext,
     _dir: tempfile::TempDir,
@@ -28,6 +38,7 @@ struct H {
 
 async fn harness() -> H {
     let dir = tempfile::tempdir().unwrap();
+    let ent = Arc::new(TestEnt(std::sync::Mutex::new(Entitlements::ALL)));
     let db = Arc::new(SqliteBackend::connect_in_memory().await.unwrap());
     let config = Config {
         base_url: BASE.into(),
@@ -43,6 +54,7 @@ async fn harness() -> H {
         renderer: Arc::new(QrCodeRenderer::new()),
         artifacts: Arc::new(FsArtifactStorage::new(dir.path().join("cache"))),
         config: Arc::new(config),
+        entitlements: ent.clone(),
         ext: Default::default(),
     };
     let su = seed_super_user(&state, "root", "root-pass-1")
@@ -54,6 +66,7 @@ async fn harness() -> H {
     let app = build(modules, state.clone()).await;
     H {
         app,
+        ent,
         super_ctx: TenantContext {
             tenant_id: su.tenant_id,
             actor: su.id,
@@ -1216,4 +1229,80 @@ async fn scan_notice_ladder_and_suspension() {
     assert_eq!(r.status(), StatusCode::GONE);
     assert!(r.headers().get(header::LOCATION).is_none());
     assert_eq!(scan_count(&h, code.id).await, 3);
+}
+
+/// Entitlements gate writes, never reads or the resolver.
+#[tokio::test]
+async fn entitlements_gate_writes_but_not_reads_or_scans() {
+    let h = harness().await;
+    let c = h.login("root", "root-pass-1").await;
+    c.post(
+        "/dynamic_qrcode",
+        &dynamic_form("keep", "https://example.com/k"),
+    )
+    .await;
+    let code = h.dynamics().await.remove(0);
+    let QrKind::Dynamic(d) = &code.kind else {
+        panic!()
+    };
+    let set = |e: Entitlements| *h.ent.0.lock().unwrap() = e;
+
+    // No dynamic codes on this plan: create and edit refused, static fine.
+    set(Entitlements {
+        dynamic_codes: false,
+        ..Entitlements::ALL
+    });
+    c.post(
+        "/dynamic_qrcode",
+        &dynamic_form("nope", "https://example.com/n"),
+    )
+    .await;
+    c.post(
+        &format!("/dynamic_qrcode/{}", code.id),
+        &dynamic_form("renamed", "https://example.com/x"),
+    )
+    .await;
+    let dyns = h.dynamics().await;
+    assert_eq!(dyns.len(), 1);
+    assert_eq!(dyns[0].label, "keep");
+    c.post(
+        "/static_qrcode/new/text",
+        &format!("label=s&text=hi&{OPTS}"),
+    )
+    .await;
+    assert_eq!(h.statics().await.len(), 1);
+
+    // Read-only (lapsed): no creating or editing of any kind...
+    set(Entitlements {
+        read_only: true,
+        ..Entitlements::ALL
+    });
+    let r = c
+        .post(
+            "/static_qrcode/new/text",
+            &format!("label=s2&text=hi&{OPTS}"),
+        )
+        .await;
+    assert!(r.status().is_redirection());
+    assert_eq!(h.statics().await.len(), 1);
+    c.post(
+        "/dynamic_qrcode",
+        &dynamic_form("nope", "https://example.com/n"),
+    )
+    .await;
+    assert_eq!(h.dynamics().await.len(), 1);
+    // ...but lists, images and scans still work, and delete is allowed.
+    assert_eq!(c.get("/dynamic_qrcodes").await.status(), StatusCode::OK);
+    assert_eq!(
+        c.get(&format!("/qrcodes/{}/image", code.id)).await.status(),
+        StatusCode::OK
+    );
+    assert_eq!(
+        h.public(&format!("/r/{}", d.identifier.0)).await.status(),
+        StatusCode::FOUND
+    );
+    let st = h.statics().await[0].id;
+    c.post("/static_qrcodes/delete", &format!("del_id={st}"))
+        .await;
+    assert!(h.statics().await.is_empty());
 }
