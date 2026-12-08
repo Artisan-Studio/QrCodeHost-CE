@@ -11,6 +11,7 @@
 //! For tests that need a second tenant, see [`SqliteBackend::create_tenant`].
 
 mod identity;
+pub mod import;
 mod qrcode;
 
 use chrono::{DateTime, Utc};

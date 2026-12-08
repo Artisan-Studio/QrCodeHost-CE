@@ -1,0 +1,244 @@
+{
+    "users": [
+        {
+            "id": 1,
+            "username": "root",
+            "password": "$2y$10$4X/hXWn7djsWMSvdr2PqgOUUMe6ITT.ELRhM6CTKPIFNevktII8uu",
+            "user_type": "super",
+            "plain": "root-pass-1"
+        },
+        {
+            "id": 2,
+            "username": "alice",
+            "password": "$2y$10$HMcCaBb1BTyFWm/Znq6kAOAX2baqxU1FEa9/GxtuVHETTe4XN5MO2",
+            "user_type": "admin",
+            "plain": "alice-pw-22"
+        },
+        {
+            "id": 3,
+            "username": "bob@example.com",
+            "password": "$2y$10$AdQQeO6tw6WzD0bj2X2I5uEXhx5BYIbMe.NzbWoBwkYNbBPfysXNa",
+            "user_type": "user",
+            "plain": "bob-pw-333"
+        },
+        {
+            "id": 4,
+            "username": "Bob Smith",
+            "password": "$2y$10$MU4ChUyELOBenL87MW816OmUhm0zJ5MEIlNje2FEseGDyZ8mh8Usm",
+            "user_type": "user",
+            "plain": "smith pw 44"
+        },
+        {
+            "id": 5,
+            "username": "Alice",
+            "password": "$2y$10$eq5NRpKWXWNoTzu5dcJZruTAQZHHyoIDaImxgc7FgcS.k0COS/rom",
+            "user_type": "user",
+            "plain": "alice2-pw-5"
+        },
+        {
+            "id": 6,
+            "username": "Jörg",
+            "password": "$2y$10$I/8f2llI9Ag3HpmivdO4reb/PZbkxlvBsntD98eXAB9gw4pPz1DpO",
+            "user_type": "user",
+            "plain": "jorg-pw-666"
+        }
+    ],
+    "dynamic": [
+        {
+            "id": 1,
+            "id_owner": 2,
+            "filename": "Shop &amp; Café &quot;door&quot;",
+            "identifier": "Ab3Zk",
+            "link": "https://example.com/page?a=1&amp;b=2",
+            "format": "png",
+            "state": "enable",
+            "scan": 42,
+            "created_at": "2023-06-15 14:30:00",
+            "updated_at": "2023-06-16 08:00:00",
+            "created_by": 1,
+            "decoded_filename": "Shop & Café \"door\"",
+            "decoded_link": "https://example.com/page?a=1&b=2"
+        },
+        {
+            "id": 2,
+            "id_owner": null,
+            "filename": "Old menu",
+            "identifier": "Qwe12345",
+            "link": "https://example.org/off",
+            "format": "svg",
+            "state": "disable",
+            "scan": 7,
+            "created_at": "2022-12-01 09:15:30",
+            "updated_at": "2022-12-01 09:15:30",
+            "created_by": 2,
+            "decoded_filename": "Old menu",
+            "decoded_link": "https://example.org/off"
+        },
+        {
+            "id": 3,
+            "id_owner": null,
+            "filename": "Evil",
+            "identifier": "bad001",
+            "link": "javascript:alert(1)",
+            "format": "png",
+            "state": "enable",
+            "scan": 0,
+            "created_at": "2023-01-01 00:00:00",
+            "updated_at": "2023-01-01 00:00:00",
+            "created_by": 1,
+            "decoded_filename": "Evil",
+            "decoded_link": "javascript:alert(1)"
+        },
+        {
+            "id": 4,
+            "id_owner": 99,
+            "filename": "Orphan owner",
+            "identifier": "orph1",
+            "link": "https://example.com/o",
+            "format": "jpg",
+            "state": "enable",
+            "scan": 3,
+            "created_at": "2024-03-31 02:30:00",
+            "updated_at": "2024-03-31 02:30:00",
+            "created_by": 77,
+            "decoded_filename": "Orphan owner",
+            "decoded_link": "https://example.com/o"
+        },
+        {
+            "id": 5,
+            "id_owner": null,
+            "filename": "Duplicate",
+            "identifier": "Ab3Zk",
+            "link": "https://example.com/dup",
+            "format": "png",
+            "state": "enable",
+            "scan": 0,
+            "created_at": "2023-07-01 10:00:00",
+            "updated_at": "2023-07-01 10:00:00",
+            "created_by": 1,
+            "decoded_filename": "Duplicate",
+            "decoded_link": "https://example.com/dup"
+        },
+        {
+            "id": 6,
+            "id_owner": 3,
+            "filename": "It&#039;s &quot;quoted&quot; &lt;b&gt;",
+            "identifier": "u9Xy",
+            "link": "https://example.com/it&#039;s?x=&lt;1&gt;&amp;y=&quot;2&quot;",
+            "format": "svgbw",
+            "state": "enable",
+            "scan": 1,
+            "created_at": "2024-10-27 02:30:00",
+            "updated_at": "2024-10-27 02:30:00",
+            "created_by": 3,
+            "decoded_filename": "It's \"quoted\" <b>",
+            "decoded_link": "https://example.com/it's?x=<1>&y=\"2\""
+        }
+    ],
+    "statics": [
+        {
+            "id": 1,
+            "id_owner": 2,
+            "filename": "Greeting",
+            "kind": "text",
+            "content": "&lt;strong&gt;Text:&lt;/strong&gt; Hello &amp; &lt;World&gt; ☃ it&#039;s &quot;q&quot;\nline2",
+            "format": "png",
+            "created_at": "2023-02-02 12:00:00",
+            "updated_at": "2023-02-02 12:00:00",
+            "created_by": 1,
+            "decoded_filename": "Greeting",
+            "expected_payload": "Hello & <World> ☃ it's \"q\"\nline2"
+        },
+        {
+            "id": 2,
+            "id_owner": null,
+            "filename": "Mail",
+            "kind": "email",
+            "content": "&lt;strong&gt;Email:&lt;/strong&gt; a@b.test&lt;br&gt;&lt;strong&gt;Subject:&lt;/strong&gt; Hi &amp; bye&lt;br&gt;&lt;strong&gt;Message:&lt;/strong&gt; A &quot;body&quot;",
+            "format": "png",
+            "created_at": "2023-02-03 12:00:00",
+            "updated_at": "2023-02-03 12:00:00",
+            "created_by": 1,
+            "decoded_filename": "Mail",
+            "expected_payload": "MATMSG:TO:a@b.test;SUB:Hi & bye;BODY:A \"body\";"
+        },
+        {
+            "id": 3,
+            "id_owner": null,
+            "filename": "Call",
+            "kind": "phone",
+            "content": "&lt;strong&gt;Phone number:&lt;/strong&gt; 447700900123",
+            "format": "svg",
+            "created_at": "2023-02-04 12:00:00",
+            "updated_at": "2023-02-04 12:00:00",
+            "created_by": 2,
+            "decoded_filename": "Call",
+            "expected_payload": "TEL:447700900123"
+        },
+        {
+            "id": 4,
+            "id_owner": 3,
+            "filename": "Home wifi",
+            "kind": "wifi",
+            "content": "&lt;strong&gt;Encryption:&lt;/strong&gt; WPA&lt;br&gt;&lt;strong&gt;SSID:&lt;/strong&gt; Café &amp; Co&lt;br&gt;&lt;strong&gt;Password:&lt;/strong&gt; p&#039;w&quot;1",
+            "format": "png",
+            "created_at": "2023-02-05 12:00:00",
+            "updated_at": "2023-02-05 12:00:00",
+            "created_by": 1,
+            "decoded_filename": "Home wifi",
+            "expected_payload": "WIFI:T:WPA;S:Café & Co;P:p'w\"1;"
+        },
+        {
+            "id": 5,
+            "id_owner": null,
+            "filename": "Contact",
+            "kind": "vcard",
+            "content": "&lt;div class=&quot;row&quot;&gt;&lt;div class=&quot;col-sm-4&quot;&gt;&lt;strong&gt;Full name:&lt;/strong&gt; Jo Doe&lt;br&gt;&lt;strong&gt;Nickname:&lt;/strong&gt; jd&lt;br&gt;&lt;strong&gt;Email:&lt;/strong&gt; jo@x.test&lt;br&gt;&lt;strong&gt;Website:&lt;/strong&gt; https://jo.test&lt;/div&gt;&lt;div class=&quot;col-sm-4&quot;&gt;&lt;strong&gt;Company:&lt;/strong&gt; Acme&lt;br&gt;&lt;strong&gt;Role:&lt;/strong&gt; Dev&lt;br&gt;&lt;strong&gt;Categories:&lt;/strong&gt; a&lt;br&gt;&lt;strong&gt;Note:&lt;/strong&gt; n&lt;/div&gt;&lt;div class=&quot;col-sm-4&quot;&gt;&lt;strong&gt;Phone:&lt;/strong&gt; 1&lt;br&gt;&lt;strong&gt;Home Phone:&lt;/strong&gt; 2&lt;br&gt;&lt;strong&gt;Work phone:&lt;/strong&gt; 3&lt;br&gt;&lt;strong&gt;Address:&lt;/strong&gt; 1 Main St&amp;nbsp;Town&amp;nbsp;12345&amp;nbsp;ST&lt;/div&gt;&lt;/div&gt;",
+            "format": "gif",
+            "created_at": "2023-02-06 12:00:00",
+            "updated_at": "2023-02-06 12:00:00",
+            "created_by": 1,
+            "decoded_filename": "Contact",
+            "expected_payload": "BEGIN:VCARD\nVERSION:3.0\nFN:Jo Doe\nEND:VCARD"
+        },
+        {
+            "id": 6,
+            "id_owner": null,
+            "filename": "2FA",
+            "kind": "2fa",
+            "content": "&lt;strong&gt;Type:&lt;/strong&gt; totp&lt;br&gt;&lt;strong&gt;Secret:&lt;/strong&gt; JBSWY3DPEHPK3PXP&lt;br&gt;&lt;strong&gt;Label:&lt;/strong&gt; Example:alice@google.com&lt;br&gt;&lt;strong&gt;Issuer:&lt;/strong&gt; My Corp",
+            "format": "png",
+            "created_at": "2023-02-07 12:00:00",
+            "updated_at": "2023-02-07 12:00:00",
+            "created_by": 1,
+            "decoded_filename": "2FA",
+            "expected_payload": "otpauth://totp/Example%3Aalice%40google.com?secret=JBSWY3DPEHPK3PXP&issuer=My%20Corp"
+        },
+        {
+            "id": 7,
+            "id_owner": null,
+            "filename": "Pay",
+            "kind": "paypal",
+            "content": "&lt;div class=&quot;row&quot;&gt;&lt;div class=&quot;col-sm-4&quot;&gt;&lt;strong&gt;Payment type:&lt;/strong&gt; _xclick&lt;br&gt;&lt;strong&gt;Email:&lt;/strong&gt; m@x.test&lt;br&gt;&lt;strong&gt;Item name:&lt;/strong&gt; Cup&lt;br&gt;&lt;strong&gt;Item id:&lt;/strong&gt; 7&lt;/div&gt;&lt;div class=&quot;col-sm-4&quot;&gt;&lt;strong&gt;Amount:&lt;/strong&gt; 9.99&lt;br&gt;&lt;strong&gt;Currency:&lt;/strong&gt; EUR&lt;br&gt;&lt;strong&gt;Shipping:&lt;/strong&gt; 1&lt;br&gt;&lt;strong&gt;Tax rate:&lt;/strong&gt; 20&lt;/div&gt;&lt;/div&gt;",
+            "format": "eps",
+            "created_at": "2023-02-08 12:00:00",
+            "updated_at": "2023-02-08 12:00:00",
+            "created_by": 1,
+            "decoded_filename": "Pay",
+            "expected_payload": "https://www.paypal.com/webapps/xorouter?cmd=_xclick&business=m@x.test&item_name=Cup&item_number=7&amount=9.99&currency_code=EUR&shipping=1&tax_rate=20"
+        },
+        {
+            "id": 8,
+            "id_owner": null,
+            "filename": "Where",
+            "kind": "location",
+            "content": "&lt;strong&gt;Latitude:&lt;/strong&gt; 51.5074&lt;br&gt;&lt;strong&gt;Longitude:&lt;/strong&gt; -0.1278",
+            "format": "png",
+            "created_at": "2023-02-09 12:00:00",
+            "updated_at": "2023-02-09 12:00:00",
+            "created_by": 1,
+            "decoded_filename": "Where",
+            "expected_payload": "GEO:51.5074,-0.1278;"
+        }
+    ]
+}
