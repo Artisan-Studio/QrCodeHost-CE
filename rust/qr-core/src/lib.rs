@@ -1,0 +1,19 @@
+//! qr-core: domain types, repository/storage/renderer traits. No SQL, no
+//! web framework, no I/O. Shared verbatim by CE and the hosted edition.
+
+pub mod error;
+pub mod ids;
+pub mod model;
+pub mod render;
+pub mod repo;
+pub mod storage;
+
+#[cfg(feature = "test-support")]
+pub mod test_support;
+
+pub use error::{Error, Result};
+pub use ids::*;
+pub use model::*;
+pub use render::*;
+pub use repo::*;
+pub use storage::*;

@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "qr-core",
+    "qr-db-sqlite",
+    "qr-render",
+    "qr-storage-fs",
+    "qr-web",
+    "modules/auth",
+    "modules/qrcodes",
+    "qr-ce",
+]
+
+[workspace.package]
+edition = "2021"
+license = "AGPL-3.0-only"
+rust-version = "1.97"
+
+[workspace.dependencies]
+qr-core = { path = "qr-core" }
+qr-db-sqlite = { path = "qr-db-sqlite" }
+qr-render = { path = "qr-render" }
+qr-storage-fs = { path = "qr-storage-fs" }
+qr-web = { path = "qr-web" }
+qr-mod-auth = { path = "modules/auth" }
+qr-mod-qrcodes = { path = "modules/qrcodes" }
+
+async-trait = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+url = { version = "2", features = ["serde"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+axum = "0.7"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+maud = { version = "0.26", features = ["axum"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "chrono", "macros"] }
+anyhow = "1"
+rand = "0.8"
