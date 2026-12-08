@@ -18,19 +18,13 @@ async fn main() -> anyhow::Result<()> {
         .init();
 
     let env = Env::from_env()?;
-    let config = Config::from_env();
+    let mut config = Config::from_env();
+    config.embedded_assets = Some(qr_ce::assets::lookup);
     prepare_dirs(&env)?;
-    if !config.asset_dir.join("dist").is_dir() {
-        tracing::warn!(
-            asset_dir = %config.asset_dir.display(),
-            "ASSET_DIR has no dist/ directory: pages will render unstyled. Point ASSET_DIR at qr-ce/assets."
-        );
-    } else if !config.asset_dir.join("dist/js/htmx.min.js").is_file()
-        && config.htmx_src == "/dist/js/htmx.min.js"
-    {
-        tracing::warn!(
-            "assets/dist/js/htmx.min.js is missing: HTMX-enhanced interactions will not work"
-        );
+    if config.asset_dir.join("dist").is_dir() {
+        tracing::info!(asset_dir = %config.asset_dir.display(), "serving assets from ASSET_DIR");
+    } else {
+        tracing::info!("serving the assets compiled into the binary");
     }
 
     let backend = SqliteBackend::connect(&env.database_url)

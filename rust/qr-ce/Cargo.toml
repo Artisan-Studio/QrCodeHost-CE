@@ -30,6 +30,8 @@ tokio = { workspace = true, features = ["time", "signal", "net", "rt-multi-threa
 tracing.workspace = true
 tracing-subscriber.workspace = true
 anyhow.workspace = true
+include_dir = "0.7"
+mime_guess = "2"
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

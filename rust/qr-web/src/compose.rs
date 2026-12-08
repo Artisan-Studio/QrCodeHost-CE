@@ -43,17 +43,58 @@ pub async fn build(modules: Vec<Box<dyn Module>>, state: AppState) -> Router {
     let authed = authed.layer(from_fn_with_state(state.clone(), auth_middleware));
 
     let assets = state.config.asset_dir.clone();
-    Router::new()
+    let mut root = Router::new()
         .route("/healthz", get(|| async { "ok" }))
-        .nest_service("/plugins", ServeDir::new(assets.join("plugins")))
-        .nest_service("/dist", ServeDir::new(assets.join("dist")))
-        .merge(public)
+        .route(
+            "/favicon.ico",
+            get(|| async { axum::response::Redirect::temporary("/dist/img/Symbol_WhiteBlue.png") }),
+        );
+    match state.config.embedded_assets {
+        Some(lookup) if !assets.join("dist").is_dir() => {
+            root = root
+                .route(
+                    "/plugins/*path",
+                    get(move |p| embedded(lookup, "plugins", p)),
+                )
+                .route("/dist/*path", get(move |p| embedded(lookup, "dist", p)));
+        }
+        // On-disk assets (or none at all: ServeDir then answers 404 rather
+        // than letting the auth fallback redirect asset requests to /login).
+        _ => {
+            root = root
+                .nest_service("/plugins", ServeDir::new(assets.join("plugins")))
+                .nest_service("/dist", ServeDir::new(assets.join("dist")));
+        }
+    }
+    root.merge(public)
         .merge(authed)
         .layer(from_fn(flash_middleware))
         .layer(from_fn(security_headers))
         .layer(Extension(nav))
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+async fn embedded(
+    lookup: crate::config::EmbeddedLookup,
+    root: &str,
+    axum::extract::Path(path): axum::extract::Path<String>,
+) -> Response {
+    use axum::response::IntoResponse;
+    if path.split('/').any(|s| s == ".." || s.is_empty()) {
+        return axum::http::StatusCode::NOT_FOUND.into_response();
+    }
+    match lookup(&format!("{root}/{path}")) {
+        Some((ct, bytes)) => (
+            [
+                (axum::http::header::CONTENT_TYPE, ct),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=3600"),
+            ],
+            bytes,
+        )
+            .into_response(),
+        None => axum::http::StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 async fn security_headers(req: Request, next: Next) -> Response {

@@ -24,6 +24,7 @@
 //! 4. [`bootstrap`]: ensure the default tenant, seed the first Super user.
 //! 5. [`build_app`]: wire `AppState` and compose the modules.
 
+pub mod assets;
 pub mod legacy;
 
 use anyhow::Context;

@@ -7,6 +7,9 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+/// Looks up a compiled-in static asset by relative path.
+pub type EmbeddedLookup = fn(&str) -> Option<(&'static str, &'static [u8])>;
+
 #[derive(Debug, Clone)]
 pub struct Config {
     /// Name shown in the navbar/brand/title. Env `APP_NAME`.
@@ -32,6 +35,10 @@ pub struct Config {
     /// Directory holding `plugins/` and `dist/` (the AdminLTE assets).
     /// Env `ASSET_DIR` (default `./assets`).
     pub asset_dir: PathBuf,
+    /// Fallback used when `asset_dir` has no `dist/` directory: maps a
+    /// request path such as `dist/css/custom.css` to `(content_type, bytes)`.
+    /// The CE binary compiles its assets in, so it works from any cwd.
+    pub embedded_assets: Option<EmbeddedLookup>,
     /// URL of the htmx script tag. Env `HTMX_SRC`
     /// (default `/dist/js/htmx.min.js`, i.e. `{asset_dir}/dist/js/htmx.min.js`).
     pub htmx_src: String,
@@ -48,6 +55,7 @@ impl Default for Config {
             remember_ttl: Duration::from_secs(30 * 86400),
             trust_proxy: false,
             asset_dir: PathBuf::from("./assets"),
+            embedded_assets: None,
             htmx_src: "/dist/js/htmx.min.js".into(),
         }
     }
@@ -95,6 +103,7 @@ impl Config {
                 .and_then(|v| parse_bool(&v))
                 .unwrap_or(d.trust_proxy),
             asset_dir: get("ASSET_DIR").map(PathBuf::from).unwrap_or(d.asset_dir),
+            embedded_assets: None,
             htmx_src: get("HTMX_SRC").unwrap_or(d.htmx_src),
             base_url,
         }

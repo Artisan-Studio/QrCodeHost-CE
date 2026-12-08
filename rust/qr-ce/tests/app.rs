@@ -262,3 +262,35 @@ async fn legacy_php_urls_redirect_into_the_real_app() {
     let r = send(&e, get("/read.php?id=ZZZZZZZZZZ", "")).await;
     assert_eq!(r.status(), 404);
 }
+
+/// Regression: with no usable ASSET_DIR (wrong cwd, bare binary) the
+/// compiled-in assets must still be served with real content types.
+/// Previously every asset 404'd with no Content-Type, which `nosniff`
+/// made browsers report as corrupted content.
+#[tokio::test]
+async fn assets_are_served_from_the_binary_when_asset_dir_is_missing() {
+    let dir = tempfile::tempdir().unwrap();
+    let url = format!("sqlite://{}", dir.path().join("qrcode.db").display());
+    let backend = SqliteBackend::connect(&url).await.unwrap();
+    migrate(&backend, &modules()).await.unwrap();
+    let config = Config {
+        asset_dir: dir.path().join("does-not-exist"),
+        embedded_assets: Some(qr_ce::assets::lookup),
+        ..Config::default()
+    };
+    let app = build_app(config, backend, dir.path().join("cache")).await;
+    for (path, ct) in [
+        ("/dist/css/adminlte.min.css", "text/css"),
+        ("/dist/js/htmx.min.js", "text/javascript"),
+        ("/plugins/jquery/jquery.min.js", "text/javascript"),
+        ("/dist/img/Symbol_WhiteBlue.png", "image/png"),
+    ] {
+        let r = app.clone().oneshot(get(path, "")).await.unwrap();
+        assert_eq!(r.status(), 200, "{path}");
+        assert_eq!(r.headers()[header::CONTENT_TYPE], ct, "{path}");
+    }
+    for p in ["/dist/nope.css", "/dist/../Cargo.toml", "/dist/"] {
+        let r = app.clone().oneshot(get(p, "")).await.unwrap();
+        assert_eq!(r.status(), 404, "{p}");
+    }
+}

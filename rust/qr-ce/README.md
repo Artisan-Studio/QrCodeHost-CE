@@ -22,7 +22,7 @@ Docker: `docker compose up -d --build` from `rust/` (see `docker-compose.yml`).
 | `DATABASE_URL` | `sqlite://./data/qrcode.db` | SQLite file (created, with its parent dir, if missing) |
 | `BIND_ADDR` | `0.0.0.0:8080` | listen address |
 | `DATA_DIR` | `./data` | created on start; rendered-artifact cache lives in `DATA_DIR/cache` |
-| `ASSET_DIR` | `./assets` | must contain `plugins/` and `dist/` (use `qr-ce/assets`; the Docker image ships it at `/app/assets`) |
+| `ASSET_DIR` | _(compiled in)_ | optional override: a directory containing `plugins/` and `dist/`. When unset or without `dist/`, the assets compiled into the binary are served |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | unset | seeds the first Super user **only while none exists**. No default password: without them a fresh instance logs a warning and nobody can log in |
 | `BASE_URL` | `http://localhost` | public URL used in dynamic QR payloads |
 | `APP_NAME` | `Qrcode Generator` | brand/title |
