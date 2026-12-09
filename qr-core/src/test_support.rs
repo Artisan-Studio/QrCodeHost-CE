@@ -52,6 +52,7 @@ pub async fn run_all<B: Backend>(b: &B, other_tenant: Option<TenantId>) {
     qrcode_create_get(b).await;
     qrcode_visibility(b).await;
     qrcode_list(b).await;
+    qrcode_sort_owner_nulls(b).await;
     qrcode_update_delete(b).await;
     identifier_conflict(b).await;
     resolver_and_stats(b).await;
@@ -1582,4 +1583,45 @@ pub async fn scan_meta_and_salts<B: Backend>(b: &B, other_tenant: Option<TenantI
         .await
         .unwrap();
     assert_eq!(b.daily_salt(day, [6; 32]).await.unwrap(), [6; 32]);
+}
+
+/// Sorting by owner puts unowned codes first ascending and last descending
+/// (NULL is the smallest value), on every backend. Postgres sorts NULLs the
+/// other way by default, so this pins the contract the UI relies on.
+pub async fn qrcode_sort_owner_nulls<B: Backend>(b: &B) {
+    let t = default_tenant(b).await;
+    let (_, ctx) = mk_user(b, t, Role::Super).await;
+    let (low, _) = mk_user(b, t, Role::Member).await;
+    let (high, _) = mk_user(b, t, Role::Member).await;
+    let tag = uniq("own_");
+    let mut made = Vec::new();
+    for (name, owner) in [("c", Some(high.id)), ("a", None), ("b", Some(low.id))] {
+        let q = QrcodeRepository::create(b, &ctx, dynamic(&format!("{tag}{name}"), owner))
+            .await
+            .unwrap();
+        made.push((name, q.id));
+    }
+    let ids = |names: &[&str]| -> Vec<QrcodeId> {
+        names
+            .iter()
+            .map(|n| made.iter().find(|(m, _)| m == n).unwrap().1)
+            .collect()
+    };
+    async fn owner_sorted<B: Backend>(
+        b: &B,
+        ctx: &TenantContext,
+        tag: &str,
+        dir: SortDir,
+    ) -> Vec<QrcodeId> {
+        let mut q = q_all(KindFilter::Dynamic, tag);
+        q.sort_by = QrSortBy::Owner;
+        q.sort_dir = dir;
+        let page = QrcodeRepository::list(b, ctx, &q).await.unwrap();
+        page.items.iter().map(|q| q.id).collect()
+    }
+    let asc = owner_sorted(b, &ctx, &tag, SortDir::Asc).await;
+    // `low` was created before `high`, so has the smaller user id.
+    assert_eq!(asc, ids(&["a", "b", "c"]), "unowned first when ascending");
+    let desc = owner_sorted(b, &ctx, &tag, SortDir::Desc).await;
+    assert_eq!(desc, ids(&["c", "b", "a"]), "unowned last when descending");
 }
