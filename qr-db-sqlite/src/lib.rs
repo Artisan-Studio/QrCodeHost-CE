@@ -42,6 +42,10 @@ pub static MIGRATIONS: &[(&str, &str)] = &[
         "0005_scan_meta",
         include_str!("../migrations/0005_scan_meta.sql"),
     ),
+    (
+        "0006_auth_tokens",
+        include_str!("../migrations/0006_auth_tokens.sql"),
+    ),
 ];
 
 /// The embedded migrations, for the module-system composer.

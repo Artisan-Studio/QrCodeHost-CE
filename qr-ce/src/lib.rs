@@ -198,6 +198,7 @@ pub fn app_state(
         users: b.clone(),
         sessions: b.clone(),
         remember: b.clone(),
+        tokens: b.clone(),
         qrcodes: b.clone(),
         domains: b.clone(),
         resolver: b,

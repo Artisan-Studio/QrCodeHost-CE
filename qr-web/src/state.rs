@@ -10,6 +10,8 @@ pub struct AppState {
     pub users: Arc<dyn UserRepository>,
     pub sessions: Arc<dyn SessionRepository>,
     pub remember: Arc<dyn RememberTokenRepository>,
+    /// Emailed-link tokens (verify address, reset password).
+    pub tokens: Arc<dyn AuthTokenRepository>,
     pub qrcodes: Arc<dyn QrcodeRepository>,
     pub resolver: Arc<dyn ResolverRepository>,
     pub domains: Arc<dyn DomainRepository>,

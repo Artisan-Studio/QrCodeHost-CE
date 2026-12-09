@@ -55,6 +55,7 @@ What the real modules taught us:
 pub struct AppState {
     pub tenants: Arc<dyn TenantRepository>,   pub users: Arc<dyn UserRepository>,
     pub sessions: Arc<dyn SessionRepository>, pub remember: Arc<dyn RememberTokenRepository>,
+    pub tokens: Arc<dyn AuthTokenRepository>,
     pub qrcodes: Arc<dyn QrcodeRepository>,   pub resolver: Arc<dyn ResolverRepository>,
     pub domains: Arc<dyn DomainRepository>,
     pub renderer: Arc<dyn QrRenderer>,        pub artifacts: Arc<dyn ArtifactStorage>,

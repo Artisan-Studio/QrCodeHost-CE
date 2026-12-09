@@ -24,7 +24,8 @@ fn parse_role(s: &str) -> Result<Role> {
     }
 }
 
-const USER_COLS: &str = "id, tenant_id, username, email, password_hash, role, created_at";
+const USER_COLS: &str =
+    "id, tenant_id, username, email, password_hash, role, email_verified_at, created_at";
 
 fn user_from_row(r: &SqliteRow) -> Result<User> {
     Ok(User {
@@ -34,6 +35,11 @@ fn user_from_row(r: &SqliteRow) -> Result<User> {
         email: r.try_get("email").map_err(db_err)?,
         password_hash: r.try_get("password_hash").map_err(db_err)?,
         role: parse_role(&r.try_get::<String, _>("role").map_err(db_err)?)?,
+        email_verified_at: r
+            .try_get::<Option<String>, _>("email_verified_at")
+            .map_err(db_err)?
+            .map(|s| parse_ts(&s))
+            .transpose()?,
         created_at: parse_ts(&r.try_get::<String, _>("created_at").map_err(db_err)?)?,
     })
 }
@@ -171,6 +177,35 @@ impl UserRepository for SqliteBackend {
         row.as_ref().map(user_from_row).transpose()
     }
 
+    async fn find_by_email(&self, email: &str) -> Result<Option<User>> {
+        let lc = email.trim().to_lowercase();
+        if lc.is_empty() {
+            return Ok(None);
+        }
+        let sql = format!("SELECT {USER_COLS} FROM users WHERE email_lc = ?1 ORDER BY id LIMIT 1");
+        let row = sqlx::query(&sql)
+            .bind(lc)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(db_err)?;
+        row.as_ref().map(user_from_row).transpose()
+    }
+
+    async fn set_email_verified(&self, id: UserId, at: DateTime<Utc>) -> Result<()> {
+        let res = sqlx::query(
+            "UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?",
+        )
+        .bind(ts(at))
+        .bind(id.0)
+        .execute(&self.pool)
+        .await
+        .map_err(db_err)?;
+        if res.rows_affected() == 0 {
+            return Err(Error::NotFound);
+        }
+        Ok(())
+    }
+
     async fn get(&self, ctx: &TenantContext, id: UserId) -> Result<Option<User>> {
         let sql = format!("SELECT {USER_COLS} FROM users WHERE id = ? AND tenant_id = ?");
         let row = sqlx::query(&sql)
@@ -286,7 +321,12 @@ impl UserRepository for SqliteBackend {
             u.username = n;
         }
         if let Some(e) = patch.email {
-            u.email = norm_email(&e)?;
+            let new = norm_email(&e)?;
+            if new.as_ref().map(|e| e.to_lowercase()) != u.email.as_ref().map(|e| e.to_lowercase())
+            {
+                u.email_verified_at = None;
+            }
+            u.email = new;
         }
         if let Some(h) = patch.password_hash {
             u.password_hash = h;
@@ -295,7 +335,7 @@ impl UserRepository for SqliteBackend {
             u.role = r;
         }
         sqlx::query(
-            "UPDATE users SET username = ?, username_lc = ?, email = ?, email_lc = ?, password_hash = ?, role = ? \
+            "UPDATE users SET username = ?, username_lc = ?, email = ?, email_lc = ?, password_hash = ?, role = ?, email_verified_at = ? \
              WHERE id = ? AND tenant_id = ?",
         )
         .bind(&u.username)
@@ -304,6 +344,7 @@ impl UserRepository for SqliteBackend {
         .bind(u.email.as_ref().map(|e| e.to_lowercase()))
         .bind(&u.password_hash)
         .bind(role_str(u.role))
+        .bind(u.email_verified_at.map(ts))
         .bind(id.0)
         .bind(ctx.tenant_id.0)
         .execute(&mut *tx)
@@ -324,6 +365,63 @@ impl UserRepository for SqliteBackend {
             return Err(Error::NotFound);
         }
         Ok(())
+    }
+}
+
+#[async_trait]
+impl AuthTokenRepository for SqliteBackend {
+    async fn issue_token(&self, t: &NewAuthToken) -> Result<()> {
+        let mut tx = self.pool.begin().await.map_err(db_err)?;
+        sqlx::query("DELETE FROM auth_tokens WHERE user_id = ? AND purpose = ?")
+            .bind(t.user_id.0)
+            .bind(t.purpose.as_str())
+            .execute(&mut *tx)
+            .await
+            .map_err(db_err)?;
+        let res = sqlx::query(
+            "INSERT INTO auth_tokens (user_id, purpose, token_hash, expires_at) VALUES (?, ?, ?, ?)",
+        )
+        .bind(t.user_id.0)
+        .bind(t.purpose.as_str())
+        .bind(&t.token_hash)
+        .bind(ts(t.expires_at))
+        .execute(&mut *tx)
+        .await;
+        match res {
+            Ok(_) => {}
+            Err(sqlx::Error::Database(e)) if e.is_foreign_key_violation() => {
+                return Err(Error::NotFound)
+            }
+            Err(e) => return Err(db_err(e)),
+        }
+        tx.commit().await.map_err(db_err)
+    }
+
+    async fn consume_token(
+        &self,
+        purpose: TokenPurpose,
+        token_hash: &str,
+        now: DateTime<Utc>,
+    ) -> Result<Option<UserId>> {
+        let row: Option<i64> = sqlx::query_scalar(
+            "DELETE FROM auth_tokens WHERE token_hash = ? AND purpose = ? AND expires_at > ? RETURNING user_id",
+        )
+        .bind(token_hash)
+        .bind(purpose.as_str())
+        .bind(ts(now))
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(db_err)?;
+        Ok(row.map(UserId))
+    }
+
+    async fn purge_expired_tokens(&self, now: DateTime<Utc>) -> Result<u64> {
+        let res = sqlx::query("DELETE FROM auth_tokens WHERE expires_at <= ?")
+            .bind(ts(now))
+            .execute(&self.pool)
+            .await
+            .map_err(db_err)?;
+        Ok(res.rows_affected())
     }
 }
 
