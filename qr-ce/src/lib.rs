@@ -277,9 +277,10 @@ pub async fn bootstrap(state: &AppState) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Hourly purge of expired sessions. Abort the handle to stop it.
+/// Periodic purge of expired sessions and emailed-link tokens. Abort the handle to stop it.
 pub fn spawn_session_purge(state: &AppState, every: Duration) -> tokio::task::JoinHandle<()> {
     let sessions = state.sessions.clone();
+    let tokens = state.tokens.clone();
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(every);
         // The first tick fires immediately: purge once at startup too.
@@ -289,6 +290,11 @@ pub fn spawn_session_purge(state: &AppState, every: Duration) -> tokio::task::Jo
                 Ok(0) => {}
                 Ok(n) => tracing::info!(purged = n, "purged expired sessions"),
                 Err(e) => tracing::warn!(error = %e, "session purge failed"),
+            }
+            match tokens.purge_expired_tokens(chrono::Utc::now()).await {
+                Ok(0) => {}
+                Ok(n) => tracing::info!(purged = n, "purged expired auth tokens"),
+                Err(e) => tracing::warn!(error = %e, "auth token purge failed"),
             }
         }
     })
