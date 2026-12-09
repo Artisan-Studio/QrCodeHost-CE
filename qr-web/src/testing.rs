@@ -80,6 +80,16 @@ impl FakeStore {
             s.last_seen_at -= by;
         }
     }
+    /// CSRF token of some stored session (single-session tests).
+    pub fn first_session_csrf(&self) -> Option<String> {
+        self.inner
+            .lock()
+            .unwrap()
+            .sessions
+            .values()
+            .next()
+            .map(|s| s.csrf_token.clone())
+    }
     pub fn first_user_hash(&self) -> Option<String> {
         self.inner
             .lock()
