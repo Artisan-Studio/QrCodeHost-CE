@@ -1,6 +1,6 @@
 # Publishes the CE crates to our static Cargo registry on every version tag.
 # The registry lives on the `registry` branch, which GitHub Pages serves at
-# https://artisan-studio.github.io/QrCodeHost-CE/. See docs/releasing.md.
+# https://qrcrate.artisanstudio.net/. See docs/releasing.md.
 name: release
 
 on:
@@ -18,7 +18,7 @@ jobs:
   publish:
     runs-on: ubuntu-24.04
     env:
-      REGISTRY_URL: https://artisan-studio.github.io/QrCodeHost-CE
+      REGISTRY_URL: https://qrcrate.artisanstudio.net
     steps:
       - uses: actions/checkout@v4
 

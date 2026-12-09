@@ -4,7 +4,7 @@ The CE crates are published to our own static Cargo registry, not
 crates.io. It is a plain sparse index served by GitHub Pages from the
 `registry` branch:
 
-    https://artisan-studio.github.io/QrCodeHost-CE/index/
+    https://qrcrate.artisanstudio.net/index/
 
 Anyone can read it (the code is AGPL and public anyway); only this repo's
 release workflow writes to it.
@@ -31,10 +31,12 @@ PHP importer), which have `publish = false`.
 - **Pages:** Settings -> Pages -> Build and deployment -> Source: *Deploy
   from a branch*, branch `registry`, folder `/ (root)`. The branch appears
   after the first release.
-- **Custom domain (optional):** set it on the same page, then change
-  `REGISTRY_URL` in the workflow and the index URL in `.cargo/config.toml`.
-  `index/config.json` embeds the download URL, so it is rewritten on the
-  next release; consumers just update their `.cargo/config.toml`.
+- **Custom domain:** `qrcrate.artisanstudio.net`, set on the same page
+  (Pages commits a `CNAME` file to the `registry` branch; the publish
+  script leaves it alone). The github.io address redirects to it. To move
+  it, change `REGISTRY_URL` in the workflow and the index URL in
+  `.cargo/config.toml` here and in every consumer; `index/config.json`
+  (which embeds the download URL) is rewritten on the next release.
 
 ## Consuming (e.g. the hosted edition)
 
@@ -42,7 +44,7 @@ PHP importer), which have `publish = false`.
 
 ```toml
 [registries.artisan]
-index = "sparse+https://artisan-studio.github.io/QrCodeHost-CE/index/"
+index = "sparse+https://qrcrate.artisanstudio.net/index/"
 ```
 
 `Cargo.toml`:
