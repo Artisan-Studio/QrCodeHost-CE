@@ -14,7 +14,10 @@ release workflow writes to it.
 1. Bump `version` in `[workspace.package]` **and** the `version = "..."` of
    every internal entry in `[workspace.dependencies]` (root `Cargo.toml`).
    All crates share one version.
-2. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
+2. Commit and merge that, then tag **the commit that has the bump** and push
+   the tag: `git tag v0.2.0 && git push origin v0.2.0`. The workflow refuses a
+   tag whose name differs from the workspace version, or any internal
+   dependency still on an older version. Tags must be plain `vX.Y.Z`.
 3. `.github/workflows/release.yml` tests, runs `cargo package --workspace`,
    adds the crates with `scripts/registry.py`, and pushes the `registry`
    branch. Pages serves it a minute or so later.

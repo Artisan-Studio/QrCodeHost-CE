@@ -1545,7 +1545,7 @@ checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
 name = "qr-ce"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -1571,7 +1571,7 @@ dependencies = [
 
 [[package]]
 name = "qr-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1585,7 +1585,7 @@ dependencies = [
 
 [[package]]
 name = "qr-db-sqlite"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1598,7 +1598,7 @@ dependencies = [
 
 [[package]]
 name = "qr-import"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -1626,7 +1626,7 @@ dependencies = [
 
 [[package]]
 name = "qr-mod-auth"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -1644,7 +1644,7 @@ dependencies = [
 
 [[package]]
 name = "qr-mod-dashboard"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "chrono",
@@ -1656,7 +1656,7 @@ dependencies = [
 
 [[package]]
 name = "qr-mod-hello"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "http-body-util",
@@ -1671,7 +1671,7 @@ dependencies = [
 
 [[package]]
 name = "qr-mod-qrcodes"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "chrono",
@@ -1696,7 +1696,7 @@ dependencies = [
 
 [[package]]
 name = "qr-mod-users"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "form_urlencoded",
@@ -1713,7 +1713,7 @@ dependencies = [
 
 [[package]]
 name = "qr-render"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "image",
@@ -1725,7 +1725,7 @@ dependencies = [
 
 [[package]]
 name = "qr-storage-fs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "hex",
@@ -1736,7 +1736,7 @@ dependencies = [
 
 [[package]]
 name = "qr-web"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "async-trait",
