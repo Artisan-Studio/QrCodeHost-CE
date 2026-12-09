@@ -1,4 +1,4 @@
 # Where the CE crates are published (static sparse index on GitHub Pages).
 # Building this workspace never fetches from it: internal deps are paths.
 [registries.artisan]
-index = "sparse+https://artisan-studio.github.io/QrCodeHost-CE/index/"
+index = "sparse+https://qrcrate.artisanstudio.net/index/"
