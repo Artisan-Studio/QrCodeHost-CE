@@ -1,9 +1,0 @@
-target/
-**/target/
-.git
-*.db
-*.db-*
-data/
-# The image pins its own toolchain (rust:1.97-slim); copying this file makes rustup
-# download a second toolchain + rustfmt + clippy on every build.
-rust-toolchain.toml
