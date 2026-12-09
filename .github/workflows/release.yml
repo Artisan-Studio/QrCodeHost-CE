@@ -5,7 +5,8 @@ name: release
 
 on:
   push:
-    tags: ["v*"]
+    # Plain X.Y.Z only: a tag like v0.1.1+new must not start a release.
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: write
@@ -24,10 +25,20 @@ jobs:
 
       - name: Tag matches the workspace version
         run: |
-          v=$(cargo metadata --no-deps --format-version 1 \
-                | jq -r '.packages[] | select(.name == "qr-core") | .version')
+          meta=$(cargo metadata --no-deps --format-version 1)
+          v=$(jq -r '.packages[] | select(.name == "qr-core") | .version' <<<"$meta")
           test "v$v" = "$GITHUB_REF_NAME" \
-            || { echo "tag $GITHUB_REF_NAME but workspace version is $v"; exit 1; }
+            || { echo "tag $GITHUB_REF_NAME but workspace version is $v: bump [workspace.package] version, commit, then tag that commit"; exit 1; }
+          # Every internal dependency must require exactly this version
+          # (the entries in [workspace.dependencies] are bumped by hand).
+          stale=$(jq -r --arg req "^$v" '
+            [.packages[].name] as $ours
+            | .packages[] | .name as $pkg | .dependencies[]
+            | select(.name as $d | $ours | index($d))
+            | select(.req != $req)
+            | "\($pkg) requires \(.name) \(.req)"' <<<"$meta")
+          test -z "$stale" \
+            || { echo "internal dependency versions are not $v:"; echo "$stale"; exit 1; }
 
       - name: Test
         run: |
