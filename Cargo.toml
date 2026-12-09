@@ -16,7 +16,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 repository = "https://github.com/Artisan-Studio/QrCodeHost-CE"
 # Our own static registry (GitHub Pages), never crates.io. See docs/releasing.md.
 publish = ["artisan"]
