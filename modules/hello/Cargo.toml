@@ -1,9 +1,11 @@
 [package]
 name = "qr-mod-hello"
-version = "0.1.0"
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+repository.workspace = true
+publish = false
 description = "Reference module: the smallest complete example of every Module hook (see docs/architecture/writing-a-module.md)"
 
 [dependencies]

@@ -169,6 +169,24 @@ pub struct Domain {
 }
 ```
 
+Implemented (`qr-core` model + `DomainRepository`, SQLite backend):
+
+- `fqdn` is stored normalized: lowercase ASCII, no trailing dot, two or
+  more labels. IDNs arrive punycoded.
+- One live claim per fqdn across all tenants; a `Removed` row frees it.
+- The owner must be a user of the tenant, and a Member may only name
+  themselves.
+- Status changes (`set_domain_status`) are platform-level: the hosted
+  verification job makes them. The first move to `Active` stamps
+  `verified_at`.
+- A dynamic code may be parked (`domain_id`) only on a non-removed domain
+  of its own tenant.
+- **Resolving:** a request whose `Host` names an `Active` domain resolves
+  only the codes parked on that domain, and only for its tenant. Any other
+  host resolves the instance-default codes (`domain_id` None). CE has no
+  domains, so CE behaves as before for every host. A code parked on a
+  domain that is not active resolves nowhere.
+
 Domains are a hosted-tier concern in practice, but the model lives in
 `qr-core` so CE can expose a single-domain variant if we want, and so the
 hosted module isn't reimplementing core types.

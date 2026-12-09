@@ -12,10 +12,15 @@ pub struct AppState {
     pub remember: Arc<dyn RememberTokenRepository>,
     pub qrcodes: Arc<dyn QrcodeRepository>,
     pub resolver: Arc<dyn ResolverRepository>,
+    pub domains: Arc<dyn DomainRepository>,
     pub renderer: Arc<dyn QrRenderer>,
     pub artifacts: Arc<dyn ArtifactStorage>,
     /// What each account may do (CE: `AllowAll`).
     pub entitlements: Arc<dyn EntitlementsProvider>,
+    /// Outgoing email, if configured. CE: `None` (email features off).
+    pub mailer: Option<Arc<dyn Mailer>>,
+    /// IP -> country for scan events. CE: `None`.
+    pub geo: Option<Arc<dyn GeoLookup>>,
     pub config: Arc<Config>,
     /// Services registered by the binary for modules that need more than
     /// the core provides (see [`crate::extensions`]).

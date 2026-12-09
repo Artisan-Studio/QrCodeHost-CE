@@ -1,0 +1,60 @@
+# Publishes the CE crates to our static Cargo registry on every version tag.
+# The registry lives on the `registry` branch, which GitHub Pages serves at
+# https://artisan-studio.github.io/QrCodeHost-CE/. See docs/releasing.md.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      REGISTRY_URL: https://artisan-studio.github.io/QrCodeHost-CE
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches the workspace version
+        run: |
+          v=$(cargo metadata --no-deps --format-version 1 \
+                | jq -r '.packages[] | select(.name == "qr-core") | .version')
+          test "v$v" = "$GITHUB_REF_NAME" \
+            || { echo "tag $GITHUB_REF_NAME but workspace version is $v"; exit 1; }
+
+      - name: Test
+        run: |
+          cargo test --workspace --locked
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Package (each crate verified against the others' packages)
+        run: cargo package --workspace --locked
+
+      - name: Check out the registry branch
+        run: |
+          if git fetch --depth 1 origin registry; then
+            git worktree add site FETCH_HEAD
+            git -C site checkout -B registry
+          else
+            git worktree add --orphan -b registry site
+          fi
+
+      - name: Add crates to the index
+        run: python3 scripts/registry.py site "$REGISTRY_URL" target/package/*.crate
+
+      - name: Push the registry branch
+        run: |
+          cd site
+          git add -A
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "publish $GITHUB_REF_NAME"
+          git push origin registry

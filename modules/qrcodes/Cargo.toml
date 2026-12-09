@@ -1,9 +1,11 @@
 [package]
 name = "qr-mod-qrcodes"
-version = "0.1.0"
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
 description = "Dynamic + static QR code CRUD, image endpoint, bulk actions and the public resolver"
 
 [dependencies]

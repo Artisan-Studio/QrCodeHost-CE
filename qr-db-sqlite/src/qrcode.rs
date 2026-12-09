@@ -115,7 +115,7 @@ async fn fetch_qr(
     row.as_ref().map(qr_from_row).transpose()
 }
 
-async fn check_owner(
+pub(crate) async fn check_owner(
     conn: &mut SqliteConnection,
     ctx: &TenantContext,
     owner: Option<UserId>,
@@ -142,6 +142,9 @@ impl QrcodeRepository for SqliteBackend {
     async fn create(&self, ctx: &TenantContext, new: NewQrcode) -> Result<Qrcode> {
         let mut tx = self.pool.begin().await.map_err(db_err)?;
         check_owner(&mut tx, ctx, new.owner_user_id).await?;
+        if let QrKind::Dynamic(d) = &new.kind {
+            crate::domain::check_domain(&mut tx, ctx, d.domain_id).await?;
+        }
         let now = ts(Utc::now());
         let kind = match &new.kind {
             QrKind::Dynamic(_) => "dynamic",
@@ -378,6 +381,28 @@ impl QrcodeRepository for SqliteBackend {
         Ok(())
     }
 
+    async fn recent_scans(
+        &self,
+        ctx: &TenantContext,
+        id: QrcodeId,
+        limit: u32,
+    ) -> Result<Vec<ScanEvent>> {
+        if QrcodeRepository::get(self, ctx, id).await?.is_none() {
+            return Err(Error::NotFound);
+        }
+        let rows = sqlx::query(
+            "SELECT id, qrcode_id, scanned_at, device, os, country, visitor FROM scan_events \
+             WHERE qrcode_id = ? AND tenant_id = ? ORDER BY scanned_at DESC, id DESC LIMIT ?",
+        )
+        .bind(id.0)
+        .bind(ctx.tenant_id.0)
+        .bind(i64::from(limit))
+        .fetch_all(&self.pool)
+        .await
+        .map_err(db_err)?;
+        rows.iter().map(crate::scan::event_from_row).collect()
+    }
+
     async fn stats(&self, ctx: &TenantContext, today: NaiveDate) -> Result<DashboardStats> {
         let start = today - Duration::days(6);
         let (start_s, today_s) = (start.to_string(), today.to_string());
@@ -488,22 +513,32 @@ impl QrcodeRepository for SqliteBackend {
 
 #[async_trait]
 impl ResolverRepository for SqliteBackend {
-    /// CE ignores `host`: only instance-default rows (`domain_id IS NULL`)
-    /// resolve.
+    async fn daily_salt(&self, day: NaiveDate, candidate: [u8; 32]) -> Result<[u8; 32]> {
+        self.daily_salt_impl(day, candidate).await
+    }
+
     async fn resolve(
         &self,
-        _host: Option<&str>,
+        host: Option<&str>,
         identifier: &Identifier,
     ) -> Result<Option<Resolved>> {
+        // (domain id, tenant id), or (NULL, NULL) for the default namespace.
+        let (domain, tenant) = match crate::domain::active_for_host(self, host).await? {
+            Some((d, t)) => (Some(d), Some(t)),
+            None => (None, None),
+        };
         let row = sqlx::query(
             "SELECT q.id, q.tenant_id, d.target, d.state, \
                     t.status AS tenant_status, t.scan_notice, t.scan_notice_secs \
              FROM dynamic_qrcodes d \
              JOIN qrcodes q ON q.id = d.qrcode_id \
              JOIN tenants t ON t.id = q.tenant_id \
-             WHERE d.identifier = ? AND d.domain_id IS NULL",
+             WHERE d.identifier = ? AND d.domain_id IS ? AND (? IS NULL OR q.tenant_id = ?)",
         )
         .bind(&identifier.0)
+        .bind(domain)
+        .bind(tenant)
+        .bind(tenant)
         .fetch_optional(&self.pool)
         .await
         .map_err(db_err)?;
@@ -533,6 +568,7 @@ impl ResolverRepository for SqliteBackend {
         qrcode_id: QrcodeId,
         tenant_id: TenantId,
         at: DateTime<Utc>,
+        meta: &ScanMeta,
     ) -> Result<()> {
         let mut tx = self.pool.begin().await.map_err(db_err)?;
         let r = sqlx::query(
@@ -546,13 +582,20 @@ impl ResolverRepository for SqliteBackend {
         if r.rows_affected() == 0 {
             return Err(Error::NotFound);
         }
-        sqlx::query("INSERT INTO scan_events (qrcode_id, tenant_id, scanned_at) VALUES (?, ?, ?)")
-            .bind(qrcode_id.0)
-            .bind(tenant_id.0)
-            .bind(ts(at))
-            .execute(&mut *tx)
-            .await
-            .map_err(db_err)?;
+        sqlx::query(
+            "INSERT INTO scan_events (qrcode_id, tenant_id, scanned_at, device, os, country, visitor) \
+             VALUES (?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(qrcode_id.0)
+        .bind(tenant_id.0)
+        .bind(ts(at))
+        .bind(meta.device.map(crate::scan::device_str))
+        .bind(meta.os.map(crate::scan::os_str))
+        .bind(meta.country.as_ref().map(Country::as_str))
+        .bind(meta.visitor.as_deref())
+        .execute(&mut *tx)
+        .await
+        .map_err(db_err)?;
         tx.commit().await.map_err(db_err)?;
         Ok(())
     }

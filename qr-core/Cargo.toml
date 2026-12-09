@@ -1,9 +1,12 @@
 [package]
 name = "qr-core"
-version = "0.1.0"
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Domain types and repository/storage/renderer traits shared by every edition"
 
 [features]
 # Generic repository conformance functions, importable by backend crates

@@ -15,7 +15,8 @@
 //!   the destination domain; `Delay` redirects via a `Refresh` header after
 //!   N seconds, `ClickThrough` only via its button. The scan IS recorded.
 
-use axum::extract::{Path, Query, State};
+use axum::extract::{Path, Query, Request, State};
+use axum::http::request::Parts;
 use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use maud::{html, Markup};
@@ -25,21 +26,19 @@ use std::collections::HashMap;
 
 pub(crate) async fn by_path(
     State(state): State<AppState>,
-    method: Method,
-    headers: HeaderMap,
     Path(identifier): Path<String>,
+    req: Request,
 ) -> Response {
-    resolve(&state, &method, &headers, &identifier).await
+    resolve(&state, &req.into_parts().0, &identifier).await
 }
 
 pub(crate) async fn legacy(
     State(state): State<AppState>,
-    method: Method,
-    headers: HeaderMap,
     Query(q): Query<HashMap<String, String>>,
+    req: Request,
 ) -> Response {
     match q.get("id") {
-        Some(id) => resolve(&state, &method, &headers, id.trim()).await,
+        Some(id) => resolve(&state, &req.into_parts().0, id.trim()).await,
         None => finish(message(
             &state,
             StatusCode::BAD_REQUEST,
@@ -62,7 +61,8 @@ fn host_of(headers: &HeaderMap) -> Option<String> {
     (!h.is_empty()).then_some(h)
 }
 
-async fn resolve(state: &AppState, method: &Method, headers: &HeaderMap, raw_id: &str) -> Response {
+async fn resolve(state: &AppState, req: &Parts, raw_id: &str) -> Response {
+    let (method, headers) = (&req.method, &req.headers);
     let Some(identifier) = Identifier::parse(raw_id) else {
         return finish(message(state, StatusCode::NOT_FOUND, "QR code not found"));
     };
@@ -97,9 +97,10 @@ async fn resolve(state: &AppState, method: &Method, headers: &HeaderMap, raw_id:
     }
     // Link previewers send HEAD; don't count those as scans.
     if method != Method::HEAD {
+        let meta = qr_web::scan::scan_meta(state, headers, &req.extensions).await;
         if let Err(e) = state
             .resolver
-            .record_scan(r.qrcode_id, r.tenant_id, chrono::Utc::now())
+            .record_scan(r.qrcode_id, r.tenant_id, chrono::Utc::now(), &meta)
             .await
         {
             tracing::error!(error = %e, "recording scan failed");

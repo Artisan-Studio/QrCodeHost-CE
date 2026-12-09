@@ -199,11 +199,14 @@ pub fn app_state(
         sessions: b.clone(),
         remember: b.clone(),
         qrcodes: b.clone(),
+        domains: b.clone(),
         resolver: b,
         renderer: Arc::new(QrCodeRenderer::new()),
         artifacts: Arc::new(FsArtifactStorage::new(cache_dir)),
         config: Arc::new(config),
         entitlements: Arc::new(AllowAll),
+        mailer: None,
+        geo: None,
         ext: Default::default(),
     }
 }

@@ -30,6 +30,7 @@ pub mod layout;
 pub mod module;
 pub mod password;
 pub mod proxy;
+pub mod scan;
 pub mod session;
 pub mod state;
 pub mod token;

@@ -10,9 +10,11 @@
 //!
 //! For tests that need a second tenant, see [`SqliteBackend::create_tenant`].
 
+mod domain;
 mod identity;
 pub mod import;
 mod qrcode;
+mod scan;
 
 use chrono::{DateTime, Utc};
 use qr_core::{Error, Result};
@@ -31,6 +33,14 @@ pub static MIGRATIONS: &[(&str, &str)] = &[
     (
         "0003_tenant_scan_notice",
         include_str!("../migrations/0003_tenant_scan_notice.sql"),
+    ),
+    (
+        "0004_domains",
+        include_str!("../migrations/0004_domains.sql"),
+    ),
+    (
+        "0005_scan_meta",
+        include_str!("../migrations/0005_scan_meta.sql"),
     ),
 ];
 
