@@ -59,8 +59,9 @@ qr-hosted/         # the hosted binary: qr-web + CE modules
                    #   + commercial modules + postgres + object.
 ```
 
-Depends on the public crates via a pinned version (crates.io if we
-publish, otherwise a git dependency at a tagged ref, or vendored). The
+Depends on the public crates by version from our own static Cargo
+registry (a sparse index on GitHub Pages, published on every CE tag; see
+[`../releasing.md`](../releasing.md)), not crates.io and not git. The
 dependency direction is strictly one-way: **public never depends on
 private.** A commercial module importing `qr-db-sqlite` (or vice versa)
 is a build error, not a convention to remember.
