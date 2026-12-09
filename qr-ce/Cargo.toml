@@ -1,0 +1,40 @@
+[package]
+name = "qr-ce"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Community Edition binary: qr-web + CE modules + SQLite + filesystem storage"
+
+[lib]
+name = "qr_ce"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qr-ce"
+path = "src/main.rs"
+
+[dependencies]
+qr-core.workspace = true
+qr-web.workspace = true
+qr-db-sqlite.workspace = true
+qr-render.workspace = true
+qr-storage-fs.workspace = true
+qr-mod-auth.workspace = true
+qr-mod-dashboard.workspace = true
+qr-mod-qrcodes.workspace = true
+qr-mod-users.workspace = true
+axum.workspace = true
+chrono.workspace = true
+tokio = { workspace = true, features = ["time", "signal", "net", "rt-multi-thread", "macros"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+include_dir = "0.7"
+mime_guess = "2"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tower = { workspace = true, features = ["util"] }
+http-body-util = "0.1"
+tempfile = "3"

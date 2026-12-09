@@ -1,48 +1,34 @@
-version: "3.2"
+# Single-service CE deployment. From the rust/ directory:
+#   ADMIN_USERNAME=admin ADMIN_PASSWORD='choose-a-strong-one' docker compose up -d --build
 services:
-  php-dynamic-qrcode:
-    image: "giandonatoinverso/php-dynamic-qr-code:latest"
-    restart: "unless-stopped"
-    environment:
-      TYPE: "docker"
-      QRCODE_GENERATOR: "internal-chillerlan.qrcode"
-      BASE_URL: "https://mydomain.com"
-      DATABASE_HOST: "php-dynamic-qrcode-db"
-      DATABASE_PORT: "3306"
-      DATABASE_NAME: "qrcode"
-      DATABASE_USER: "qrcode"
-      DATABASE_PASSWORD: "changeme"
-      DATABASE_PREFIX: ""
-      DATABASE_CHARSET: "utf8"
+  qr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: qr-ce:latest
+    restart: unless-stopped
     ports:
-      - 80:80
-    depends_on:
-      - php-dynamic-qrcode-db
+      - "8080:8080"
     volumes:
-      - php_dynamic_qrcode_saved_qrcode_data:/var/www/html/saved_qrcode
-    networks:
-      - php-dynamic-qrcode-network
-
-  php-dynamic-qrcode-db:
-    image: "giandonatoinverso/php-dynamic-qr-code-db:latest"
-    restart: "unless-stopped"
-    volumes:
-      - php_dynamic_qrcode_db_data:/var/lib/mysql
-    ports:
-      - '13306:3306'
+      - qr-data:/data
     environment:
-      MYSQL_ROOT_PASSWORD: "changeme"
-      MYSQL_DATABASE: "qrcode"
-      MYSQL_USER: "qrcode"
-      MYSQL_PASSWORD: "changeme"
-    networks:
-      - php-dynamic-qrcode-network
+      # First-run super user. Only used while the instance has no super
+      # user; there is no default password. Required on the first start.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Public URL used inside dynamic QR codes ({BASE_URL}/r/{identifier}).
+      BASE_URL: ${BASE_URL:-http://localhost:8080}
+      APP_NAME: ${APP_NAME:-Qrcode Generator}
+      # Set to true ONLY behind a reverse proxy that overwrites
+      # X-Forwarded-For / X-Forwarded-Proto.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # COOKIE_SECURE defaults to true when BASE_URL is https.
+      # COOKIE_SECURE: "true"
+      # SESSION_TTL_HOURS: 12
+      # SESSION_IDLE_TTL_MINUTES: 120
+      # REMEMBER_TTL_DAYS: 30
+      # RUST_LOG: info
+      # DATABASE_URL / DATA_DIR / BIND_ADDR / ASSET_DIR are preset in the image.
 
 volumes:
-  php_dynamic_qrcode_db_data:
-  php_dynamic_qrcode_config_data:
-  php_dynamic_qrcode_saved_qrcode_data:
-
-networks:
-  php-dynamic-qrcode-network:
-    driver: bridge
+  qr-data:

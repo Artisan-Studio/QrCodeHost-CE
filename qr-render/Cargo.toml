@@ -1,0 +1,16 @@
+[package]
+name = "qr-render"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+qr-core.workspace = true
+qrcode = { version = "0.14", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png"] }
+sha2 = "0.10"
+hex = "0.4"
+
+[dev-dependencies]
+rqrr = "0.8"

@@ -1,0 +1,34 @@
+[package]
+name = "qr-mod-qrcodes"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Dynamic + static QR code CRUD, image endpoint, bulk actions and the public resolver"
+
+[dependencies]
+qr-core.workspace = true
+qr-web.workspace = true
+qr-render.workspace = true
+axum.workspace = true
+chrono.workspace = true
+maud.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+form_urlencoded = "1"
+zip = { version = "2", default-features = false }
+
+[dev-dependencies]
+qr-web = { workspace = true, features = ["testing"] }
+qr-db-sqlite.workspace = true
+qr-storage-fs.workspace = true
+qr-mod-auth.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tower = { workspace = true, features = ["util"] }
+http-body-util = "0.1"
+rqrr = "0.8"
+image = { version = "0.25", default-features = false, features = ["png"] }
+tempfile = "3"
+zip = { version = "2", default-features = false }
+form_urlencoded = "1"

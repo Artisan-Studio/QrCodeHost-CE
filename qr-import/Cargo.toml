@@ -1,0 +1,42 @@
+[package]
+name = "qr-import"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "One-time importer: PHP (MySQL) QR code app -> Rust (SQLite)"
+
+[lib]
+name = "qr_import"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qr-import"
+path = "src/main.rs"
+
+[dependencies]
+qr-core.workspace = true
+qr-db-sqlite.workspace = true
+qr-render.workspace = true
+qr-ce.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+anyhow.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+# MySQL lives ONLY in this crate (never in qr-ce or any backend crate).
+sqlx = { workspace = true, features = ["mysql", "tls-rustls"] }
+
+[dev-dependencies]
+qr-web = { workspace = true, features = ["testing"] }
+axum.workspace = true
+tower = { workspace = true, features = ["util"] }
+http-body-util = "0.1"
+tempfile = "3"
+rqrr = "0.8"
+image = { version = "0.25", default-features = false, features = ["png"] }
+form_urlencoded = "1"
