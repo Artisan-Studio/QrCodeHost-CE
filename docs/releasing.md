@@ -11,13 +11,16 @@ release workflow writes to it.
 
 ## Cutting a release
 
-1. Bump `version` in `[workspace.package]` **and** the `version = "..."` of
-   every internal entry in `[workspace.dependencies]` (root `Cargo.toml`).
-   All crates share one version.
+1. Run `scripts/release-version.py set 0.2.0`. It updates `[workspace.package]`
+   `version`, every internal dependency version in `[workspace.dependencies]`,
+   and `Cargo.lock`, then verifies all of it. All crates share one version.
 2. Commit and merge that, then tag **the commit that has the bump** and push
-   the tag: `git tag v0.2.0 && git push origin v0.2.0`. The workflow refuses a
-   tag whose name differs from the workspace version, or any internal
-   dependency still on an older version. Tags must be plain `vX.Y.Z`.
+   the tag: `git tag v0.2.0 && git push origin v0.2.0`. The workflow runs
+   `scripts/release-version.py check` and refuses a tag that differs from the
+   workspace version, an internal dependency on another version, or a stale
+   `Cargo.lock`. You can run `scripts/release-version.py check v0.2.0` locally
+   first. Tags must be plain `vX.Y.Z`. If you tagged the wrong commit, delete
+   the tag (`git push origin :refs/tags/v0.2.0`), fix, and re-tag.
 3. `.github/workflows/release.yml` tests, runs `cargo package --workspace`,
    adds the crates with `scripts/registry.py`, and pushes the `registry`
    branch. Pages serves it a minute or so later.
