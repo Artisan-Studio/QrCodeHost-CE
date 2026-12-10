@@ -14,8 +14,7 @@ modules that are or aren't included in a given build. See
 ## Status
 
 The Community Edition is implemented: the crates in this repository follow
-these documents. Pages marked *plan* or *planned* describe work that has
-not been done yet.
+these documents.
 
 ## Documents
 
@@ -39,25 +38,11 @@ not been done yet.
   `depends_on`, `startup_check`), shared `AppState` plus the `Extensions`
   service registry for edition-specific services, and compile-time
   composition. Extracted from the four CE modules.
-- [`hosted-plan.md`](./hosted-plan.md) — *plan.* Every change the hosted
-  edition needs (public seams vs private modules), in phases, with the
-  open decisions. Pricing rationale: [`../business/how-not-to-be-evil.md`](../business/how-not-to-be-evil.md).
 - [`writing-a-module.md`](./writing-a-module.md) — step-by-step guide, with
-  `rust/modules/hello` as the tested reference module.
-- `resolver.md` — *planned.* The public scan/redirect path: how
-  `(host, identifier) -> target` resolution works in CE (same binary) vs.
-  hosted (possibly a separate service), both calling into the same core.
-- `domains.md` — *planned.* Custom/linked domain verification (the TXT
-  record flow), certificate issuance, and the gRPC call to the existing
-  Rust domain-management service. The storage shape is already defined
-  in `tenancy-and-auth.md`; this covers the mechanics.
+  `modules/hello` as the tested reference module.
 
-## Non-goals (for now)
+What the public crates provide for the hosted edition, and the changes
+that would break it: [Supporting the hosted edition](../hosted-edition.md).
 
-- No gRPC / domain-management integration contract yet — that belongs to
-  the hosted tier and is deliberately deferred until the core exists and
-  the module system is proven.
-- No decision on packaging format for the hosted build (binary feature
-  flags vs. separate crate graph) beyond "it's a Cargo feature, not a
-  runtime plugin" — Rust has no stable ABI, so modules are compile-time,
-  not dynamically loaded `.so` files.
+Modules are composed at compile time, not loaded as plugins: Rust has no
+stable ABI, so an edition is a binary that lists its modules.

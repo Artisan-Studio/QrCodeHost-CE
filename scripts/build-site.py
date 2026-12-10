@@ -63,6 +63,10 @@ def book(out: Path) -> None:
     run(mdbook, "build", "docs", "--dest-dir", str(out / "docs"))
     # The book's src is docs/ itself, so mdBook copies its config along.
     (out / "docs" / "book.toml").unlink(missing_ok=True)
+    # Folders whose pages are not in SUMMARY.md come out empty; drop them.
+    for d in sorted((out / "docs").rglob("*"), reverse=True):
+        if d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
 
 
 def api(out: Path, version: str) -> None:

@@ -11,9 +11,8 @@ pub enum TenantStatus {
 /// What a scan of a tenant's dynamic codes shows before it redirects.
 ///
 /// A neutral core concept: the resolver renders it and never knows why it
-/// is set. The hosted billing job walks unpaid accounts down the "lapse
-/// ladder" (docs/business/how-not-to-be-evil.md); CE never sets it, so CE
-/// always redirects straight away.
+/// is set. The hosted edition sets it for unpaid accounts; CE never sets
+/// it, so CE always redirects straight away.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum ScanNotice {
     /// Redirect immediately.

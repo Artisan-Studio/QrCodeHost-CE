@@ -1,9 +1,6 @@
 # Hosted edition: the software plan
 
-Status: **plan**, derived from the lineup in
-[`../business/how-not-to-be-evil.md`](../business/how-not-to-be-evil.md)
-(Free static without an account; Dynamic; Pro with custom domains and full
-analytics; Teams deferred). It lists every change the hosted edition needs,
+Status: **plan** (not published in the docs book). It lists every change the hosted edition needs,
 says which repo each lands in, and orders them. Each phase gets its own
 design doc before code.
 
@@ -44,8 +41,7 @@ everything" or "do nothing"), so CE behaviour does not change.
    means: list, view and download still work; create and edit are frozen.
 2a. **Scan notice level** on the tenant, a neutral core concept:
    `None | Delay(seconds) | ClickThrough`. The resolver includes it in
-   `Resolved` and renders the lapse interstitial (wording in
-   `how-not-to-be-evil.md`): HTTP 200, `no-store`, `noindex`, destination
+   `Resolved` and renders the lapse interstitial: HTTP 200, `no-store`, `noindex`, destination
    domain shown, auto-redirect after the delay or a continue button. The
    scan is still recorded. CE never sets it, so CE always redirects. The
    resolver does not know why the level is set; the hosted billing job
@@ -129,24 +125,3 @@ complete. The analytics aggregations and pages are phase 5.
 Phases 0–4 are enough to launch Free and Dynamic. Pro waits for 5 and 6.
 Abuse handling (7) must be in place before any public launch, even if only
 the URL-reputation check and suspension.
-
-## Open decisions
-
-Decided:
-
-- **Lapse:** never break a printed code; grace while payment retries, then
-  the escalating notice ladder ending in click-through, account kept
-  indefinitely (details in `how-not-to-be-evil.md`).
-- **Custom domains after a lapse:** keep serving them, with the same notice.
-
-Still open:
-
-1. **Analytics on Dynamic.** Totals and per-day only, with device, country
-   and unique visitors on Pro? Or everything on both, with custom domains as
-   the only Pro feature?
-2. **GeoIP source.** MaxMind GeoLite2 (free, licence requires an account
-   and attribution) or a paid database.
-3. **Email provider** for verification, receipts and lapse notices.
-4. **Where the business docs live.** `docs/business/` is in the public repo;
-   move pricing material to the private repo once it exists if it should
-   not be public.

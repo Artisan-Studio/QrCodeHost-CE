@@ -75,21 +75,9 @@ python3 scripts/build-site.py /tmp/site
 (cd /tmp/site && python3 -m http.server 8765)   # http://127.0.0.1:8765/
 ```
 
-## Consuming (e.g. the hosted edition)
+## Consuming
 
-`.cargo/config.toml`:
-
-```toml
-[registries.artisan]
-index = "sparse+https://qrcrate.artisanstudio.net/index/"
-```
-
-`Cargo.toml`:
-
-```toml
-qr-core = { version = "0.1", registry = "artisan" }
-qr-web  = { version = "0.1", registry = "artisan" }
-```
+See [Using the crates](using-the-crates.md).
 
 ## Checking a release locally
 

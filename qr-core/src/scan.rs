@@ -1,5 +1,5 @@
 //! What a scan event records beyond "when". Privacy rules
-//! (docs/business/how-not-to-be-evil.md, hosted-plan item 5):
+//! (docs/hosted-edition.md, "Scan events and privacy"):
 //!
 //! * the raw User-Agent is classified and then dropped;
 //! * the IP is used for a country lookup and the visitor hash, then
