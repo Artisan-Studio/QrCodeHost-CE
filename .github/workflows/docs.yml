@@ -1,0 +1,120 @@
+# Publishes the user guide (documentation/), the developer docs (docs/, mdBook)
+# and rustdoc (api/) to the same GitHub Pages site as the crate registry,
+# https://qrcrate.artisanstudio.net/. It writes only index.html, assets/,
+# docs/ and api/ on the `registry` branch; index/, crates/ and CNAME belong
+# to release.yml and are never touched. See docs/releasing.md.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "documentation/**"
+      - "docs/**"
+      - "**/*.rs"
+      - "**/Cargo.toml"
+      - "Cargo.lock"
+      - "scripts/build-site.py"
+      - ".github/workflows/docs.yml"
+  # Re-run after every release, so a docs run skipped while it was busy
+  # (below) still lands, and the API docs follow the released version.
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  MDBOOK_VERSION: "0.5.4"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      release_busy: ${{ steps.busy.outputs.busy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install mdBook
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          url="https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          if ! curl -fsSL "$url" | tar -xz -C "$HOME/.local/bin"; then
+            cargo install mdbook --version "$MDBOOK_VERSION" --locked --root "$HOME/.local"
+          fi
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build the site
+        run: python3 scripts/build-site.py site-out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site-out
+          retention-days: 3
+
+      # Both workflows push the registry branch and share the `registry`
+      # concurrency group. GitHub keeps only ONE pending run per group and
+      # cancels the older one, so a docs run must never queue behind a
+      # release: it could cancel a release that was itself waiting. If any
+      # release is queued or running, skip publishing; the workflow_run
+      # trigger above publishes once the release has finished.
+      - name: Is a release queued or running?
+        id: busy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/release.yml/runs?per_page=20" \
+                --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          echo "busy=$([ "$n" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          [ "$n" -gt 0 ] && echo "::notice::$n release run(s) active; docs will publish after the release" || true
+
+  publish:
+    needs: build
+    if: needs.build.outputs.release_busy == 'false'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: registry
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site-out
+
+      - name: Check out the registry branch
+        run: |
+          if git fetch --depth 1 origin registry; then
+            git worktree add site FETCH_HEAD
+            git -C site checkout -B registry
+          else
+            git worktree add --orphan -b registry site
+          fi
+
+      - name: Replace the docs on the registry branch
+        run: |
+          for p in index crates CNAME .nojekyll; do
+            if [ -e "site-out/$p" ]; then echo "::error::site build contains registry path $p"; exit 1; fi
+          done
+          rm -rf site/index.html site/assets site/docs site/api
+          cp -r site-out/index.html site-out/assets site-out/docs site-out/api site/
+          touch site/.nojekyll
+
+      - name: Push the registry branch
+        run: |
+          cd site
+          git add -A
+          if git diff --cached --quiet; then echo "docs unchanged"; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "docs: ${GITHUB_SHA::7}"
+          git push origin registry

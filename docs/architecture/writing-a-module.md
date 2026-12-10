@@ -2,7 +2,7 @@
 
 A module is a crate that implements `qr_web::Module`. The smallest complete
 example, tested and compiled with the workspace, is
-[`rust/modules/hello`](../../rust/modules/hello/src/lib.rs). Copy it.
+[`modules/hello`](https://github.com/Artisan-Studio/QrCodeHost-CE/blob/main/modules/hello/src/lib.rs). Copy it.
 
 ## Steps
 
