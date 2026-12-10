@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["Config"],"type":["EmbeddedLookup"]};
+window.SIDEBAR_ITEMS = {"enum":["Layout"],"struct":["Config"],"type":["EmbeddedLookup"]};

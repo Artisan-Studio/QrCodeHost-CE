@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-37559c90.js";
+            window.path_to_searchindex_js = "searchindex-033517ac.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9d36d668.js"></script>
@@ -1319,7 +1319,10 @@ closures; nothing else needed it. No <code>Module::state()</code> hook was added
 <li><strong>Nav needed grouping.</strong> The PHP sidebar has collapsible trees, so
 <code>NavEntry::group(label, icon)</code> is part of the trait’s data. Entries with
 the same group label render as one tree where the first sorts;
-<code>required_role</code> hides entries below a role.</li>
+<code>required_role</code> hides entries below a role. <code>badge("Pro")</code> adds a small
+pill. With <code>UI_LAYOUT=topnav</code> (<code>Config::layout</code>) the same entries render in
+a top bar instead of the sidebar: plain entries are links, groups are
+dropdowns, and entries marked <code>in_user_menu()</code> go in the user menu.</li>
 <li><strong>Hosted modules need services the core must not know about.</strong> Instead of a
 field per feature on <code>AppState</code>, the binary registers typed services in
 <code>AppState::ext</code> (<code>Extensions</code>) and handlers take <code>Ext&lt;T&gt;</code>. Core crates
