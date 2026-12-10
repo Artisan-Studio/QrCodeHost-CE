@@ -49,6 +49,7 @@ async fn harness() -> H {
         users: db.clone(),
         sessions: db.clone(),
         remember: db.clone(),
+        tokens: db.clone(),
         qrcodes: db.clone(),
         resolver: db.clone(),
         domains: db.clone(),

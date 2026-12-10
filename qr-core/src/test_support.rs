@@ -30,6 +30,7 @@ pub trait Backend:
     + QrcodeRepository
     + ResolverRepository
     + DomainRepository
+    + AuthTokenRepository
 {
 }
 impl<T> Backend for T where
@@ -40,6 +41,7 @@ impl<T> Backend for T where
         + QrcodeRepository
         + ResolverRepository
         + DomainRepository
+        + AuthTokenRepository
 {
 }
 
@@ -49,6 +51,7 @@ pub async fn run_all<B: Backend>(b: &B, other_tenant: Option<TenantId>) {
     users(b).await;
     sessions(b).await;
     remember_tokens(b).await;
+    email_verification_and_auth_tokens(b).await;
     qrcode_create_get(b).await;
     qrcode_visibility(b).await;
     qrcode_list(b).await;
@@ -1624,4 +1627,167 @@ pub async fn qrcode_sort_owner_nulls<B: Backend>(b: &B) {
     assert_eq!(asc, ids(&["a", "b", "c"]), "unowned first when ascending");
     let desc = owner_sorted(b, &ctx, &tag, SortDir::Desc).await;
     assert_eq!(desc, ids(&["c", "b", "a"]), "unowned last when descending");
+}
+
+/// Email lookup, verification stamps, and single-use expiring tokens.
+pub async fn email_verification_and_auth_tokens<B: Backend>(b: &B) {
+    let t = default_tenant(b).await;
+    let ctx = TenantContext {
+        tenant_id: t,
+        actor: UserId(0),
+        role: Role::Super,
+    };
+    let name = uniq("verif_");
+    let email = format!("{name}@Example.Test");
+    let mk = |n: &str, e: Option<String>| NewUser {
+        username: n.to_string(),
+        email: e,
+        password_hash: "h".into(),
+        role: Role::Member,
+    };
+    let u = UserRepository::create(b, &ctx, mk(&name, Some(email.clone())))
+        .await
+        .unwrap();
+    assert!(u.email_verified_at.is_none());
+
+    // find_by_email: trimmed, case-insensitive, never matches usernames.
+    let f = b
+        .find_by_email(&format!("  {} ", email.to_uppercase()))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(f.id, u.id);
+    assert!(b.find_by_email(&name).await.unwrap().is_none());
+    assert!(b.find_by_email("  ").await.unwrap().is_none());
+
+    // set_email_verified keeps the first stamp.
+    let t1 = Utc.with_ymd_and_hms(2030, 1, 1, 0, 0, 0).unwrap();
+    let t2 = t1 + Duration::days(1);
+    b.set_email_verified(u.id, t1).await.unwrap();
+    b.set_email_verified(u.id, t2).await.unwrap();
+    let g = UserRepository::get(b, &ctx, u.id).await.unwrap().unwrap();
+    assert_eq!(g.email_verified_at, Some(t1));
+    assert!(matches!(
+        b.set_email_verified(UserId(i64::MAX), t1).await,
+        Err(Error::NotFound)
+    ));
+
+    // Same address in another case keeps the stamp; a different one clears it.
+    let patch = |e: Option<String>| UserPatch {
+        username: None,
+        email: Some(e),
+        password_hash: None,
+        role: None,
+    };
+    let g = UserRepository::update(b, &ctx, u.id, patch(Some(email.to_lowercase())))
+        .await
+        .unwrap();
+    assert_eq!(g.email_verified_at, Some(t1));
+    let g = UserRepository::update(
+        b,
+        &ctx,
+        u.id,
+        patch(Some(format!("new{name}@example.test"))),
+    )
+    .await
+    .unwrap();
+    assert!(g.email_verified_at.is_none());
+    assert!(UserRepository::get(b, &ctx, u.id)
+        .await
+        .unwrap()
+        .unwrap()
+        .email_verified_at
+        .is_none());
+
+    // Tokens.
+    let now = Utc::now();
+    let new = |purpose, hash: &str, ttl: i64| NewAuthToken {
+        user_id: u.id,
+        purpose,
+        token_hash: hash.to_string(),
+        expires_at: now + Duration::seconds(ttl),
+    };
+    let h1 = uniq("h1_");
+    let h2 = uniq("h2_");
+    let h3 = uniq("h3_");
+    b.issue_token(&new(TokenPurpose::ResetPassword, &h1, 3600))
+        .await
+        .unwrap();
+    // Wrong purpose and unknown hash don't match.
+    assert!(b
+        .consume_token(TokenPurpose::VerifyEmail, &h1, now)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(b
+        .consume_token(TokenPurpose::ResetPassword, "nope", now)
+        .await
+        .unwrap()
+        .is_none());
+    // Reissuing supersedes the earlier link; other purposes are untouched.
+    b.issue_token(&new(TokenPurpose::ResetPassword, &h2, 3600))
+        .await
+        .unwrap();
+    b.issue_token(&new(TokenPurpose::VerifyEmail, &h3, 3600))
+        .await
+        .unwrap();
+    assert!(b
+        .consume_token(TokenPurpose::ResetPassword, &h1, now)
+        .await
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        b.consume_token(TokenPurpose::ResetPassword, &h2, now)
+            .await
+            .unwrap(),
+        Some(u.id)
+    );
+    // Single use.
+    assert!(b
+        .consume_token(TokenPurpose::ResetPassword, &h2, now)
+        .await
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        b.consume_token(TokenPurpose::VerifyEmail, &h3, now)
+            .await
+            .unwrap(),
+        Some(u.id)
+    );
+    // Expiry: consume refuses, purge removes.
+    let h4 = uniq("h4_");
+    b.issue_token(&new(TokenPurpose::ResetPassword, &h4, 60))
+        .await
+        .unwrap();
+    let later = now + Duration::seconds(61);
+    assert!(b
+        .consume_token(TokenPurpose::ResetPassword, &h4, later)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(b.purge_expired_tokens(later).await.unwrap() >= 1);
+    assert!(b
+        .consume_token(TokenPurpose::ResetPassword, &h4, now)
+        .await
+        .unwrap()
+        .is_none());
+    // Unknown user.
+    let bad = NewAuthToken {
+        user_id: UserId(i64::MAX),
+        purpose: TokenPurpose::VerifyEmail,
+        token_hash: uniq("h5_"),
+        expires_at: now + Duration::seconds(60),
+    };
+    assert!(matches!(b.issue_token(&bad).await, Err(Error::NotFound)));
+    // Deleting the user removes their tokens.
+    let h6 = uniq("h6_");
+    b.issue_token(&new(TokenPurpose::ResetPassword, &h6, 3600))
+        .await
+        .unwrap();
+    UserRepository::delete(b, &ctx, u.id).await.unwrap();
+    assert!(b
+        .consume_token(TokenPurpose::ResetPassword, &h6, now)
+        .await
+        .unwrap()
+        .is_none());
 }

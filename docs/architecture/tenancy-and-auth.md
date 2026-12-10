@@ -256,9 +256,29 @@ Every method takes `&TenantContext`.
   implemented (policy, not schema). Uniqueness is within-tenant for CE
   and global across tenants for hosted (see above).
 
+## Email-link flows (password reset, address verification)
+
+Implemented in `modules/auth` (`email_flows.rs`) and active only when
+`AppState::mailer` is `Some`; CE without a mailer has no such routes (404)
+and no "forgot password" link on the login page.
+
+- `/forgot-password` answers identically for known and unknown addresses
+  (no enumeration) and mails a one-hour `ResetPassword` token. Only
+  `hash_token(secret)` is stored. The emailed secret is `{tenant_id}.{random}`
+  because a token resolves to a user id only, and a `TenantContext` needs the
+  tenant; the prefix is checked against the user row after consumption.
+- `/reset-password`: GET shows the form without consuming the token; POST
+  checks the password policy first (a typo does not burn the link), then
+  consumes the token, updates the hash under an acting `Role::Super` context
+  for the user's tenant, and revokes all sessions and remember tokens.
+- `qr_mod_auth::send_verification(state, user, base_url)` mails a 48-hour
+  `VerifyEmail` token linking to `GET /verify-email`, which stamps
+  `email_verified_at`. `POST /resend-verification` (logged in, CSRF) re-sends.
+- POST endpoints are throttled per IP and endpoint (`with_mail_throttle`,
+  default 10 / 15 min; in-memory, same single-instance limitation as login).
+- Links use `Config::base_url`.
+
 ## Open questions
 
-- Password reset / email verification flows for hosted — needs an email
-  sender abstraction, and they become load-bearing once billing enforces
-  email. Deferred, but they will hang off `UserRepository` plus a
-  notification seam.
+- Hosted signup should call `send_verification`; enforcing verified email
+  for billing is a hosted policy decision.

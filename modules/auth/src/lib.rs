@@ -11,10 +11,18 @@
 //!   `csrf_token` or `X-CSRF-Token`); deletes the server-side session and
 //!   remember-me series and clears both cookies.
 //!
+//! When `AppState::mailer` is set, the email-link flows in [`email_flows`]
+//! are also active (`/forgot-password`, `/reset-password`, `/verify-email`,
+//! `/resend-verification`); without a mailer those routes answer 404 and the
+//! login page has no "forgot password" link.
+//!
 //! Also exports [`seed_super_user`] for the binary's startup.
 
 pub mod throttle;
 mod view;
+
+mod email_flows;
+pub use email_flows::send_verification;
 
 use axum::body::Bytes;
 use axum::extract::{Form, State};
@@ -41,6 +49,8 @@ const GENERIC_FAILURE: &str = "Invalid username or password";
 #[derive(Clone, Default)]
 pub struct AuthModule {
     throttle: Arc<LoginThrottle>,
+    /// Counts every POST to the email-link endpoints, per IP.
+    mail_throttle: Arc<LoginThrottle>,
 }
 
 impl AuthModule {
@@ -48,13 +58,31 @@ impl AuthModule {
     pub fn with_throttle(throttle: LoginThrottle) -> Self {
         AuthModule {
             throttle: Arc::new(throttle),
+            ..Default::default()
         }
+    }
+
+    /// Custom throttle for the email-link POST endpoints (default: 10
+    /// requests / 15 minutes per IP and endpoint).
+    pub fn with_mail_throttle(mut self, throttle: LoginThrottle) -> Self {
+        self.mail_throttle = Arc::new(throttle);
+        self
     }
 }
 
 #[derive(Clone)]
-struct AuthRouteState {
+pub(crate) struct AuthRouteState {
     throttle: Arc<LoginThrottle>,
+    pub(crate) mail_throttle: Arc<LoginThrottle>,
+}
+
+impl AuthModule {
+    fn route_state(&self) -> AuthRouteState {
+        AuthRouteState {
+            throttle: self.throttle.clone(),
+            mail_throttle: self.mail_throttle.clone(),
+        }
+    }
 }
 
 impl Module for AuthModule {
@@ -63,16 +91,16 @@ impl Module for AuthModule {
     }
 
     fn routes(&self) -> Router<AppState> {
-        Router::new()
+        email_flows::authed_routes(self.route_state())
     }
 
     fn public_routes(&self) -> Router<AppState> {
         // The throttle is captured by the handler closures so AppState stays
         // the single shared state type.
-        let st = AuthRouteState {
-            throttle: self.throttle.clone(),
-        };
+        let st = self.route_state();
+        let flows = email_flows::public_routes(st.clone());
         Router::new()
+            .merge(flows)
             .route("/login", get(login_get))
             .route(
                 "/login",
@@ -97,7 +125,7 @@ async fn login_get(
             let mut resp = if out.auth.is_some() {
                 Redirect::to("/").into_response()
             } else {
-                view::login_page(&state.config, &flashes).into_response()
+                view::login_page(&state.config, &flashes, state.mailer.is_some()).into_response()
             };
             append_set_cookies(resp.headers_mut(), &out.set_cookies);
             no_store(&mut resp);
@@ -157,6 +185,7 @@ async fn do_login(
             &[FlashMessage::failure(
                 "Too many failed attempts. Please try again later.",
             )],
+            state.mailer.is_some(),
             StatusCode::TOO_MANY_REQUESTS,
         );
         no_store(&mut resp);

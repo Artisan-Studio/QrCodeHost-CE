@@ -143,14 +143,44 @@ pub trait UserRepository: Send + Sync {
     /// Matches username OR email (case-insensitive). Unique per edition
     /// rules in docs/architecture/tenancy-and-auth.md.
     async fn find_by_login_identifier(&self, identifier: &str) -> Result<Option<User>>;
+    /// PRE-TENANT. The user whose `email` equals `email` (trimmed,
+    /// case-insensitive); used by password reset, which starts from an
+    /// address. Never matches a username.
+    async fn find_by_email(&self, email: &str) -> Result<Option<User>>;
+    /// PLATFORM-LEVEL (the user just proved they hold the address by using an
+    /// emailed token). Stamps `email_verified_at = at` unless already set, so
+    /// the first confirmation time is kept. `NotFound` for an unknown user.
+    async fn set_email_verified(&self, id: UserId, at: DateTime<Utc>) -> Result<()>;
     async fn get(&self, ctx: &TenantContext, id: UserId) -> Result<Option<User>>;
     async fn list(&self, ctx: &TenantContext, q: &UserListQuery) -> Result<Page<User>>;
     /// All users in the tenant, for owner pickers.
     async fn list_all(&self, ctx: &TenantContext) -> Result<Vec<User>>;
     /// Conflict if username/email already taken (per edition scope).
     async fn create(&self, ctx: &TenantContext, new: NewUser) -> Result<User>;
+    /// Changing the email to a different address (case-insensitively), or
+    /// clearing it, also clears `email_verified_at`.
     async fn update(&self, ctx: &TenantContext, id: UserId, patch: UserPatch) -> Result<User>;
     async fn delete(&self, ctx: &TenantContext, id: UserId) -> Result<()>;
+}
+
+#[async_trait]
+pub trait AuthTokenRepository: Send + Sync {
+    /// Stores `t`, first removing the user's other tokens for the same
+    /// purpose, so only the newest emailed link works. `NotFound` for an
+    /// unknown user.
+    async fn issue_token(&self, t: &NewAuthToken) -> Result<()>;
+    /// PRE-TENANT. Atomically uses up the token: returns its user iff
+    /// `token_hash` is stored for `purpose` and unexpired at `now`, and
+    /// removes it, so a link works once even under concurrent clicks. Unknown,
+    /// expired, wrong-purpose or already-used tokens give `None`.
+    async fn consume_token(
+        &self,
+        purpose: TokenPurpose,
+        token_hash: &str,
+        now: DateTime<Utc>,
+    ) -> Result<Option<UserId>>;
+    /// Deletes expired tokens; returns how many.
+    async fn purge_expired_tokens(&self, now: DateTime<Utc>) -> Result<u64>;
 }
 
 #[async_trait]

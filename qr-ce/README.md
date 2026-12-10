@@ -24,6 +24,11 @@ Docker: `docker compose up -d --build` from `rust/` (see `docker-compose.yml`).
 | `DATA_DIR` | `./data` | created on start; rendered-artifact cache lives in `DATA_DIR/cache` |
 | `ASSET_DIR` | _(compiled in)_ | optional override: a directory containing `plugins/` and `dist/`. When unset or without `dist/`, the assets compiled into the binary are served |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | unset | seeds the first Super user **only while none exists**. No default password: without them a fresh instance logs a warning and nobody can log in |
+| `SMTP_HOST` | unset | enables outgoing mail (verification, password reset) through this SMTP server. Unset: mail features stay off |
+| `SMTP_PORT` | `587` | SMTP port (use 465 with `SMTP_TLS=tls`) |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | unset | SMTP login; used only when both are set |
+| `SMTP_TLS` | `starttls` | `starttls` (upgrade, required), `tls` (implicit TLS), or `none` (plaintext; local relays only) |
+| `MAIL_FROM` | required with `SMTP_HOST` | sender mailbox, e.g. `QR Crate <noreply@example.com>` |
 | `BASE_URL` | `http://localhost` | public URL used in dynamic QR payloads |
 | `APP_NAME` | `Qrcode Generator` | brand/title |
 | `COOKIE_SECURE` | true iff `BASE_URL` is https | `Secure` cookie flag |

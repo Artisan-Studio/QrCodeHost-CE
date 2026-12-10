@@ -20,6 +20,7 @@ struct Inner {
     suspended: bool,
     notice: ScanNotice,
     domains: Vec<Domain>,
+    auth_tokens: Vec<(UserId, TokenPurpose, String, DateTime<Utc>)>,
 }
 
 /// One object implementing every fake repository trait.
@@ -54,6 +55,7 @@ impl FakeStore {
             email: Some(format!("{username}@example.test")),
             password_hash: hash.into(),
             role,
+            email_verified_at: None,
             created_at: Utc::now(),
         };
         g.users.insert(u.id.0, u.clone());
@@ -77,6 +79,16 @@ impl FakeStore {
         for s in self.inner.lock().unwrap().sessions.values_mut() {
             s.last_seen_at -= by;
         }
+    }
+    /// CSRF token of some stored session (single-session tests).
+    pub fn first_session_csrf(&self) -> Option<String> {
+        self.inner
+            .lock()
+            .unwrap()
+            .sessions
+            .values()
+            .next()
+            .map(|s| s.csrf_token.clone())
     }
     pub fn first_user_hash(&self) -> Option<String> {
         self.inner
@@ -148,6 +160,23 @@ impl UserRepository for FakeStore {
             })
             .cloned())
     }
+    async fn find_by_email(&self, email: &str) -> Result<Option<User>> {
+        let e = email.trim().to_lowercase();
+        Ok(self
+            .inner
+            .lock()
+            .unwrap()
+            .users
+            .values()
+            .find(|u| u.email.as_ref().is_some_and(|x| x.to_lowercase() == e))
+            .cloned())
+    }
+    async fn set_email_verified(&self, id: UserId, at: DateTime<Utc>) -> Result<()> {
+        let mut g = self.inner.lock().unwrap();
+        let u = g.users.get_mut(&id.0).ok_or(Error::NotFound)?;
+        u.email_verified_at.get_or_insert(at);
+        Ok(())
+    }
     async fn get(&self, ctx: &TenantContext, id: UserId) -> Result<Option<User>> {
         Ok(self
             .inner
@@ -202,6 +231,7 @@ impl UserRepository for FakeStore {
             email: new.email,
             password_hash: new.password_hash,
             role: new.role,
+            email_verified_at: None,
             created_at: Utc::now(),
         };
         g.users.insert(u.id.0, u.clone());
@@ -218,6 +248,11 @@ impl UserRepository for FakeStore {
             u.username = v;
         }
         if let Some(v) = p.email {
+            let same =
+                v.as_ref().map(|e| e.to_lowercase()) == u.email.as_ref().map(|e| e.to_lowercase());
+            if !same {
+                u.email_verified_at = None;
+            }
             u.email = v;
         }
         if let Some(v) = p.password_hash {
@@ -237,6 +272,40 @@ impl UserRepository for FakeStore {
             }
             _ => Err(Error::NotFound),
         }
+    }
+}
+
+#[async_trait]
+impl AuthTokenRepository for FakeStore {
+    async fn issue_token(&self, t: &NewAuthToken) -> Result<()> {
+        let mut g = self.inner.lock().unwrap();
+        if !g.users.contains_key(&t.user_id.0) {
+            return Err(Error::NotFound);
+        }
+        g.auth_tokens
+            .retain(|(u, p, _, _)| !(*u == t.user_id && *p == t.purpose));
+        g.auth_tokens
+            .push((t.user_id, t.purpose, t.token_hash.clone(), t.expires_at));
+        Ok(())
+    }
+    async fn consume_token(
+        &self,
+        purpose: TokenPurpose,
+        token_hash: &str,
+        now: DateTime<Utc>,
+    ) -> Result<Option<UserId>> {
+        let mut g = self.inner.lock().unwrap();
+        let pos = g
+            .auth_tokens
+            .iter()
+            .position(|(_, p, h, exp)| *p == purpose && h == token_hash && *exp > now);
+        Ok(pos.map(|i| g.auth_tokens.remove(i).0))
+    }
+    async fn purge_expired_tokens(&self, now: DateTime<Utc>) -> Result<u64> {
+        let mut g = self.inner.lock().unwrap();
+        let before = g.auth_tokens.len();
+        g.auth_tokens.retain(|(_, _, _, exp)| *exp > now);
+        Ok((before - g.auth_tokens.len()) as u64)
     }
 }
 
@@ -494,6 +563,7 @@ pub fn app_state(config: Config) -> (AppState, Arc<FakeStore>) {
         users: s.clone(),
         sessions: s.clone(),
         remember: s.clone(),
+        tokens: s.clone(),
         qrcodes: s.clone(),
         resolver: s.clone(),
         domains: s.clone(),

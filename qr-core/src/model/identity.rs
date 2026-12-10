@@ -96,6 +96,10 @@ pub struct User {
     pub email: Option<String>,
     pub password_hash: String,
     pub role: Role,
+    /// When the address in `email` was confirmed through an emailed link.
+    /// `None` = never confirmed, or the address changed since. CE does not
+    /// require it; hosted gates paid features on it.
+    pub email_verified_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
 }
 

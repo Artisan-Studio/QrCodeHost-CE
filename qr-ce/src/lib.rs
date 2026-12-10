@@ -198,6 +198,7 @@ pub fn app_state(
         users: b.clone(),
         sessions: b.clone(),
         remember: b.clone(),
+        tokens: b.clone(),
         qrcodes: b.clone(),
         domains: b.clone(),
         resolver: b,
@@ -209,6 +210,29 @@ pub fn app_state(
         geo: None,
         ext: Default::default(),
     }
+}
+
+/// The SMTP mailer configured by `SMTP_HOST` / `MAIL_FROM` / ..., or `None`
+/// when `SMTP_HOST` is unset (features that need mail stay off). Errors on a
+/// half-configured or invalid setup so a typo fails startup loudly. The
+/// password is never logged.
+pub fn mailer_from_lookup(
+    get: impl Fn(&str) -> Option<String>,
+) -> anyhow::Result<Option<Arc<dyn qr_core::mail::Mailer>>> {
+    let Some(cfg) = qr_mail_smtp::SmtpConfig::from_lookup(get).context("SMTP configuration")?
+    else {
+        return Ok(None);
+    };
+    let mailer = qr_mail_smtp::SmtpMailer::new(&cfg).context("SMTP configuration")?;
+    tracing::info!(
+        host = %cfg.host,
+        port = cfg.port,
+        tls = ?cfg.tls,
+        auth = cfg.username.is_some(),
+        from = %cfg.from,
+        "outgoing mail enabled (SMTP)"
+    );
+    Ok(Some(Arc::new(mailer)))
 }
 
 /// Ensure the default tenant exists and a Super user is available.
@@ -253,9 +277,10 @@ pub async fn bootstrap(state: &AppState) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Hourly purge of expired sessions. Abort the handle to stop it.
+/// Periodic purge of expired sessions and emailed-link tokens. Abort the handle to stop it.
 pub fn spawn_session_purge(state: &AppState, every: Duration) -> tokio::task::JoinHandle<()> {
     let sessions = state.sessions.clone();
+    let tokens = state.tokens.clone();
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(every);
         // The first tick fires immediately: purge once at startup too.
@@ -265,6 +290,11 @@ pub fn spawn_session_purge(state: &AppState, every: Duration) -> tokio::task::Jo
                 Ok(0) => {}
                 Ok(n) => tracing::info!(purged = n, "purged expired sessions"),
                 Err(e) => tracing::warn!(error = %e, "session purge failed"),
+            }
+            match tokens.purge_expired_tokens(chrono::Utc::now()).await {
+                Ok(0) => {}
+                Ok(n) => tracing::info!(purged = n, "purged expired auth tokens"),
+                Err(e) => tracing::warn!(error = %e, "auth token purge failed"),
             }
         }
     })
@@ -289,6 +319,19 @@ mod tests {
         assert_eq!(e.bind_addr.port(), 9);
         assert_eq!(e.cache_dir(), PathBuf::from("/d/cache"));
         assert!(Env::from_lookup(|k| (k == "BIND_ADDR").then(|| "nope".into())).is_err());
+    }
+
+    #[test]
+    fn mailer_is_off_without_smtp_host_and_validated_with_it() {
+        assert!(mailer_from_lookup(|_| None).unwrap().is_none());
+        let ok = |k: &str| match k {
+            "SMTP_HOST" => Some("localhost".to_owned()),
+            "MAIL_FROM" => Some("QR <n@example.com>".to_owned()),
+            _ => None,
+        };
+        assert!(mailer_from_lookup(ok).unwrap().is_some());
+        let no_from = |k: &str| (k == "SMTP_HOST").then(|| "localhost".to_owned());
+        assert!(mailer_from_lookup(no_from).is_err());
     }
 
     #[test]

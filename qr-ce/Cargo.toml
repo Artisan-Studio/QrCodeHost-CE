@@ -22,6 +22,7 @@ qr-web.workspace = true
 qr-db-sqlite.workspace = true
 qr-render.workspace = true
 qr-storage-fs.workspace = true
+qr-mail-smtp.workspace = true
 qr-mod-auth.workspace = true
 qr-mod-dashboard.workspace = true
 qr-mod-qrcodes.workspace = true

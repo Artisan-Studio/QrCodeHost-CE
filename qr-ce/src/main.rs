@@ -34,7 +34,8 @@ async fn main() -> anyhow::Result<()> {
     migrate(&backend, &mods).await?;
     drop(mods);
 
-    let state = app_state(config, backend, env.cache_dir());
+    let mut state = app_state(config, backend, env.cache_dir());
+    state.mailer = qr_ce::mailer_from_lookup(|k| std::env::var(k).ok())?;
     bootstrap(&state).await?;
     let purge = spawn_session_purge(&state, Duration::from_secs(3600));
 
