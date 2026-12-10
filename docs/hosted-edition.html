@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-1eaf33f6.js";
+            window.path_to_searchindex_js = "searchindex-37559c90.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9d36d668.js"></script>
@@ -277,9 +277,25 @@ recorded.</li>
 these outcomes changes what EE customers’ printed codes do.</p>
 <h3 id="domains-and-host-based-resolving"><a class="header" href="#domains-and-host-based-resolving">Domains and host-based resolving</a></h3>
 <p><code>Domain</code>, <code>DomainRepository</code> and <code>resolve(host, identifier)</code> exist for
-EE’s custom domains. A host naming an active domain resolves only codes
-parked on that domain; any other host resolves the instance’s own codes,
-which is all CE ever has. Keep passing the request’s host to the resolver.</p>
+EE’s custom domains. CE has no domains, so all of this is inert there, but
+it must keep working:</p>
+<ul>
+<li>A host naming an active domain resolves only codes parked on that
+domain; any other host resolves the instance’s own codes, which is all CE
+ever has. Keep passing the request’s host to the resolver.</li>
+<li><code>DomainRepository::find_active_by_fqdn</code> is the pre-tenant lookup EE uses
+to route a custom host.</li>
+<li>A code on a domain encodes <code>https://{fqdn}/{identifier}</code> (no <code>/r/</code>);
+other codes encode <code>{BASE_URL}/r/{identifier}</code>. Everything that renders
+or downloads an image gets the payload from the one helper in the
+qrcodes module (<code>payload_of</code>, built on <code>Qrcode::payload_on</code>). Never build
+a dynamic code’s URL anywhere else.</li>
+<li>A code’s domain is chosen on create, only from the tenant’s active
+domains and only when entitlements allow <code>custom_domains</code>; it is never
+changed on edit, since that would change every printed copy.</li>
+<li><code>Identifier::RESERVED</code> (<code>__check</code>, <code>robots.txt</code>, <code>favicon.ico</code>) are paths
+EE serves at the root of custom hosts and can never be identifiers.</li>
+</ul>
 <h3 id="scan-events-and-privacy"><a class="header" href="#scan-events-and-privacy">Scan events and privacy</a></h3>
 <p><code>ScanMeta</code> (device class, OS, optional country, daily visitor hash) is
 built in <code>qr-web/src/scan.rs</code>. The raw IP and User-Agent are used there and
@@ -307,6 +323,7 @@ See <a href="releasing.html">Releasing</a>.</p>
 <li><input disabled="" type="checkbox"> No new <code>AppState</code> field for a single feature.</li>
 <li><input disabled="" type="checkbox"> Create and edit paths still ask <code>EntitlementsProvider</code>.</li>
 <li><input disabled="" type="checkbox"> Resolver outcomes for suspension and notices are unchanged.</li>
+<li><input disabled="" type="checkbox"> Dynamic code URLs still come only from <code>payload_of</code>.</li>
 <li><input disabled="" type="checkbox"> No IP or raw User-Agent is stored.</li>
 <li><input disabled="" type="checkbox"> Features still work, or switch themselves off, without a mailer or GeoIP.</li>
 </ul>
