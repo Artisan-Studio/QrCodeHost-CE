@@ -1430,6 +1430,12 @@ pub async fn domains_and_host_resolving<B: Backend>(b: &B, other_tenant: Option<
         .unwrap()
         .is_some());
 
+    // Not active yet: the pre-tenant host lookup finds nothing.
+    assert!(DomainRepository::find_active_by_fqdn(b, &fqdn)
+        .await
+        .unwrap()
+        .is_none());
+
     // Active: the domain serves its codes only; default host doesn't.
     let when = at(2031, 2, 3, 4);
     DomainRepository::set_domain_status(b, dom.id, DomainStatus::Active, when)
@@ -1465,6 +1471,24 @@ pub async fn domains_and_host_resolving<B: Backend>(b: &B, other_tenant: Option<
         .unwrap()
         .is_some());
 
+    // The pre-tenant lookup: normalized, active only, tenant-agnostic.
+    let found = DomainRepository::find_active_by_fqdn(b, &format!(" {}. ", fqdn.to_uppercase()))
+        .await
+        .unwrap()
+        .expect("active domain found by fqdn");
+    assert_eq!(
+        (found.id, found.tenant_id, found.fqdn.as_str()),
+        (dom.id, t, fqdn.as_str())
+    );
+    assert!(DomainRepository::find_active_by_fqdn(b, "unknown.example")
+        .await
+        .unwrap()
+        .is_none());
+    assert!(DomainRepository::find_active_by_fqdn(b, "not a host")
+        .await
+        .unwrap()
+        .is_none());
+
     // Re-verification keeps the first verified_at.
     DomainRepository::set_domain_status(b, dom.id, DomainStatus::Verifying, at(2031, 3, 1, 0))
         .await
@@ -1487,6 +1511,10 @@ pub async fn domains_and_host_resolving<B: Backend>(b: &B, other_tenant: Option<
         QrcodeRepository::create(b, &ctx, parked(&uniq("dom_"), dom.id)).await,
         Err(Error::Invalid(_))
     ));
+    assert!(DomainRepository::find_active_by_fqdn(b, &fqdn)
+        .await
+        .unwrap()
+        .is_none());
     let again = DomainRepository::create(b, &ctx, new_domain(owner.id, &fqdn))
         .await
         .unwrap();

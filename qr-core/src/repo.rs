@@ -1,7 +1,8 @@
 //! Repository traits. ZERO SQL here. Every method takes `&TenantContext`
 //! EXCEPT the three deliberate pre-tenant operations, each named and
 //! documented: `UserRepository::find_by_login_identifier`,
-//! `SessionRepository::get_by_hash`, `ResolverRepository::*`.
+//! `SessionRepository::get_by_hash`, `ResolverRepository::*`,
+//! `DomainRepository::find_active_by_fqdn`.
 
 use crate::ids::*;
 use crate::model::*;
@@ -252,6 +253,13 @@ pub trait DomainRepository: Send + Sync {
     async fn get(&self, ctx: &TenantContext, id: DomainId) -> Result<Option<Domain>>;
     /// Every domain of the tenant, `Removed` included, by fqdn.
     async fn list(&self, ctx: &TenantContext) -> Result<Vec<Domain>>;
+    /// PLATFORM-LEVEL, PRE-TENANT: the `Active` domain whose fqdn is `fqdn`
+    /// (normalized like [`normalize_fqdn`], so case and a trailing dot do not
+    /// matter), whatever tenant holds it. `None` for any other status, an
+    /// unknown name or an invalid one. Lets an edition decide, before any
+    /// tenant is known, whether a request's host is one of its own custom
+    /// hosts (CE has none, so never calls it).
+    async fn find_active_by_fqdn(&self, fqdn: &str) -> Result<Option<Domain>>;
     /// PLATFORM-LEVEL: the verification job. Becoming `Active` stamps
     /// `verified_at = at` the first time. `NotFound` if unknown.
     async fn set_domain_status(

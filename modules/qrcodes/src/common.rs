@@ -253,6 +253,97 @@ pub(crate) fn resolver_base(state: &AppState) -> String {
     format!("{}/r", state.config.base_url.trim_end_matches('/'))
 }
 
+/// Host of the platform's own base URL, for "Shared domain (host)" labels.
+pub(crate) fn platform_host(state: &AppState) -> String {
+    let b = state.config.base_url.trim_end_matches('/');
+    b.split_once("://")
+        .map_or(b, |(_, rest)| rest)
+        .split('/')
+        .next()
+        .unwrap_or(b)
+        .to_owned()
+}
+
+/// The tenant's domains a NEW dynamic code may be parked on: only when the
+/// plan includes custom domains, and only `Active` ones. Always empty in CE
+/// (it never has a domain), which is what keeps the picker out of CE's forms.
+pub(crate) async fn usable_domains(
+    state: &AppState,
+    ctx: &TenantContext,
+) -> Result<Vec<qr_core::Domain>> {
+    if !state
+        .entitlements
+        .for_tenant(ctx.tenant_id)
+        .await?
+        .custom_domains
+    {
+        return Ok(Vec::new());
+    }
+    Ok(state
+        .domains
+        .list(ctx)
+        .await?
+        .into_iter()
+        .filter(|d| d.status == qr_core::DomainStatus::Active)
+        .collect())
+}
+
+/// Domain for a NEW code from the form's `domain_id` ("" = shared domain).
+/// Anything that is not one of the tenant's usable domains is `Invalid`.
+pub(crate) async fn domain_for_create(
+    state: &AppState,
+    ctx: &TenantContext,
+    f: &Fields,
+) -> Result<Option<qr_core::DomainId>> {
+    let v = field(f, "domain_id");
+    if v.is_empty() {
+        return Ok(None);
+    }
+    let id: i64 = v
+        .parse()
+        .map_err(|_| Error::Invalid("Invalid domain".into()))?;
+    if usable_domains(state, ctx)
+        .await?
+        .iter()
+        .any(|d| d.id.0 == id)
+    {
+        Ok(Some(qr_core::DomainId(id)))
+    } else {
+        invalid("Choose one of your active domains")
+    }
+}
+
+/// THE place that turns a code into the string encoded in its image (and so
+/// the link people scan). Every caller (image, download, cache purge, ...)
+/// goes through here, so a code parked on a custom domain can never show the
+/// platform URL somewhere: `https://{fqdn}/{identifier}` for a code with a
+/// domain, `{BASE_URL}/r/{identifier}` otherwise (and for static codes).
+pub(crate) async fn payload_of(
+    state: &AppState,
+    ctx: &TenantContext,
+    code: &qr_core::Qrcode,
+) -> Result<String> {
+    let fqdn = match &code.kind {
+        qr_core::QrKind::Dynamic(d) => match d.domain_id {
+            // Looked up in the code's own tenant; a missing row is a data
+            // error and must not silently print the platform URL.
+            Some(id) => Some(
+                state
+                    .domains
+                    .get(ctx, id)
+                    .await?
+                    .ok_or_else(|| {
+                        Error::Storage(format!("domain {id} of code {} missing", code.id))
+                    })?
+                    .fqdn,
+            ),
+            None => None,
+        },
+        qr_core::QrKind::Static(_) => None,
+    };
+    Ok(code.payload_on(&resolver_base(state), fqdn.as_deref()))
+}
+
 /// Rendered bytes for `payload`/`opts`, via the artifact cache (keyed by a
 /// content hash, never by anything user-controlled). Cache failures are
 /// logged and never fail the request.
@@ -282,7 +373,14 @@ pub(crate) async fn render_cached(
 /// Drop the cached image of `code` (best effort: a failure is logged, never
 /// surfaced; the cache is derived data and a stale entry is only wasted disk).
 pub(crate) async fn purge_artifact(state: &AppState, ctx: &TenantContext, code: &qr_core::Qrcode) {
-    let key = qr_render::artifact_key(&code.payload(&resolver_base(state)), &code.render);
+    let payload = match payload_of(state, ctx, code).await {
+        Ok(p) => p,
+        Err(e) => {
+            tracing::warn!(error = %e, "artifact cache purge skipped");
+            return;
+        }
+    };
+    let key = qr_render::artifact_key(&payload, &code.render);
     if let Err(e) = state.artifacts.delete_cached(ctx, &key).await {
         tracing::warn!(error = %e, "artifact cache purge failed");
     }
@@ -295,9 +393,13 @@ pub(crate) async fn purge_if_changed(
     old: &qr_core::Qrcode,
     new: &qr_core::Qrcode,
 ) {
-    let base = resolver_base(state);
-    if qr_render::artifact_key(&old.payload(&base), &old.render)
-        != qr_render::artifact_key(&new.payload(&base), &new.render)
+    let (Ok(old_p), Ok(new_p)) = (
+        payload_of(state, ctx, old).await,
+        payload_of(state, ctx, new).await,
+    ) else {
+        return;
+    };
+    if qr_render::artifact_key(&old_p, &old.render) != qr_render::artifact_key(&new_p, &new.render)
     {
         purge_artifact(state, ctx, old).await;
     }

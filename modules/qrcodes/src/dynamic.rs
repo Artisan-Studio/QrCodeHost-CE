@@ -1,5 +1,6 @@
 //! Dynamic QR codes: add / edit / delete. The image encodes the resolver
-//! URL (`{BASE_URL}/r/{identifier}`), so editing target/state/label never
+//! URL (`{BASE_URL}/r/{identifier}`, or `https://{domain}/{identifier}` for
+//! a code parked on a custom domain), so editing target/state/label never
 //! changes the encoded image.
 
 use crate::common::*;
@@ -50,6 +51,8 @@ pub(crate) async fn form(
     let owners = owner_candidates(&state, ctx).await?;
     let can_pick = can_pick_owner(ctx);
 
+    let usable = usable_domains(&state, ctx).await?;
+    let platform_host = platform_host(&state);
     let editing = q.get("edit").map(String::as_str) == Some("true");
     if !editing {
         let body = html! {
@@ -62,6 +65,7 @@ pub(crate) async fn form(
                     p { "It will be automatically generated" }
                 }
             }
+            (domain_select(&usable, &platform_host))
             (common_fields(&CommonValues::default(), can_pick, &owners, None))
         };
         let card = form_card(
@@ -84,6 +88,19 @@ pub(crate) async fn form(
         render: code.render,
     };
     let enabled = d.state == QrState::Enabled;
+    // Shown whenever domains are in play for this tenant or the code is on one.
+    let domain_shown = match d.domain_id {
+        Some(id) => Some(
+            state
+                .domains
+                .get(ctx, id)
+                .await?
+                .map(|dom| dom.fqdn)
+                .unwrap_or_else(|| "(unknown domain)".into()),
+        ),
+        None if !usable.is_empty() => Some(format!("Shared domain ({platform_host})")),
+        None => None,
+    };
     let body = html! {
         div class="col-sm-4" {
             div class="form-group" {
@@ -91,6 +108,7 @@ pub(crate) async fn form(
                 input type="text" id="identifier" value=(d.identifier.0) class="form-control" readonly;
             }
         }
+        @if let Some(shown) = &domain_shown { (domain_readonly(shown)) }
         div class="col-sm-4" {
             (text_input("URL", "link", "url", d.target.as_str(), "Link", true))
         }
@@ -141,6 +159,7 @@ async fn create_inner(state: &AppState, auth: &AuthContext, f: &Fields) -> Resul
     let state_v = parse_state(f)?.unwrap_or(QrState::Enabled);
     let render = parse_render(f)?;
     let owner = owner_for_create(state, ctx, f).await?;
+    let domain_id = domain_for_create(state, ctx, f).await?;
 
     for _ in 0..IDENTIFIER_ATTEMPTS {
         let new = NewQrcode {
@@ -149,7 +168,7 @@ async fn create_inner(state: &AppState, auth: &AuthContext, f: &Fields) -> Resul
             render,
             kind: QrKind::Dynamic(Dynamic {
                 identifier: Identifier::generate(),
-                domain_id: None,
+                domain_id,
                 target: target.clone(),
                 state: state_v,
                 scan_count: 0,
@@ -194,6 +213,18 @@ async fn update_inner(
         return Err(Error::NotFound);
     }
     ensure_allowed(state, ctx, Need::WriteDynamic).await?;
+    // A code's domain is printed into its image: it never changes. The edit
+    // form shows it disabled (so not submitted); a crafted value that names
+    // another domain is refused rather than silently ignored.
+    if let Some(v) = f.get("domain_id") {
+        let current = match &existing.kind {
+            QrKind::Dynamic(d) => d.domain_id.map(|i| i.0.to_string()).unwrap_or_default(),
+            _ => String::new(),
+        };
+        if v.trim() != current {
+            return invalid("The domain of a code can't be changed");
+        }
+    }
     let patch = QrcodePatch {
         label: Some(parse_label(f)?),
         owner_user_id: owner_for_edit(state, ctx, f).await?,

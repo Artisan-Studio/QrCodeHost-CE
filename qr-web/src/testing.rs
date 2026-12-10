@@ -501,6 +501,16 @@ impl DomainRepository for FakeStore {
         v.sort_by(|a, b| a.fqdn.cmp(&b.fqdn));
         Ok(v)
     }
+    async fn find_active_by_fqdn(&self, fqdn: &str) -> Result<Option<Domain>> {
+        let Some(fqdn) = normalize_fqdn(fqdn) else {
+            return Ok(None);
+        };
+        let g = self.inner.lock().unwrap();
+        Ok(g.domains
+            .iter()
+            .find(|d| d.fqdn == fqdn && d.status == DomainStatus::Active)
+            .cloned())
+    }
     async fn set_domain_status(
         &self,
         id: DomainId,

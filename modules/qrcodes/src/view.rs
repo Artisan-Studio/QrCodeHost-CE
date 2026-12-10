@@ -178,3 +178,42 @@ pub(crate) fn form_card(title: &str, action: &str, csrf: Markup, body: Markup) -
         (colorpicker_script())
     }
 }
+
+/// "Domain" picker of the NEW dynamic code form: the shared platform domain
+/// first, then the tenant's usable ones. Renders nothing without any.
+pub(crate) fn domain_select(domains: &[qr_core::Domain], platform_host: &str) -> Markup {
+    if domains.is_empty() {
+        return html! {};
+    }
+    html! {
+        div class="col-sm-4" {
+            div class="form-group" {
+                label for="domain_id" { "Domain" }
+                select name="domain_id" id="domain_id" class="form-control" {
+                    option value="" selected { "Shared domain (" (platform_host) ")" }
+                    @for d in domains {
+                        option value=(d.id.0) { (d.fqdn) }
+                    }
+                }
+                small class="form-text text-muted" {
+                    "Fixed once the code is created, because it is printed into the image."
+                }
+            }
+        }
+    }
+}
+
+/// The same field on EDIT: read-only, and never submitted (disabled).
+pub(crate) fn domain_readonly(shown: &str) -> Markup {
+    html! {
+        div class="col-sm-4" {
+            div class="form-group" {
+                label for="domain_shown" { "Domain" }
+                input type="text" id="domain_shown" value=(shown) class="form-control" disabled;
+                small class="form-text text-muted" {
+                    "Can't be changed on a code that may already be printed."
+                }
+            }
+        }
+    }
+}

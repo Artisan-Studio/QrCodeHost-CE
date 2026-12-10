@@ -92,12 +92,12 @@ pub(crate) async fn bulk(
             ))
         }
         "download" => {
-            let base = resolver_base(&state);
             let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
             let opts = zip::write::SimpleFileOptions::default()
                 .compression_method(zip::CompressionMethod::Stored);
             for c in &codes {
-                let bytes = render_cached(&state, ctx, &c.payload(&base), &c.render).await?;
+                let payload = payload_of(&state, ctx, c).await?;
+                let bytes = render_cached(&state, ctx, &payload, &c.render).await?;
                 // Name = sanitized label + db id: unique and ASCII-safe.
                 let name = format!(
                     "{}-{}.{}",
