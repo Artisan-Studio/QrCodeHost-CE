@@ -37,7 +37,10 @@ What the real modules taught us:
 - **Nav needed grouping.** The PHP sidebar has collapsible trees, so
   `NavEntry::group(label, icon)` is part of the trait's data. Entries with
   the same group label render as one tree where the first sorts;
-  `required_role` hides entries below a role.
+  `required_role` hides entries below a role. `badge("Pro")` adds a small
+  pill. With `UI_LAYOUT=topnav` (`Config::layout`) the same entries render in
+  a top bar instead of the sidebar: plain entries are links, groups are
+  dropdowns, and entries marked `in_user_menu()` go in the user menu.
 - **Hosted modules need services the core must not know about.** Instead of a
   field per feature on `AppState`, the binary registers typed services in
   `AppState::ext` (`Extensions`) and handlers take `Ext<T>`. Core crates

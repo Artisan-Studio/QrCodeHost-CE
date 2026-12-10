@@ -35,6 +35,7 @@ Docker: `docker compose up -d --build` from `rust/` (see `docker-compose.yml`).
 | `TRUST_PROXY` | `false` | honour `X-Forwarded-For/Proto`; only behind a proxy that overwrites them |
 | `SESSION_TTL_HOURS` / `SESSION_IDLE_TTL_MINUTES` / `REMEMBER_TTL_DAYS` | 12 / 120 / 30 | session lifetimes |
 | `HTMX_SRC` | `/dist/js/htmx.min.js` | htmx script URL |
+| `UI_LAYOUT` | `sidebar` | `sidebar` (AdminLTE sidebar) or `topnav` (dark top bar: links, dropdowns for groups, user menu) |
 | `RUST_LOG` | `info,tower_http=info` | tracing filter |
 
 ## Startup

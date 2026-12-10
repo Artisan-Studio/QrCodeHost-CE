@@ -10,6 +10,28 @@ use std::time::Duration;
 /// Looks up a compiled-in static asset by relative path.
 pub type EmbeddedLookup = fn(&str) -> Option<(&'static str, &'static [u8])>;
 
+/// Shape of the authenticated shell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Layout {
+    /// AdminLTE sidebar with a slim white navbar (the CE default).
+    #[default]
+    Sidebar,
+    /// AdminLTE `layout-top-nav`: a dark top bar with the nav entries as
+    /// links, grouped entries as dropdowns and the user menu on the right.
+    TopNav,
+}
+
+impl Layout {
+    /// `topnav` / `sidebar` (case-insensitive); anything else is `None`.
+    pub fn parse(s: &str) -> Option<Layout> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "topnav" | "top-nav" | "top" => Some(Layout::TopNav),
+            "sidebar" => Some(Layout::Sidebar),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Config {
     /// Name shown in the navbar/brand/title. Env `APP_NAME`.
@@ -42,6 +64,9 @@ pub struct Config {
     /// URL of the htmx script tag. Env `HTMX_SRC`
     /// (default `/dist/js/htmx.min.js`, i.e. `{asset_dir}/dist/js/htmx.min.js`).
     pub htmx_src: String,
+    /// Authenticated shell: sidebar (default) or top bar. Env `UI_LAYOUT`
+    /// (`topnav` | `sidebar`).
+    pub layout: Layout,
 }
 
 impl Default for Config {
@@ -57,6 +82,7 @@ impl Default for Config {
             asset_dir: PathBuf::from("./assets"),
             embedded_assets: None,
             htmx_src: "/dist/js/htmx.min.js".into(),
+            layout: Layout::Sidebar,
         }
     }
 }
@@ -105,6 +131,9 @@ impl Config {
             asset_dir: get("ASSET_DIR").map(PathBuf::from).unwrap_or(d.asset_dir),
             embedded_assets: None,
             htmx_src: get("HTMX_SRC").unwrap_or(d.htmx_src),
+            layout: get("UI_LAYOUT")
+                .and_then(|v| Layout::parse(&v))
+                .unwrap_or(d.layout),
             base_url,
         }
     }
@@ -134,5 +163,17 @@ mod tests {
         assert_eq!(c.session_ttl, Config::default().session_ttl);
         let d = Config::from_lookup(|_| None);
         assert!(!d.cookie_secure);
+        assert_eq!(d.layout, Layout::Sidebar);
+    }
+
+    #[test]
+    fn layout_from_env() {
+        let with = |v: &'static str| {
+            Config::from_lookup(move |k| (k == "UI_LAYOUT").then(|| v.to_owned())).layout
+        };
+        assert_eq!(with("topnav"), Layout::TopNav);
+        assert_eq!(with(" TopNav "), Layout::TopNav);
+        assert_eq!(with("sidebar"), Layout::Sidebar);
+        assert_eq!(with("bogus"), Layout::Sidebar);
     }
 }

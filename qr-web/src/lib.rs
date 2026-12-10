@@ -42,7 +42,7 @@ pub use components::{
     confirm_delete_modal, csrf_input, delete_button, flash_alerts, pagination_links,
 };
 pub use compose::{build, validate, ComposeError};
-pub use config::Config;
+pub use config::{Config, Layout};
 pub use error::{WebError, WebResult};
 pub use extensions::{Ext, Extensions};
 pub use flash::{redirect_with_flash, FlashKind, FlashMessage, Flashes};
