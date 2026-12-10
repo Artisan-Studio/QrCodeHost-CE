@@ -1276,6 +1276,47 @@ async fn entitlements_gate_writes_but_not_reads_or_scans() {
     .await;
     assert_eq!(h.statics().await.len(), 1);
 
+    // A code limit: at the limit creating is refused, but the existing code
+    // stays editable; deleting frees a slot.
+    set(Entitlements {
+        max_dynamic_codes: Some(1),
+        ..Entitlements::ALL
+    });
+    c.post(
+        "/dynamic_qrcode",
+        &dynamic_form("over", "https://example.com/o"),
+    )
+    .await;
+    assert_eq!(h.dynamics().await.len(), 1);
+    c.post(
+        &format!("/dynamic_qrcode/{}", code.id),
+        &dynamic_form("keep", "https://example.com/k2"),
+    )
+    .await;
+    assert_eq!(h.dynamics().await.len(), 1);
+    set(Entitlements {
+        max_dynamic_codes: Some(2),
+        ..Entitlements::ALL
+    });
+    c.post(
+        "/dynamic_qrcode",
+        &dynamic_form("second", "https://example.com/s"),
+    )
+    .await;
+    assert_eq!(h.dynamics().await.len(), 2);
+    let second = h
+        .dynamics()
+        .await
+        .into_iter()
+        .find(|q| q.label == "second")
+        .unwrap();
+    h.state
+        .qrcodes
+        .delete(&h.super_ctx, second.id)
+        .await
+        .unwrap();
+    assert_eq!(h.dynamics().await.len(), 1);
+
     // Read-only (lapsed): no creating or editing of any kind...
     set(Entitlements {
         read_only: true,

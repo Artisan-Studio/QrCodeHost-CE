@@ -23,6 +23,10 @@ pub enum AnalyticsLevel {
 pub struct Entitlements {
     /// May create and edit dynamic codes.
     pub dynamic_codes: bool,
+    /// Most dynamic codes the account may have; `None` = no limit. Checked
+    /// when creating one; existing codes over a lowered limit keep working
+    /// and stay editable.
+    pub max_dynamic_codes: Option<u32>,
     /// May attach custom domains.
     pub custom_domains: bool,
     pub analytics: AnalyticsLevel,
@@ -35,6 +39,7 @@ impl Entitlements {
     /// Everything allowed (CE).
     pub const ALL: Entitlements = Entitlements {
         dynamic_codes: true,
+        max_dynamic_codes: None,
         custom_domains: true,
         analytics: AnalyticsLevel::Full,
         read_only: false,

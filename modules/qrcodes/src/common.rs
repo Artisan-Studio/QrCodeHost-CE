@@ -2,8 +2,8 @@
 
 use axum::response::Response;
 use qr_core::{
-    Ecc, Error, ImageFormat, QrcodeId, RenderOptions, Result, Rgb, Role, TenantContext, User,
-    UserId,
+    Ecc, Error, ImageFormat, KindFilter, Pagination, QrListQuery, QrSortBy, QrcodeId,
+    RenderOptions, Result, Rgb, Role, SortDir, TenantContext, User, UserId,
 };
 use qr_web::{redirect_with_flash, AppState, FlashMessage, WebError};
 use std::collections::HashMap;
@@ -126,6 +126,42 @@ pub(crate) async fn ensure_allowed(
     }
     if need == Need::WriteDynamic && !e.dynamic_codes {
         return invalid("Your plan doesn't include dynamic QR codes.");
+    }
+    Ok(())
+}
+
+/// Refuse creating one more dynamic code when the plan's limit is reached.
+pub(crate) async fn ensure_room_for_dynamic(state: &AppState, ctx: &TenantContext) -> Result<()> {
+    let Some(max) = state
+        .entitlements
+        .for_tenant(ctx.tenant_id)
+        .await?
+        .max_dynamic_codes
+    else {
+        return Ok(());
+    };
+    let have = state
+        .qrcodes
+        .list(
+            ctx,
+            &QrListQuery {
+                kind: KindFilter::Dynamic,
+                search: None,
+                sort_by: QrSortBy::Id,
+                sort_dir: SortDir::Asc,
+                page: Pagination {
+                    page: 1,
+                    per_page: 1,
+                },
+            },
+        )
+        .await?
+        .total;
+    if have >= u64::from(max) {
+        return invalid(&format!(
+            "Your plan includes {max} dynamic QR codes and you have {have}. \
+             Delete one or upgrade your plan to create more."
+        ));
     }
     Ok(())
 }
