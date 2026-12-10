@@ -151,6 +151,20 @@ impl DomainRepository for SqliteBackend {
         rows.iter().map(from_row).collect()
     }
 
+    async fn find_active_by_fqdn(&self, fqdn: &str) -> Result<Option<Domain>> {
+        let Some(fqdn) = normalize_fqdn(fqdn) else {
+            return Ok(None);
+        };
+        let row = sqlx::query(&format!(
+            "SELECT {COLS} FROM domains WHERE fqdn = ? AND status = 'active'"
+        ))
+        .bind(fqdn)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(db_err)?;
+        row.as_ref().map(from_row).transpose()
+    }
+
     async fn set_domain_status(
         &self,
         id: DomainId,

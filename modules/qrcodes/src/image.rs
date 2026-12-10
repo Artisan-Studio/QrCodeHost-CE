@@ -23,7 +23,7 @@ pub(crate) async fn image(
         .get(ctx, qr_core::QrcodeId(id))
         .await?
         .ok_or(Error::NotFound)?;
-    let payload = code.payload(&resolver_base(&state));
+    let payload = payload_of(&state, ctx, &code).await?;
     let bytes = render_cached(&state, ctx, &payload, &code.render).await?;
     let download = q.get("download").map(|v| v == "1").unwrap_or(false);
     Ok(image_response(&code, bytes, download))

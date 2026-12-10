@@ -1502,3 +1502,245 @@ async fn scans_record_device_os_and_daily_visitor_but_not_ip() {
         .all(|v| !v.contains("203.0.113.9") && v.len() == 32));
     assert_eq!(scan_count(&h, code.id).await, 4);
 }
+
+// ---- custom domains seam (inert in CE: no domains exist) ------------------
+
+async fn add_domain(h: &H, fqdn: &str, active: bool) -> Domain {
+    let dom = h
+        .state
+        .domains
+        .create(
+            &h.super_ctx,
+            NewDomain {
+                owner_user_id: h.super_ctx.actor,
+                fqdn: fqdn.into(),
+                kind: DomainKind::Custom,
+                verification_txt: "t".into(),
+            },
+        )
+        .await
+        .unwrap();
+    if active {
+        h.state
+            .domains
+            .set_domain_status(dom.id, DomainStatus::Active, chrono::Utc::now())
+            .await
+            .unwrap();
+    }
+    dom
+}
+
+fn domain_of(c: &Qrcode) -> Option<DomainId> {
+    match &c.kind {
+        QrKind::Dynamic(d) => d.domain_id,
+        _ => panic!(),
+    }
+}
+
+#[tokio::test]
+async fn ce_without_domains_shows_no_domain_picker_and_rejects_the_field() {
+    let h = harness().await;
+    let c = h.login("root", "root-pass-1").await;
+    let form = body_string(c.get("/dynamic_qrcode").await).await;
+    assert!(!form.contains("domain_id") && !form.contains("Shared domain"));
+
+    // A pending domain is not usable either.
+    let pending = add_domain(&h, "wait.example.test", false).await;
+    let form = body_string(c.get("/dynamic_qrcode").await).await;
+    assert!(!form.contains("name=\"domain_id\""));
+
+    // A forged domain_id is refused: nothing is created.
+    for id in [pending.id.0, 999] {
+        let r = c
+            .post(
+                "/dynamic_qrcode",
+                &format!(
+                    "{}&domain_id={id}",
+                    dynamic_form("Forged", "https://example.com/a")
+                ),
+            )
+            .await;
+        assert_eq!(location(&r), "/dynamic_qrcode");
+    }
+    assert!(h.dynamics().await.is_empty());
+}
+
+#[tokio::test]
+async fn code_on_a_domain_gets_the_root_link_everywhere_and_cannot_change_domain() {
+    let h = harness().await;
+    let c = h.login("root", "root-pass-1").await;
+    let dom = add_domain(&h, "go.cafe.example", true).await;
+    let other = add_domain(&h, "other.cafe.example", true).await;
+
+    // The picker: shared first, then the active domains.
+    let form = body_string(c.get("/dynamic_qrcode").await).await;
+    assert!(form.contains("name=\"domain_id\""));
+    assert!(form.contains("Shared domain (qr.example.test)"));
+    assert!(form.contains("go.cafe.example") && form.contains("other.cafe.example"));
+
+    // Plan without custom domains: no picker, and the field is refused.
+    {
+        let mut e = Entitlements::ALL;
+        e.custom_domains = false;
+        *h.ent.0.lock().unwrap() = e;
+    }
+    assert!(!body_string(c.get("/dynamic_qrcode").await)
+        .await
+        .contains("name=\"domain_id\""));
+    let r = c
+        .post(
+            "/dynamic_qrcode",
+            &format!(
+                "{}&domain_id={}",
+                dynamic_form("Nope", "https://example.com/a"),
+                dom.id
+            ),
+        )
+        .await;
+    assert_eq!(location(&r), "/dynamic_qrcode");
+    assert!(h.dynamics().await.is_empty());
+    *h.ent.0.lock().unwrap() = Entitlements::ALL;
+
+    // Create on the domain, and a shared one for contrast.
+    let r = c
+        .post(
+            "/dynamic_qrcode",
+            &format!(
+                "{}&domain_id={}",
+                dynamic_form("On domain", "https://example.com/a"),
+                dom.id
+            ),
+        )
+        .await;
+    assert_eq!(location(&r), "/dynamic_qrcodes");
+    c.post(
+        "/dynamic_qrcode",
+        &format!(
+            "{}&domain_id=",
+            dynamic_form("Shared", "https://example.com/b")
+        ),
+    )
+    .await;
+    let all = h.dynamics().await;
+    let on = all.iter().find(|c| c.label == "On domain").unwrap();
+    let shared = all.iter().find(|c| c.label == "Shared").unwrap();
+    assert_eq!(domain_of(on), Some(dom.id));
+    assert_eq!(domain_of(shared), None);
+    let ident = |c: &Qrcode| match &c.kind {
+        QrKind::Dynamic(d) => d.identifier.0.clone(),
+        _ => panic!(),
+    };
+
+    // Encoded link: root path on the domain, /r/ on the platform host.
+    let img = |id| {
+        let c = &c;
+        async move { body_bytes(c.get(&format!("/qrcodes/{id}/image")).await).await }
+    };
+    assert_eq!(
+        decode_qr(&img(on.id).await),
+        format!("https://go.cafe.example/{}", ident(on))
+    );
+    assert_eq!(
+        decode_qr(&img(shared.id).await),
+        format!("{BASE}/r/{}", ident(shared))
+    );
+
+    // Bulk download renders the same links.
+    let r = c
+        .post(
+            "/qrcodes/bulk",
+            &format!("action=download&type=dynamic&id={}&id={}", on.id, shared.id),
+        )
+        .await;
+    assert_eq!(r.status(), StatusCode::OK);
+    let zip_bytes = body_bytes(r).await;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).unwrap();
+    let mut decoded = Vec::new();
+    for i in 0..zip.len() {
+        let mut f = zip.by_index(i).unwrap();
+        let mut buf = Vec::new();
+        f.read_to_end(&mut buf).unwrap();
+        decoded.push(decode_qr(&buf));
+    }
+    decoded.sort();
+    let mut want = vec![
+        format!("https://go.cafe.example/{}", ident(on)),
+        format!("{BASE}/r/{}", ident(shared)),
+    ];
+    want.sort();
+    assert_eq!(decoded, want);
+
+    // The list names the domain of a parked code.
+    let list = body_string(c.get("/dynamic_qrcodes").await).await;
+    assert!(list.contains("go.cafe.example"));
+
+    // Edit: domain is shown disabled, never as a select.
+    let edit = body_string(
+        c.get(&format!("/dynamic_qrcode?edit=true&id={}", on.id))
+            .await,
+    )
+    .await;
+    assert!(edit.contains("go.cafe.example"));
+    assert!(
+        edit.contains("Can&#39;t be changed on a code that may already be printed.")
+            || edit.contains("Can't be changed on a code that may already be printed.")
+    );
+    assert!(!edit.contains("name=\"domain_id\""));
+    assert!(edit.contains("id=\"domain_shown\"") && edit.contains("disabled"));
+
+    // A forged changed value is refused and the domain stays; the same value
+    // (or none) is fine.
+    for forged in [other.id.0.to_string(), String::new()] {
+        let r = c
+            .post(
+                &format!("/dynamic_qrcode/{}", on.id),
+                &format!(
+                    "{}&domain_id={forged}",
+                    dynamic_form("Renamed", "https://example.com/z")
+                ),
+            )
+            .await;
+        assert_eq!(
+            location(&r),
+            format!("/dynamic_qrcode?edit=true&id={}", on.id)
+        );
+    }
+    let r = c
+        .post(
+            &format!("/dynamic_qrcode/{}", on.id),
+            &format!(
+                "{}&domain_id={}",
+                dynamic_form("Renamed", "https://example.com/z"),
+                dom.id
+            ),
+        )
+        .await;
+    assert_eq!(location(&r), "/dynamic_qrcodes");
+    let r = c
+        .post(
+            &format!("/dynamic_qrcode/{shared_id}", shared_id = shared.id),
+            &format!(
+                "{}&domain_id={}",
+                dynamic_form("Shared2", "https://example.com/q"),
+                dom.id
+            ),
+        )
+        .await;
+    assert_eq!(
+        location(&r),
+        format!("/dynamic_qrcode?edit=true&id={}", shared.id)
+    );
+    let all = h.dynamics().await;
+    let on2 = all.iter().find(|c| c.id == on.id).unwrap();
+    assert_eq!(on2.label, "Renamed");
+    assert_eq!(domain_of(on2), Some(dom.id));
+    assert_eq!(
+        domain_of(all.iter().find(|c| c.id == shared.id).unwrap()),
+        None
+    );
+    // Image unchanged by the edit.
+    assert_eq!(
+        decode_qr(&img(on.id).await),
+        format!("https://go.cafe.example/{}", ident(on))
+    );
+}

@@ -85,6 +85,17 @@ async fn list_page(
     let ctx = &page.auth.ctx;
     let result = state.qrcodes.list(ctx, &query).await?;
     let names = owner_names(&state, ctx, &page.auth.username).await?;
+    // fqdns of the domains the listed codes live on (empty in CE).
+    let mut domain_names: HashMap<i64, String> = HashMap::new();
+    if result
+        .items
+        .iter()
+        .any(|c| matches!(&c.kind, QrKind::Dynamic(d) if d.domain_id.is_some()))
+    {
+        for d in state.domains.list(ctx).await? {
+            domain_names.insert(d.id.0, d.fqdn);
+        }
+    }
     let dynamic = kind == KindFilter::Dynamic;
     let (title, base, add, del_action) = if dynamic {
         (
@@ -219,7 +230,7 @@ async fn list_page(
                             } }
                             tbody {
                                 @for c in &result.items {
-                                    (row(c, &names, edit_base))
+                                    (row(c, &names, &domain_names, edit_base))
                                 }
                                 @if result.items.is_empty() {
                                     tr { td colspan="10" class="text-center text-muted" { "No Qr codes found." } }
@@ -246,7 +257,12 @@ async fn list_page(
     Ok(page.render_with_actions(title, actions, content))
 }
 
-fn row(c: &Qrcode, names: &HashMap<i64, String>, edit_base: &str) -> Markup {
+fn row(
+    c: &Qrcode,
+    names: &HashMap<i64, String>,
+    domain_names: &HashMap<i64, String>,
+    edit_base: &str,
+) -> Markup {
     let owner = c
         .owner_user_id
         .and_then(|u| names.get(&u.0))
@@ -261,7 +277,12 @@ fn row(c: &Qrcode, names: &HashMap<i64, String>, edit_base: &str) -> Markup {
             td { (c.label) }
             @match &c.kind {
                 QrKind::Dynamic(d) => {
-                    td { (d.identifier.0) }
+                    td {
+                        (d.identifier.0)
+                        @if let Some(fqdn) = d.domain_id.and_then(|i| domain_names.get(&i.0)) {
+                            br; small class="text-muted" { (fqdn) }
+                        }
+                    }
                     td { (d.target.as_str()) }
                 }
                 QrKind::Static(s) => {
