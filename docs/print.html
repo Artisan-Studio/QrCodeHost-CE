@@ -1,0 +1,1956 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>QrCodeHost CE: developer docs</title>
+        <meta name="robots" content="noindex">
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-38e03947.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-6d91071a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">QrCodeHost CE: developer docs</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/Artisan-Studio/QrCodeHost-CE" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="qrcodehost-ce-developer-docs"><a class="header" href="#qrcodehost-ce-developer-docs">QrCodeHost CE developer docs</a></h1>
+<p>Design and maintenance notes for the Rust rewrite of QrCodeHost Community
+Edition. They are published as a book at
+<a href="https://qrcrate.artisanstudio.net/docs/">https://qrcrate.artisanstudio.net/docs/</a>, next to the
+<a href="https://qrcrate.artisanstudio.net/">user guide</a> and the
+<a href="https://qrcrate.artisanstudio.net/api/">API reference</a> (rustdoc for every
+crate).</p>
+<ul>
+<li><strong>Architecture</strong>: how the crates fit together, the storage and tenancy
+model, the module system and how to write a module.</li>
+<li><strong>Migrating from PHP</strong>: moving an existing PHP Dynamic Qr code install
+to the Rust CE, and what behaves differently.</li>
+<li><strong>Project</strong>: how releases reach the crate registry, and the pricing
+rules for the hosted edition.</li>
+</ul>
+<p>The book’s table of contents is <a href="SUMMARY.html"><code>SUMMARY.md</code></a>; a new page
+must be listed there to be published.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="architecture-docs"><a class="header" href="#architecture-docs">Architecture docs</a></h1>
+<p>This folder tracks the design of the Rust rewrite (Axum + Tokio + HTMX),
+built so that the Community Edition (CE) <em>is</em> the core the hosted
+(“Pro”/hosted) tier extends — not a parallel fork.</p>
+<p>Guiding principle: <strong>one core, two editions, two repos.</strong> The public
+repo (AGPL) holds the core and the CE build. The private repo holds the
+commercial modules and the hosted build, which is CE’s crates plus more.
+Nothing about a “community fork” exists; there is only the core, and
+modules that are or aren’t included in a given build. See
+<a href="#repository-structure-open-core-two-repos"><code>repo-structure.md</code></a>.</p>
+<h2 id="status"><a class="header" href="#status">Status</a></h2>
+<p>The Community Edition is implemented: the crates in this repository follow
+these documents. Pages marked <em>plan</em> or <em>planned</em> describe work that has
+not been done yet.</p>
+<h2 id="documents"><a class="header" href="#documents">Documents</a></h2>
+<ul>
+<li><a href="#repository-structure-open-core-two-repos"><code>repo-structure.md</code></a> — the two-repo open-core
+layout: which crates are public (AGPL/CE) vs. private (proprietary/
+hosted), the one-way dependency rule, AGPL rationale, and how the
+shared conformance suite spans both repos.</li>
+<li><a href="#storage-and-database-design"><code>storage-and-db.md</code></a> — repository trait, the two
+backend implementations (SQLite for CE, Postgres for hosted), tenancy
+shape, and image/QR artifact storage.</li>
+<li><a href="#tenancy-users-and-sessions"><code>tenancy-and-auth.md</code></a> — tenants, users,
+roles, ownership, and load-balancer-safe server-side sessions. The
+largest net-new surface vs. the PHP app. Also records where the
+security-review fixes land.</li>
+<li><a href="#qr-code-domain-model"><code>qrcode-domain-model.md</code></a> — the QR codes
+themselves: the dynamic/static split as one aggregate, the ~15 static
+content types, render options, the renderer seam, derived/cached
+images, and scan tracking.</li>
+<li><a href="#module-system"><code>module-system.md</code></a> — <em>settled for V1.</em> The <code>Module</code>
+trait (routes vs. public_routes, grouped nav, per-backend migrations,
+<code>depends_on</code>, <code>startup_check</code>), shared <code>AppState</code> plus the <code>Extensions</code>
+service registry for edition-specific services, and compile-time
+composition. Extracted from the four CE modules.</li>
+<li><a href="#hosted-edition-the-software-plan"><code>hosted-plan.md</code></a> — <em>plan.</em> Every change the hosted
+edition needs (public seams vs private modules), in phases, with the
+open decisions. Pricing rationale: <a href="#how-not-to-be-evil"><code>../business/how-not-to-be-evil.md</code></a>.</li>
+<li><a href="#writing-a-module"><code>writing-a-module.md</code></a> — step-by-step guide, with
+<code>rust/modules/hello</code> as the tested reference module.</li>
+<li><code>resolver.md</code> — <em>planned.</em> The public scan/redirect path: how
+<code>(host, identifier) -&gt; target</code> resolution works in CE (same binary) vs.
+hosted (possibly a separate service), both calling into the same core.</li>
+<li><code>domains.md</code> — <em>planned.</em> Custom/linked domain verification (the TXT
+record flow), certificate issuance, and the gRPC call to the existing
+Rust domain-management service. The storage shape is already defined
+in <code>tenancy-and-auth.md</code>; this covers the mechanics.</li>
+</ul>
+<h2 id="non-goals-for-now"><a class="header" href="#non-goals-for-now">Non-goals (for now)</a></h2>
+<ul>
+<li>No gRPC / domain-management integration contract yet — that belongs to
+the hosted tier and is deliberately deferred until the core exists and
+the module system is proven.</li>
+<li>No decision on packaging format for the hosted build (binary feature
+flags vs. separate crate graph) beyond “it’s a Cargo feature, not a
+runtime plugin” — Rust has no stable ABI, so modules are compile-time,
+not dynamically loaded <code>.so</code> files.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="repository-structure-open-core-two-repos"><a class="header" href="#repository-structure-open-core-two-repos">Repository structure (open-core, two repos)</a></h1>
+<h2 id="decision"><a class="header" href="#decision">Decision</a></h2>
+<p>Two repositories:</p>
+<ul>
+<li><strong>Public repo (AGPL-3.0)</strong> — the core and the Community Edition. This
+is <code>qr-core</code>, the web app shell, the CE modules, the SQLite backend,
+the filesystem storage backend, and the CE binary. Everything needed
+to self-host a single-tenant instance lives here and is open source.</li>
+<li><strong>Private repo (proprietary)</strong> — the hosted/commercial edition. The
+multi-tenant Postgres backend, object storage, the domain-linking
+module (gRPC client of the existing Rust domain service), billing,
+SSO, and the hosted binary. Depends on the public core as a versioned
+Cargo dependency.</li>
+</ul>
+<p>The hosted binary is <strong>CE’s crates plus more</strong> — this is the mechanism
+that makes “CE is the core” literally true. There is no hosted
+reimplementation of anything CE already does.</p>
+<h2 id="why-agpl-for-the-public-core"><a class="header" href="#why-agpl-for-the-public-core">Why AGPL for the public core</a></h2>
+<p>AGPL closes the “SaaS loophole”: a competitor can’t take the core, run
+it as a rival hosted service, and keep their modifications private. They
+either contribute back or negotiate a commercial license. The commercial
+modules in the private repo are a separate work that depends on the core
+through its public API; they are not a derivative that AGPL would compel
+us to open (we are the copyright holder of both, so this is our call to
+make regardless — but keeping the seam clean matters if we ever take
+outside contributions to the core under a CLA).</p>
+<h2 id="crate-split-across-the-two-repos"><a class="header" href="#crate-split-across-the-two-repos">Crate split across the two repos</a></h2>
+<h3 id="public-repo-qrcodehost-agpl"><a class="header" href="#public-repo-qrcodehost-agpl">Public repo (<code>qrcodehost</code>, AGPL)</a></h3>
+<pre><code>qr-core/          # domain types + repository/storage traits + rendering.
+                  #   Zero SQL. Tenancy-aware trait signatures.
+                  #   Exposes a `test-support` feature (see below).
+qr-web/           # axum app shell, HTMX/maud templates, module
+                  #   composition, CSRF/session/flash middleware.
+                  #   A library crate, consumed by both binaries.
+qr-db-sqlite/      # repository trait impl, SQLite backend.
+qr-storage-fs/     # ArtifactStorage impl, local filesystem.
+modules/*          # the CE modules (qrcodes, users, dashboard, ...).
+qr-ce/             # the CE binary: qr-web + CE modules + sqlite + fs.
+</code></pre>
+<h3 id="private-repo-qrcodehost-hosted-proprietary"><a class="header" href="#private-repo-qrcodehost-hosted-proprietary">Private repo (<code>qrcodehost-hosted</code>, proprietary)</a></h3>
+<pre><code>qr-db-postgres/    # repository trait impl, Postgres backend,
+                   #   multi-tenant (scopes every query by tenant_id).
+qr-storage-object/ # ArtifactStorage impl, S3-compatible.
+modules/domain/    # BYOD domain linking; gRPC client (tonic) of the
+                   #   existing Rust domain-management service.
+modules/billing/   # etc.
+qr-hosted/         # the hosted binary: qr-web + CE modules
+                   #   + commercial modules + postgres + object.
+</code></pre>
+<p>Depends on the public crates by version from our own static Cargo
+registry (a sparse index on GitHub Pages, published on every CE tag; see
+<a href="#releasing-the-ce-crates"><code>../releasing.md</code></a>), not crates.io and not git. The
+dependency direction is strictly one-way: <strong>public never depends on
+private.</strong> A commercial module importing <code>qr-db-sqlite</code> (or vice versa)
+is a build error, not a convention to remember.</p>
+<h2 id="consequence-for-the-shared-conformance-suite"><a class="header" href="#consequence-for-the-shared-conformance-suite">Consequence for the shared conformance suite</a></h2>
+<p>The repository-trait conformance tests must run against the Postgres
+impl, which lives in the <strong>private</strong> repo. Rust’s <code>tests/</code> directory is
+not importable by other crates, so the generic conformance functions
+cannot live there.</p>
+<p>Instead they live in a public, importable module:</p>
+<pre><code>qr-core/src/test_support.rs   # pub, gated behind feature = "test-support"
+                              #   generic fns: test_create_and_fetch&lt;R: QrcodeRepository&gt;(repo), ...
+</code></pre>
+<ul>
+<li>Public repo: <code>qr-db-sqlite</code> dev-depends on <code>qr-core</code> with
+<code>features = ["test-support"]</code> and runs the suite against SQLite.</li>
+<li>Private repo: <code>qr-db-postgres</code> does the same against a testcontainers
+Postgres.</li>
+</ul>
+<p>Both editions are therefore checked against the same behavioral
+contract, even though the implementations live in different
+repositories.</p>
+<h2 id="what-this-means-for-scaffolding"><a class="header" href="#what-this-means-for-scaffolding">What this means for scaffolding</a></h2>
+<p>We scaffold the <strong>public</strong> workspace first and build CE entirely within
+it. The private workspace comes into existence only when we start the
+hosted tier, and its first act is to depend on a tagged release of the
+public core. Until then, the tenancy-aware trait signatures in
+<code>qr-core</code> are exercised solely by the SQLite impl — which is fine; they
+compile and are correct, they just have one consumer.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="storage-and-database-design"><a class="header" href="#storage-and-database-design">Storage and database design</a></h1>
+<h2 id="decision-1"><a class="header" href="#decision-1">Decision</a></h2>
+<ul>
+<li><strong>Community Edition (CE):</strong> SQLite, bundled (<code>libsqlite3-sys</code> with the
+<code>bundled</code> feature), no external DB dependency. CE distributes as a
+single binary plus a data directory.</li>
+<li><strong>Hosted edition:</strong> PostgreSQL. Multi-tenant, scoped by <code>tenant_id</code>
+(shared database + tenant column, not database-per-tenant).</li>
+</ul>
+<p>Rationale: CE’s single-binary self-host story is a real adoption lever
+(no Apache/MySQL/Docker sprawl like the current PHP app). Hosted needs
+Postgres for concurrent multi-tenant write load and the richer
+operational tooling. The two are reconciled through one repository
+trait with two independent backend implementations — not through
+dual-dialect SQL.</p>
+<h2 id="the-core-rule-no-sql-in-qr-core"><a class="header" href="#the-core-rule-no-sql-in-qr-core">The core rule: no SQL in <code>qr-core</code></a></h2>
+<p><code>qr-core</code> defines repository traits as plain async Rust methods with no
+knowledge of SQL, sqlx, or any specific database. Example shape (names
+illustrative, not final):</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[async_trait]
+pub trait QrcodeRepository: Send + Sync {
+    async fn create(&amp;self, ctx: &amp;TenantContext, new: NewQrcode) -&gt; Result&lt;Qrcode&gt;;
+    async fn get_by_identifier(&amp;self, ctx: &amp;TenantContext, identifier: &amp;str) -&gt; Result&lt;Option&lt;Qrcode&gt;&gt;;
+    async fn increment_scan(&amp;self, ctx: &amp;TenantContext, identifier: &amp;str) -&gt; Result&lt;()&gt;;
+    async fn list(&amp;self, ctx: &amp;TenantContext, page: Pagination) -&gt; Result&lt;Page&lt;Qrcode&gt;&gt;;
+    async fn update(&amp;self, ctx: &amp;TenantContext, id: QrcodeId, patch: QrcodePatch) -&gt; Result&lt;Qrcode&gt;;
+    async fn delete(&amp;self, ctx: &amp;TenantContext, id: QrcodeId) -&gt; Result&lt;()&gt;;
+}
+<span class="boring">}</span></code></pre>
+<p>~15–20 methods total across the app’s repositories (qrcodes, users,
+sessions). Every method takes a <code>&amp;TenantContext</code>.</p>
+<p>sqlx’s <code>query!</code>/<code>query_as!</code> macros bind to one database at compile time
+— this is <em>why</em> dual-dialect SQL inside a shared crate is a trap to
+avoid, not just a style preference. The fix is structural: each backend
+gets its own crate that owns its own SQL, its own migrations, and its
+own sqlx target.</p>
+<h2 id="crate-layout"><a class="header" href="#crate-layout">Crate layout</a></h2>
+<p>The crates are split across two repositories (see
+<a href="#repository-structure-open-core-two-repos"><code>repo-structure.md</code></a>). The SQLite/filesystem
+backends are public (CE); the Postgres/object backends are private
+(hosted).</p>
+<pre><code># public repo (AGPL)
+qr-core/            # domain types + repository traits. Zero SQL. Zero sqlx.
+qr-db-sqlite/        # impl of the repository traits, backend = SQLite. Used by CE.
+qr-storage-fs/       # Storage trait impl, local filesystem. Used by CE.
+
+# private repo (proprietary), depends on a pinned qr-core
+qr-db-postgres/      # impl of the repository traits, backend = Postgres. Used by hosted.
+qr-storage-object/   # Storage trait impl, S3-compatible object storage. Used by hosted.
+</code></pre>
+<p>CE’s binary depends on <code>qr-db-sqlite</code> + <code>qr-storage-fs</code>. The hosted
+binary depends on <code>qr-db-postgres</code> + <code>qr-storage-object</code>. Both depend on
+the same <code>qr-core</code>. Neither backend crate depends on the other, and the
+dependency direction between repos is strictly one-way: public never
+depends on private.</p>
+<h2 id="conformance-not-duplication"><a class="header" href="#conformance-not-duplication">Conformance, not duplication</a></h2>
+<p>Because both backends implement the same trait, a single test suite
+runs against both. Since the Postgres impl lives in the private repo and
+Rust’s <code>tests/</code> dir is not importable across crates, the generic
+conformance functions live in a <code>pub</code>, feature-gated module in
+<code>qr-core</code> (see <a href="#repository-structure-open-core-two-repos"><code>repo-structure.md</code></a>):</p>
+<pre><code>qr-core/src/test_support.rs         # pub, feature = "test-support"; generic fns like
+                                    #   fn test_create_and_fetch&lt;R: QrcodeRepository&gt;(repo: R)
+qr-db-sqlite/tests/conformance.rs   # (public repo) runs the suite against in-memory SQLite
+qr-db-postgres/tests/conformance.rs # (private repo) runs the suite against testcontainers Postgres
+</code></pre>
+<p>This is what keeps “two backends” cheap instead of “two implementations
+that silently drift.” If SQLite and Postgres ever disagree on behavior
+(e.g. <code>NULL</code> ordering, case sensitivity on a <code>LIKE</code> search), the
+conformance suite is where that surfaces — write the test before fixing
+either backend.</p>
+<h2 id="tenancy-shaped-into-the-trait-now-inert-in-ce"><a class="header" href="#tenancy-shaped-into-the-trait-now-inert-in-ce">Tenancy: shaped into the trait now, inert in CE</a></h2>
+<p><code>TenantContext</code> is a parameter (or ambient request extension) on every
+repository and storage method from day one, even though:</p>
+<ul>
+<li>CE’s SQLite implementation has exactly one tenant, always, and can
+ignore the field (or assert it’s the sentinel “default” tenant).</li>
+<li>Hosted’s Postgres implementation uses it to scope every query
+(<code>WHERE tenant_id = $1</code>, enforced at the repository layer, not left to
+callers to remember).</li>
+</ul>
+<p>This is the one piece of hosted-shaped plumbing pulled forward into the
+CE design. Retrofitting tenant scoping onto every query later is the
+expensive version of this problem; threading an ambient context that’s
+a no-op in CE is nearly free now.</p>
+<p><code>TenantContext</code> lives in <code>qr-core</code>. It is not a hosted-only type.</p>
+<h2 id="storage-the-db-row-is-the-source-of-truth-not-the-file"><a class="header" href="#storage-the-db-row-is-the-source-of-truth-not-the-file">Storage: the DB row is the source of truth, not the file</a></h2>
+<p>The current PHP app persists rendered QR images as files on disk and
+keys logic off filenames (<code>rename()</code>/<code>unlink()</code> on user-influenced
+paths). That is the direct cause of the path-traversal and
+filename-collision bugs found in the security review of the PHP code.</p>
+<p>In the rewrite:</p>
+<ul>
+<li>The database row (identifier, content, options: size/ecc/colors/
+format) is the only source of truth.</li>
+<li>Rendered QR images are a <strong>derived, cacheable artifact</strong>, not
+authoritative state. Rendering is microseconds — on-demand generation
+with a cache is simpler and safer than persisted-file bookkeeping.</li>
+<li>The <code>Storage</code> trait exists for <em>caching</em> rendered artifacts (and for
+static-type outputs like <code>.ics</code> files), not for being the record of
+what a QR code is.</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[async_trait]
+pub trait ArtifactStorage: Send + Sync {
+    async fn get_cached(&amp;self, ctx: &amp;TenantContext, key: &amp;ArtifactKey) -&gt; Result&lt;Option&lt;Bytes&gt;&gt;;
+    async fn put_cached(&amp;self, ctx: &amp;TenantContext, key: &amp;ArtifactKey, bytes: Bytes) -&gt; Result&lt;()&gt;;
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li>CE (<code>qr-storage-fs</code>): cache directory under the data dir, keyed by a
+hash of (identifier + render options), no user-controlled path
+components.</li>
+<li>Hosted (<code>qr-storage-object</code>): S3-compatible bucket, per-tenant prefix
+derived from <code>TenantContext</code>, same key scheme.</li>
+</ul>
+<p>This removes an entire bug class by construction — there is no
+filename derived from user input anywhere in the path.</p>
+<h2 id="migrations-are-per-backend-owned-by-the-module"><a class="header" href="#migrations-are-per-backend-owned-by-the-module">Migrations are per-backend, owned by the module</a></h2>
+<p>Each module (see <code>module-system.md</code>, planned) that needs schema ships
+migrations per backend it supports:</p>
+<pre><code>modules/qrcodes/migrations/sqlite/...
+modules/qrcodes/migrations/postgres/...
+</code></pre>
+<p>A CE/core module ships both. A hosted-only module (e.g. domain linking)
+ships Postgres migrations only — and depending on <code>qr-db-sqlite</code> from a
+hosted-only module would be a build error, not a convention to remember.</p>
+<h2 id="open-questions-not-blocking-ce-core-work"><a class="header" href="#open-questions-not-blocking-ce-core-work">Open questions (not blocking CE core work)</a></h2>
+<ul>
+<li>Exact <code>ArtifactKey</code> shape (hash of what, exactly — render options
+versioning if the renderer changes defaults).</li>
+<li>Whether session storage (auth) lives behind the same repository
+pattern or is treated separately — likely its own small trait,
+deferred to <code>auth.md</code>.</li>
+<li>musl static linking for CE binary distribution — desirable, not
+decided.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="tenancy-users-and-sessions"><a class="header" href="#tenancy-users-and-sessions">Tenancy, users, and sessions</a></h1>
+<p>Status: design. This is the largest net-new surface relative to the PHP
+app — in particular, sessions must work behind a load balancer, which
+the current file-session approach does not.</p>
+<h2 id="assumptions-v1--redirect-these-if-wrong"><a class="header" href="#assumptions-v1--redirect-these-if-wrong">Assumptions (V1) — redirect these if wrong</a></h2>
+<ol>
+<li><strong>Tenant is 1:1 with a user account in hosted V1.</strong> “No groups, just
+users” means the user is the account and the isolation boundary.
+<code>Tenant</code> is still modeled as its own entity so that a future
+“groups/teams” feature can place many users under one tenant without
+a schema rewrite — but in V1 each hosted signup creates one tenant
+containing one user.</li>
+<li><strong>CE is multi-user within a single seeded tenant.</strong> A self-hosted
+instance has exactly one tenant (seeded at install, well-known id),
+with super/admin/member users inside it — matching the current app.
+This is where “define owners” stays meaningful.</li>
+<li><strong>Platform-operator access (our own staff administering the hosted
+platform across tenants) is out of V1 scope.</strong> Noted as future; it
+will be a role <em>above</em> tenants, not one of the within-tenant roles.</li>
+<li><strong>Auth lives only on the platform domain.</strong> Customer custom/linked
+domains serve the unauthenticated public resolver (scan -&gt; redirect)
+only and never receive an auth cookie. See the resolver doc (planned).</li>
+</ol>
+<h2 id="entities"><a class="header" href="#entities">Entities</a></h2>
+<p>All of these live in <code>qr-core</code> (public). None are hosted-only types —
+the multi-tenant <em>behavior</em> is a property of the Postgres implementation,
+not of the model.</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>/// Isolation boundary.
+/// CE: exactly one, seeded at install (id = well-known constant).
+/// Hosted V1: one per customer account.
+pub struct Tenant {
+    pub id: TenantId,
+    pub slug: String,            // CE: "default"; hosted: internal handle
+    pub status: TenantStatus,    // Active | Suspended
+    pub created_at: DateTime&lt;Utc&gt;,
+}
+
+/// Authenticated principal. Belongs to exactly one tenant.
+pub struct User {
+    pub id: UserId,
+    pub tenant_id: TenantId,
+    pub username: String,        // unique within tenant
+    pub email: Option&lt;String&gt;,
+    pub password_hash: String,   // argon2id
+    pub role: Role,              // within-tenant role
+    pub created_at: DateTime&lt;Utc&gt;,
+}
+
+/// Within-tenant role. CE uses all three; hosted V1's single user is
+/// always Super of their own tenant.
+pub enum Role { Super, Admin, Member }
+
+/// Server-side session, shared via the database so any instance behind
+/// the load balancer can serve any request. No sticky sessions assumed.
+pub struct Session {
+    pub id: SessionId,           // opaque CSPRNG token; stored HASHED
+    pub user_id: UserId,
+    pub tenant_id: TenantId,     // denormalized from the user for fast scoping
+    pub csrf_token: String,
+    pub created_at: DateTime&lt;Utc&gt;,
+    pub last_seen_at: DateTime&lt;Utc&gt;,
+    pub expires_at: DateTime&lt;Utc&gt;,
+}
+
+/// Remember-me, fixed vs. the PHP app: CSPRNG, hashed at rest,
+/// server-side, and shared via the DB so it survives across instances.
+pub struct RememberToken {
+    pub series_id: SeriesId,     // identifies the token row
+    pub user_id: UserId,
+    pub token_hash: String,      // only the hash is stored
+    pub expires_at: DateTime&lt;Utc&gt;,
+}
+<span class="boring">}</span></code></pre>
+<h3 id="the-request-scoped-context"><a class="header" href="#the-request-scoped-context">The request-scoped context</a></h3>
+<p>Established once per request, right after the session is loaded, and
+passed into every repository and storage call (this is the
+<code>TenantContext</code> the storage/db doc threads through all traits):</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub struct TenantContext {
+    pub tenant_id: TenantId,
+    pub actor: UserId,
+    pub role: Role,
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li>CE’s SQLite impl: <code>tenant_id</code> is always the seeded default; the field
+is carried but effectively constant.</li>
+<li>Hosted’s Postgres impl: every query is scoped <code>WHERE tenant_id = $1</code>
+at the repository layer, so a handler physically cannot read or write
+another tenant’s rows even if it forgets to filter.</li>
+</ul>
+<h2 id="ownership-carried-over-from-the-php-app"><a class="header" href="#ownership-carried-over-from-the-php-app">Ownership (carried over from the PHP app)</a></h2>
+<p>QR codes (and domains) carry an owner:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub owner_user_id: Option&lt;UserId&gt;,   // None = shared across the tenant's users
+<span class="boring">}</span></code></pre>
+<ul>
+<li>CE (multi-user tenant): a Super/Admin assigns a QR code to any user in
+the tenant, or leaves it unowned (<code>None</code>), visible to all users in the
+tenant — same semantics as the current app’s <code>NULL</code> owner.</li>
+<li>Hosted V1 (one user per tenant): the owner is always that user.</li>
+</ul>
+<p>Ownership is always <em>within</em> a tenant. Assigning an owner outside the
+acting tenant is not expressible — the candidate set comes from the
+tenant-scoped user list.</p>
+<h2 id="login-identifier-and-uniqueness-scope"><a class="header" href="#login-identifier-and-uniqueness-scope">Login identifier and uniqueness scope</a></h2>
+<p>Both username and email are supported as login identifiers — a user logs
+in with whichever they set. <code>email</code> stays <code>Option&lt;String&gt;</code> in the model.</p>
+<ul>
+<li><strong>CE:</strong> email is optional and stays that way — a self-hoster who
+doesn’t want to bother with email just uses a username.</li>
+<li><strong>Hosted V1:</strong> email is also optional for now. It becomes <em>required</em>
+when billing lands (billing needs a deliverable address), enforced as
+a hosted-tier policy at signup — not as a schema constraint, so CE is
+unaffected.</li>
+</ul>
+<p><strong>Uniqueness scope differs by edition, and it matters:</strong></p>
+<ul>
+<li><strong>CE</strong> has one tenant, so a login identifier is unique within that
+tenant and the login lookup is naturally tenant-local.</li>
+<li><strong>Hosted</strong> resolves the identifier <em>before</em> a tenant is established
+(each user is their own tenant, so there is no tenant yet at the login
+form). The identifier — username, and email when present — must
+therefore be <strong>globally unique across tenants</strong> on hosted, or “log in
+as bob” would be ambiguous between two customers. The Postgres schema
+enforces this with a platform-wide unique index; the SQLite schema
+enforces it within the single tenant.</li>
+</ul>
+<p><strong>The one pre-tenant repository operation.</strong> Everything in this system
+is tenant-scoped through <code>TenantContext</code> — except the authentication
+lookup, which is precisely the step that <em>determines</em> which tenant you
+are in. <code>UserRepository</code> therefore exposes a single deliberately
+unscoped method (e.g. <code>find_by_login_identifier</code>) used only by the login
+flow; it runs with no <code>TenantContext</code>. Immediately after it succeeds, a
+<code>TenantContext</code> is built from the resolved user and every subsequent
+operation is scoped. This is the only sanctioned cross-tenant read, and
+isolating it to one named method keeps it auditable.</p>
+<h2 id="domains-are-stored-per-user"><a class="header" href="#domains-are-stored-per-user">Domains are stored per user</a></h2>
+<p>Per the V1 spec, custom-domain registration text and linked domains are
+stored against the owning user. Only the storage shape is defined here;
+DNS verification, certificate issuance, the gRPC call to the domain
+service, and the resolver are deferred to the domains doc (planned).</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub struct Domain {
+    pub id: DomainId,
+    pub tenant_id: TenantId,
+    pub owner_user_id: UserId,       // "stored by user"
+    pub fqdn: String,
+    pub kind: DomainKind,            // Custom (brought by user) | Linked (managed by us)
+    pub status: DomainStatus,        // Pending | Verifying | Active | Failed | Removed
+    pub verification_txt: String,    // the TXT record text the user must publish
+    pub verified_at: Option&lt;DateTime&lt;Utc&gt;&gt;,
+    pub created_at: DateTime&lt;Utc&gt;,
+}
+<span class="boring">}</span></code></pre>
+<p>Implemented (<code>qr-core</code> model + <code>DomainRepository</code>, SQLite backend):</p>
+<ul>
+<li><code>fqdn</code> is stored normalized: lowercase ASCII, no trailing dot, two or
+more labels. IDNs arrive punycoded.</li>
+<li>One live claim per fqdn across all tenants; a <code>Removed</code> row frees it.</li>
+<li>The owner must be a user of the tenant, and a Member may only name
+themselves.</li>
+<li>Status changes (<code>set_domain_status</code>) are platform-level: the hosted
+verification job makes them. The first move to <code>Active</code> stamps
+<code>verified_at</code>.</li>
+<li>A dynamic code may be parked (<code>domain_id</code>) only on a non-removed domain
+of its own tenant.</li>
+<li><strong>Resolving:</strong> a request whose <code>Host</code> names an <code>Active</code> domain resolves
+only the codes parked on that domain, and only for its tenant. Any other
+host resolves the instance-default codes (<code>domain_id</code> None). CE has no
+domains, so CE behaves as before for every host. A code parked on a
+domain that is not active resolves nowhere.</li>
+</ul>
+<p>Domains are a hosted-tier concern in practice, but the model lives in
+<code>qr-core</code> so CE can expose a single-domain variant if we want, and so the
+hosted module isn’t reimplementing core types.</p>
+<h2 id="sessions-behind-a-load-balancer"><a class="header" href="#sessions-behind-a-load-balancer">Sessions behind a load balancer</a></h2>
+<p>This is the part with no equivalent in the PHP app.</p>
+<ul>
+<li><strong>Stateless instances.</strong> No session state in process memory. The
+cookie carries only an opaque random session id; every request loads
+the session row from the shared DB. Any instance behind the LB can
+serve any request, so the LB needs no sticky-session configuration.</li>
+<li><strong>Only the hash of the session id is stored.</strong> A DB read leak does not
+hand an attacker live session tokens.</li>
+<li><strong>Cookie flags:</strong> <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Lax</code>, path <code>/</code>,
+scoped to the platform domain only.</li>
+<li><strong>Session fixation fix:</strong> the session id is regenerated on login (the
+PHP app reused the pre-login session — a fixation hole).</li>
+<li><strong>CSRF:</strong> a per-session token, required on every mutating request,
+enforced by middleware. (The PHP app had no CSRF protection at all.)</li>
+<li><strong>Proxy awareness:</strong> instances sit behind our LB, so scheme/client-IP
+come from <code>X-Forwarded-Proto</code> / <code>X-Forwarded-For</code>, trusted <em>only</em> from
+the LB hop. This feeds secure-cookie decisions, absolute URL building,
+and login rate limiting.</li>
+<li><strong>Expiry &amp; revocation:</strong> sessions have an absolute <code>expires_at</code> and a
+rolling <code>last_seen_at</code>; deleting rows is logout-everywhere, which the
+shared store makes possible.</li>
+</ul>
+<p>CE uses the identical mechanism against SQLite on a single instance — it
+works unchanged, just without the distributed requirement.</p>
+<h2 id="security-fixes-baked-in-vs-the-php-review-findings"><a class="header" href="#security-fixes-baked-in-vs-the-php-review-findings">Security fixes baked in (vs. the PHP review findings)</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PHP app</th><th>Rewrite</th></tr>
+</thead>
+<tbody>
+<tr><td>Auth check with no <code>exit</code> after redirect</td><td>Middleware returns before the handler runs</td></tr>
+<tr><td><code>rand()</code> for ids and remember tokens</td><td>CSPRNG for session ids, remember tokens, QR identifiers</td></tr>
+<tr><td>bcrypt via <code>password_hash</code></td><td>argon2id</td></tr>
+<tr><td>Session reused across login</td><td>Session id regenerated on login</td></tr>
+<tr><td>No CSRF anywhere</td><td>Per-session CSRF token, enforced by middleware</td></tr>
+<tr><td>Plaintext-ish remember token in cookie</td><td>Opaque token, only its hash stored server-side</td></tr>
+<tr><td>No session expiry/revocation</td><td>Absolute + idle expiry; row deletion revokes</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="repository-traits-added-to-the-storagedb-spine"><a class="header" href="#repository-traits-added-to-the-storagedb-spine">Repository traits (added to the storage/db spine)</a></h2>
+<p>New traits in <code>qr-core</code>, implemented by <code>qr-db-sqlite</code> (CE) and
+<code>qr-db-postgres</code> (hosted), both exercised by the shared <code>test_support</code>
+conformance suite:</p>
+<ul>
+<li><code>TenantRepository</code> — create/get/suspend; CE seeds the single default.</li>
+<li><code>UserRepository</code> — CRUD, unique-username-within-tenant, role changes.</li>
+<li><code>SessionRepository</code> — create (with regeneration), load-by-hash, touch
+<code>last_seen_at</code>, delete (single / all-for-user), purge expired.</li>
+<li><code>RememberTokenRepository</code> — issue, verify-by-series, rotate, revoke.</li>
+<li><code>DomainRepository</code> — per-user CRUD and status transitions (mechanics
+deferred to the domains doc).</li>
+</ul>
+<p>Every method takes <code>&amp;TenantContext</code>.</p>
+<h2 id="decisions-settled"><a class="header" href="#decisions-settled">Decisions settled</a></h2>
+<ul>
+<li><strong>Tenant is 1:1 with a user in hosted V1</strong> (assumption 1 confirmed).</li>
+<li><strong><code>Session</code> and <code>RememberToken</code> are two separate tables</strong> — different
+lifetimes and rotation rules, so they don’t share a row.</li>
+<li><strong>Login identifier: both username and email supported.</strong> Email
+optional in CE and in hosted V1; required on hosted once billing is
+implemented (policy, not schema). Uniqueness is within-tenant for CE
+and global across tenants for hosted (see above).</li>
+</ul>
+<h2 id="email-link-flows-password-reset-address-verification"><a class="header" href="#email-link-flows-password-reset-address-verification">Email-link flows (password reset, address verification)</a></h2>
+<p>Implemented in <code>modules/auth</code> (<code>email_flows.rs</code>) and active only when
+<code>AppState::mailer</code> is <code>Some</code>; CE without a mailer has no such routes (404)
+and no “forgot password” link on the login page.</p>
+<ul>
+<li><code>/forgot-password</code> answers identically for known and unknown addresses
+(no enumeration) and mails a one-hour <code>ResetPassword</code> token. Only
+<code>hash_token(secret)</code> is stored. The emailed secret is <code>{tenant_id}.{random}</code>
+because a token resolves to a user id only, and a <code>TenantContext</code> needs the
+tenant; the prefix is checked against the user row after consumption.</li>
+<li><code>/reset-password</code>: GET shows the form without consuming the token; POST
+checks the password policy first (a typo does not burn the link), then
+consumes the token, updates the hash under an acting <code>Role::Super</code> context
+for the user’s tenant, and revokes all sessions and remember tokens.</li>
+<li><code>qr_mod_auth::send_verification(state, user, base_url)</code> mails a 48-hour
+<code>VerifyEmail</code> token linking to <code>GET /verify-email</code>, which stamps
+<code>email_verified_at</code>. <code>POST /resend-verification</code> (logged in, CSRF) re-sends.</li>
+<li>POST endpoints are throttled per IP and endpoint (<code>with_mail_throttle</code>,
+default 10 / 15 min; in-memory, same single-instance limitation as login).</li>
+<li>Links use <code>Config::base_url</code>.</li>
+</ul>
+<h2 id="open-questions"><a class="header" href="#open-questions">Open questions</a></h2>
+<ul>
+<li>Hosted signup should call <code>send_verification</code>; enforcing verified email
+for billing is a hosted policy decision.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="qr-code-domain-model"><a class="header" href="#qr-code-domain-model">QR code domain model</a></h1>
+<p>Status: design. Faithful to the current PHP feature set (two kinds, the
+same ~15 static content types, the same render options) but restructured
+so the rendered image is a derived/cached artifact rather than
+authoritative state — which is what removes the filename-driven
+path-traversal/collision bug class from the security review.</p>
+<h2 id="the-two-kinds-are-different-aggregates"><a class="header" href="#the-two-kinds-are-different-aggregates">The two kinds are different aggregates</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Dynamic</th><th>Static</th></tr>
+</thead>
+<tbody>
+<tr><td>What the QR image encodes</td><td>a stable resolver URL (<code>https://&lt;domain&gt;/&lt;identifier&gt;</code>)</td><td>the content itself (vCard text, wifi string, …)</td></tr>
+<tr><td>Target</td><td>editable after printing</td><td>baked into the image</td></tr>
+<tr><td>Scan tracking</td><td>yes</td><td>no</td></tr>
+<tr><td>Enable/disable</td><td>yes</td><td>no</td></tr>
+<tr><td>Image changes when you edit the target?</td><td><strong>no</strong> (see below)</td><td>yes — editing content re-encodes the image</td></tr>
+</tbody>
+</table>
+</div>
+<p>They share an envelope (ownership, label, render options, timestamps)
+but their payloads and behaviors differ enough that the kind-specific
+data lives in its own table. One <code>Qrcode</code> aggregate in the domain; a
+common table plus two 1:1 detail tables in storage (below).</p>
+<h2 id="the-aggregate"><a class="header" href="#the-aggregate">The aggregate</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// qr-core
+
+pub struct Qrcode {
+    pub id: QrcodeId,
+    pub tenant_id: TenantId,
+    pub owner_user_id: Option&lt;UserId&gt;, // None = shared across the tenant
+    pub label: String,                 // human name only; NO filesystem meaning
+    pub render: RenderOptions,
+    pub kind: QrKind,
+    pub created_by: UserId,
+    pub created_at: DateTime&lt;Utc&gt;,
+    pub updated_at: DateTime&lt;Utc&gt;,
+}
+
+pub enum QrKind {
+    Dynamic(Dynamic),
+    Static(StaticContent),
+}
+<span class="boring">}</span></code></pre>
+<p><code>label</code> deliberately replaces the PHP <code>filename</code>, which doubled as the
+on-disk image name and was the root of the path-traversal and
+name-collision bugs. In the new model nothing user-controlled ever
+becomes a filesystem path (see “What is stored”).</p>
+<h2 id="dynamic"><a class="header" href="#dynamic">Dynamic</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub struct Dynamic {
+    pub identifier: Identifier,   // short, CSPRNG; appears in the resolver URL
+    pub domain_id: Option&lt;DomainId&gt;, // which parked domain resolves it; None = platform/instance default
+    pub target: Url,              // editable redirect destination
+    pub state: QrState,           // Enabled | Disabled
+    pub scan_count: u64,          // denormalized convenience counter (see Scan tracking)
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li><strong>The image is stable across target edits.</strong> The QR encodes
+<code>https://&lt;domain&gt;/&lt;identifier&gt;</code>, not the target. Changing the target
+(or enable/disable) does not change the encoded URL, so a
+already-printed code keeps working — only a color/size/format change
+re-renders the image. This is the whole point of dynamic codes and
+worth guaranteeing explicitly.</li>
+<li><strong><code>domain_id</code> is the BYOD link.</strong> It ties a dynamic code to one of the
+owner’s custom/linked domains (from <code>tenancy-and-auth.md</code>), or the
+platform default when <code>None</code>. The resolver keys on <code>(host, identifier)</code>.</li>
+<li><strong>Identifier generation</strong> replaces the PHP <code>rand(5,8)</code> weak scheme:
+CSPRNG, base62, fixed length sized for ~60+ bits of entropy. Unique
+within its resolving scope (the domain for hosted, the instance for
+CE), enforced by a unique index with generate-and-retry on the
+vanishingly rare conflict.</li>
+</ul>
+<h2 id="static"><a class="header" href="#static">Static</a></h2>
+<p>A static code’s payload is one of ~15 typed contents. Each variant owns
+its fields <strong>and</strong> its payload serialization (including the per-format
+escaping that the PHP app handled inconsistently — wifi and vCard
+special characters are a classic injection/break source).</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub enum StaticContent {
+    Text(Text),
+    Email(Email),
+    Phone(Phone),
+    Sms(Sms),
+    Whatsapp(Whatsapp),
+    Skype(Skype),
+    Location(Location),
+    VCard(VCard),
+    Event(Event),
+    Bookmark(Bookmark),
+    Wifi(Wifi),
+    Paypal(Paypal),
+    Bitcoin(Bitcoin),
+    TwoFa(TwoFa),
+}
+
+impl StaticContent {
+    /// The exact string encoded into the QR. Each variant escapes per
+    /// its own format. This is the port of the 15 PHP *Qrcode() builders.
+    pub fn payload(&amp;self) -&gt; String { /* per-variant */ }
+}
+<span class="boring">}</span></code></pre>
+<p>Variants, their fields (faithful to the PHP signatures), and the payload
+format each produces. <strong>Payload shapes match the PHP app exactly</strong> (verified
+against <code>StaticQrcode.php</code>) so already-printed codes keep scanning; the port
+only fixes escaping and format terminators (<code>;;</code>), see the porting notes in
+<code>rust/qr-core/src/model/static_content.rs</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Variant</th><th>Fields</th><th>Payload format</th></tr>
+</thead>
+<tbody>
+<tr><td>Text</td><td>text</td><td>raw text</td></tr>
+<tr><td>Email</td><td>email, subject, message</td><td><code>MATMSG:TO:…;SUB:…;BODY:…;;</code></td></tr>
+<tr><td>Phone</td><td>country_code, phone_number</td><td><code>TEL:CCNUMBER</code> (no <code>+</code>)</td></tr>
+<tr><td>Sms</td><td>country_code, phone_number, message</td><td><code>SMSTO:CCNUMBER:MESSAGE</code></td></tr>
+<tr><td>Whatsapp</td><td>country_code, phone_number, message</td><td><code>https://wa.me/CCNUMBER?text=…</code></td></tr>
+<tr><td>Skype</td><td>skype_username</td><td><code>skype:USERNAME?call</code></td></tr>
+<tr><td>Location</td><td>latitude, longitude</td><td><code>GEO:LAT,LNG;</code></td></tr>
+<tr><td>VCard</td><td>full_name, nickname, email, website, phone, home_phone, work_phone, company, role, categories, note, photo, address, city, post_code, state</td><td>vCard 3.0 block</td></tr>
+<tr><td>Event</td><td>title, start, end, timezone, location, description, url</td><td>iCalendar <code>VEVENT</code></td></tr>
+<tr><td>Bookmark</td><td>url, title</td><td><code>MEBKM:TITLE:…;URL:…;;</code></td></tr>
+<tr><td>Wifi</td><td>encryption, ssid, password</td><td><code>WIFI:T:ENC;S:SSID;P:PASSWORD;;</code></td></tr>
+<tr><td>Paypal</td><td>payment_type, email, item_name, item_id, amount, currency, shipping, tax_rate</td><td>PayPal checkout URL</td></tr>
+<tr><td>Bitcoin</td><td>address, amount, label, message</td><td><code>bitcoin:ADDRESS?amount=…&amp;label=…&amp;message=…</code></td></tr>
+<tr><td>TwoFa</td><td>algorithm (PHP: <code>algorithms</code>), secret, label, issuer</td><td><code>otpauth://totp/LABEL?secret=…&amp;issuer=…&amp;algorithm=…</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Stored as <code>content_type</code> (the discriminator) + a JSON column holding the
+variant’s fields — 15 wildly different field sets cannot be typed
+columns, and JSON keeps the structured input editable (unlike storing
+only the rendered payload string).</p>
+<p>Feature-parity note: <strong>Skype</strong> (<code>skype:</code> is largely defunct) and
+<strong>Paypal</strong> (PayPal’s hosted-button URLs have shifted over the years)
+will both be ported as-is for backwards compatibility with existing
+PHP-app data and printed codes, even though their real-world usefulness
+is questionable today.</p>
+<h2 id="render-options-and-formats"><a class="header" href="#render-options-and-formats">Render options and formats</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub struct RenderOptions {
+    pub ecc: Ecc,              // L | M | Q | H   (default L, as PHP)
+    pub size_px: u16,          // clamped 100..=1000 (as PHP)
+    pub foreground: Rgb,
+    pub background: Rgb,
+    pub quiet_zone: u8,        // default 2 (as PHP)
+    pub format: ImageFormat,
+}
+<span class="boring">}</span></code></pre>
+<p><strong>Format decision (settled): CE core supports PNG + SVG only.</strong> The PHP
+app supported png/jpg/gif/svg/eps, with gif/jpg/eps needing Imagick (a
+heavy dependency). PNG + SVG cover every real use (raster + infinitely
+scalable vector), need no Imagick, and are trivial with the <code>qrcode</code> +
+<code>image</code> crates. The renderer is behind a trait, so jpg/gif/eps can be
+added later if a customer actually needs them, without the sprawl now.</p>
+<h2 id="the-renderer-is-a-pure-swappable-service"><a class="header" href="#the-renderer-is-a-pure-swappable-service">The renderer is a pure, swappable service</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub trait QrRenderer: Send + Sync {
+    fn render(&amp;self, payload: &amp;str, opts: &amp;RenderOptions) -&gt; Result&lt;Bytes&gt;;
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li>One implementation in <code>qr-core</code>, backed by the chosen crate. Pure (no
+I/O), so it’s trivially testable and the same for CE and hosted.</li>
+<li>Dynamic feeds it <code>https://&lt;domain&gt;/&lt;identifier&gt;</code>; static feeds it
+<code>content.payload()</code>. Same renderer, two payload sources.</li>
+<li>The PHP app’s two generators (external qrserver.com API vs. internal
+chillerlan lib) collapse into this one local renderer — no external
+HTTP call per generation, which also removes the SSRF-ish
+<code>file_get_contents($url)</code> path.</li>
+</ul>
+<h2 id="what-is-stored-and-what-is-derived"><a class="header" href="#what-is-stored-and-what-is-derived">What is stored, and what is derived</a></h2>
+<p>Per <code>storage-and-db.md</code>: the DB row is the source of truth; the rendered
+image is a <strong>cached derived artifact</strong>, never authoritative.</p>
+<ul>
+<li><strong>Stored:</strong> the envelope, render options, and the payload inputs
+(dynamic: identifier/target/state; static: content_type + content
+JSON). Enough to re-render deterministically.</li>
+<li><strong>Not stored as truth:</strong> the image bytes. They are produced on demand
+and cached via <code>ArtifactStorage</code>, keyed by
+<code>hash(payload + render_options + format)</code> — a content hash, with <strong>no
+user-controlled path component</strong>. This is the structural fix for the
+review’s path-traversal/collision findings.</li>
+<li>Downloads/zip-export read from the cache (regenerating on miss)
+instead of trusting a stored filename, so the <code>bulk_action.php</code>
+unauthenticated file-read class can’t recur.</li>
+</ul>
+<h2 id="scan-tracking-a-real-decision"><a class="header" href="#scan-tracking-a-real-decision">Scan tracking (a real decision)</a></h2>
+<p>The PHP app keeps a single integer counter and increments it in
+<code>read.php</code>. That cannot produce the per-day scan history the dashboard
+displays — so the current dashboard’s scan-over-time is effectively not
+backed by real data.</p>
+<p>For a hosted product where scan analytics is a likely selling point, I
+recommend an <strong>append-only <code>scan_events</code> table</strong> (id, dynamic id,
+tenant_id, scanned_at, and room for coarse UA/referrer/country later),
+with the <code>scan_count</code> on the dynamic row kept as a denormalized
+convenience counter. This makes the dashboard honest and opens real
+analytics.</p>
+<p><strong>Settled: event log.</strong> The resolver is the hot path, so each scan
+becomes an insert. For V1 a synchronous insert is fine; at hosted scale
+we can move scan ingestion off the request path (queue/batch) without
+changing the model.</p>
+<h2 id="editing-semantics"><a class="header" href="#editing-semantics">Editing semantics</a></h2>
+<ul>
+<li><strong>Dynamic:</strong> editing target/state/label is routine and does <strong>not</strong>
+change the image (identifier is stable). Editing colors/size/format
+re-renders (new cache key). Scan history persists across edits.</li>
+<li><strong>Static:</strong> editing content changes the payload, so the image changes
+— anyone who scanned a previously printed static code still gets the
+old content. The row id persists; the meaning does not. This is
+inherent to static codes, not a bug; the UI should make it clear that
+editing a static code’s content invalidates printed copies.</li>
+</ul>
+<h2 id="repository-traits-added-to-the-spine"><a class="header" href="#repository-traits-added-to-the-spine">Repository traits (added to the spine)</a></h2>
+<p>In <code>qr-core</code>, implemented by both backends, exercised by the shared
+<code>test_support</code> conformance suite. All take <code>&amp;TenantContext</code> <strong>except the
+resolver read</strong>, which is public and keys on <code>(host, identifier)</code> — the
+QR-code analogue of the login flow’s single pre-tenant lookup.</p>
+<ul>
+<li><code>QrcodeRepository</code> — create/get/list/update/delete over the aggregate,
+tenant-scoped, with separate dynamic/static list queries (they surface
+on different pages, as today).</li>
+<li><code>ResolverRepository</code> — <code>resolve(host, identifier) -&gt; Option&lt;Resolved&gt;</code>
+(target + state) and <code>record_scan(...)</code>. The hot public path; not
+tenant-scoped at the call site because the domain determines the
+tenant.</li>
+</ul>
+<h2 id="decisions-settled-1"><a class="header" href="#decisions-settled-1">Decisions settled</a></h2>
+<ul>
+<li>Dynamic and static are one <code>Qrcode</code> aggregate with a <code>QrKind</code> payload,
+stored as a common table + two 1:1 detail tables.</li>
+<li><code>label</code> replaces <code>filename</code>; no user input ever becomes a path.</li>
+<li>Image is derived/cached, keyed by content hash; DB row is truth.</li>
+<li>Identifier generation is CSPRNG/base62, unique within resolving scope.</li>
+<li>Dynamic image is guaranteed stable across target/state edits.</li>
+<li><strong>Formats: PNG + SVG only</strong> for CE core (jpg/gif/eps can be added
+behind the renderer later if needed).</li>
+<li><strong>Scan tracking: append-only event log</strong> + denormalized counter.</li>
+<li><strong>Skype and Paypal are ported as-is</strong> for backwards compatibility.</li>
+</ul>
+<h2 id="open-questions-1"><a class="header" href="#open-questions-1">Open questions</a></h2>
+<ul>
+<li>Exact vCard version (3.0 vs 4.0) and whether <code>photo</code> is a URL or
+embedded — affects payload size and scannability. Agreed to defer this
+to the porting stage.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="module-system"><a class="header" href="#module-system">Module system</a></h1>
+<p>Status: <strong>settled for V1</strong> (extracted from the four CE modules: auth,
+qrcodes, users, dashboard, plus the legacy-redirect module, and exercised
+by the reference module <code>rust/modules/hello</code>). How to write one:
+<a href="#writing-a-module">writing-a-module.md</a>.</p>
+<p>Modules are <strong>compile-time</strong> (Cargo crates + trait objects composed in a
+binary), never runtime <code>.so</code> plugins: Rust has no stable ABI. The CE
+binary composes the core module crates; the hosted binary composes the
+same list plus the commercial module crates. That list difference is the
+entire mechanism behind “CE is the core.”</p>
+<h2 id="the-trait"><a class="header" href="#the-trait">The trait</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub trait Module: Send + Sync {
+    fn name(&amp;self) -&gt; &amp;'static str;                       // unique; migration + log id
+    fn routes(&amp;self) -&gt; Router&lt;AppState&gt;;                 // behind session + TenantContext + CSRF
+    fn public_routes(&amp;self) -&gt; Router&lt;AppState&gt; { .. }    // no auth stack (login, resolver)
+    fn nav(&amp;self) -&gt; Vec&lt;NavEntry&gt; { vec![] }             // sidebar, optionally grouped
+    fn migrations(&amp;self) -&gt; Migrations { none }           // SQL per backend
+    fn depends_on(&amp;self) -&gt; &amp;'static [&amp;'static str] { &amp;[] }          // must be listed earlier
+    fn startup_check(&amp;self, state: &amp;AppState) -&gt; Result&lt;(), String&gt; { Ok(()) }
+}
+<span class="boring">}</span></code></pre>
+<p>What the real modules taught us:</p>
+<ul>
+<li><strong><code>routes</code> vs <code>public_routes</code></strong> held up unchanged. It is the security
+boundary: the composer wraps only <code>routes()</code> in session-load -&gt;
+<code>TenantContext</code> -&gt; CSRF; a handler there cannot run unauthenticated. The
+resolver and login are public.</li>
+<li><strong>Per-module state is closure capture, not a trait feature.</strong> <code>auth</code> keeps
+its login throttle in the module struct and captures it in handler
+closures; nothing else needed it. No <code>Module::state()</code> hook was added.</li>
+<li><strong>Nav needed grouping.</strong> The PHP sidebar has collapsible trees, so
+<code>NavEntry::group(label, icon)</code> is part of the trait’s data. Entries with
+the same group label render as one tree where the first sorts;
+<code>required_role</code> hides entries below a role.</li>
+<li><strong>Hosted modules need services the core must not know about.</strong> Instead of a
+field per feature on <code>AppState</code>, the binary registers typed services in
+<code>AppState::ext</code> (<code>Extensions</code>) and handlers take <code>Ext&lt;T&gt;</code>. Core crates
+never name hosted types.</li>
+<li><strong>Wiring mistakes should fail at boot.</strong> <code>depends_on</code> (present and listed
+earlier, which also fixes migration order), unique names, and
+<code>startup_check</code> (e.g. “my service is registered”) are verified by
+<code>qr_web::validate</code>, which <code>build</code> calls and panics on with a precise
+message.</li>
+</ul>
+<h2 id="shared-state"><a class="header" href="#shared-state">Shared state</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[derive(Clone)]
+pub struct AppState {
+    pub tenants: Arc&lt;dyn TenantRepository&gt;,   pub users: Arc&lt;dyn UserRepository&gt;,
+    pub sessions: Arc&lt;dyn SessionRepository&gt;, pub remember: Arc&lt;dyn RememberTokenRepository&gt;,
+    pub tokens: Arc&lt;dyn AuthTokenRepository&gt;,
+    pub qrcodes: Arc&lt;dyn QrcodeRepository&gt;,   pub resolver: Arc&lt;dyn ResolverRepository&gt;,
+    pub domains: Arc&lt;dyn DomainRepository&gt;,
+    pub renderer: Arc&lt;dyn QrRenderer&gt;,        pub artifacts: Arc&lt;dyn ArtifactStorage&gt;,
+    pub entitlements: Arc&lt;dyn EntitlementsProvider&gt;, // what each account may do (CE: AllowAll)
+    pub mailer: Option&lt;Arc&lt;dyn Mailer&gt;&gt;,      // outgoing email (CE: None)
+    pub geo: Option&lt;Arc&lt;dyn GeoLookup&gt;&gt;,      // IP -&gt; country for scans (CE: None)
+    pub config: Arc&lt;Config&gt;,
+    pub ext: Extensions,                      // edition/module-specific services
+}
+<span class="boring">}</span></code></pre>
+<p>Repositories are trait objects, so <code>AppState</code> is backend-agnostic: CE fills
+it with SQLite, hosted with Postgres. <code>AppState</code> holds only what <em>every</em>
+edition has; anything else goes in <code>ext</code>. Handlers get the acting user from
+<code>AuthContext</code> / <code>PageContext</code> (built by the middleware), never from state.</p>
+<h2 id="composition"><a class="header" href="#composition">Composition</a></h2>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// qr-ce
+fn modules() -&gt; Vec&lt;Box&lt;dyn Module&gt;&gt; {
+    vec![Box::new(AuthModule::default()), Box::new(QrcodesModule::default()),
+         Box::new(UsersModule::default()), Box::new(DashboardModule::default()),
+         Box::new(LegacyPhpModule::default())]
+}
+<span class="boring">}</span></code></pre>
+<p><code>qr_web::build(modules, state)</code>: validate the composition, merge every
+<code>routes()</code> under the auth stack and every <code>public_routes()</code> without it,
+collect and sort <code>nav()</code> by <code>(order, module name, label)</code>, and attach
+state. Migrations are planned by <code>MigrationRunner::plan</code> (list order, then
+version) and applied by the binary through its backend crate, so <code>qr-web</code>
+stays free of sqlx. The hosted binary is the same call with its modules
+appended and its services registered in <code>ext</code>.</p>
+<p>Cross-cutting middleware (session, <code>TenantContext</code>, CSRF, security headers,
+flash) belongs to the composer, never to a module.</p>
+<h2 id="where-modules-live"><a class="header" href="#where-modules-live">Where modules live</a></h2>
+<p>Per <code>repo-structure.md</code>:</p>
+<pre><code># public repo
+modules/auth/        # login, logout, session issuing, remember-me
+modules/qrcodes/     # dynamic + static CRUD (routes) + resolver (public_routes)
+modules/users/       # user management (CE multi-user)
+modules/dashboard/   # stats/charts landing page
+qr-ce/               # composes the above + sqlite + fs
+
+# private repo (later)
+modules/domain/      # BYOD domains (gRPC); hosted-only
+modules/billing/     # hosted-only
+qr-hosted/           # composes CE modules + commercial + postgres + object
+</code></pre>
+<p>Each module is a crate depending on <code>qr-core</code> + <code>qr-web</code>. The binary
+depends on the module crates and nothing else wires them together.</p>
+<h2 id="still-deferred-decided-against-building-now"><a class="header" href="#still-deferred-decided-against-building-now">Still deferred (decided against building now)</a></h2>
+<ul>
+<li><strong>Module-declared config sections.</strong> A module that needs settings gets
+them through the service the binary builds and registers in <code>ext</code>; the
+binary owns its own configuration. Revisit if three modules want the same
+thing.</li>
+<li><strong>Runtime enable/disable.</strong> Not a goal; composition is compile-time.</li>
+<li><strong>Host-based routing</strong> (customer domains vs the platform domain). That is a
+hosted-tier contract and will be designed with <code>domains.md</code>; the
+<code>public_routes</code>/<code>routes</code> split is already the seam it will use.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="writing-a-module"><a class="header" href="#writing-a-module">Writing a module</a></h1>
+<p>A module is a crate that implements <code>qr_web::Module</code>. The smallest complete
+example, tested and compiled with the workspace, is
+<a href="https://github.com/Artisan-Studio/QrCodeHost-CE/blob/master/modules/hello/src/lib.rs"><code>modules/hello</code></a>. Copy it.</p>
+<h2 id="steps"><a class="header" href="#steps">Steps</a></h2>
+<ol>
+<li>
+<p><strong>Create the crate</strong> <code>modules/&lt;name&gt;</code> depending on <code>qr-core</code> and
+<code>qr-web</code> (copy <code>modules/hello/Cargo.toml</code>), and add it to the workspace
+<code>members</code> and <code>[workspace.dependencies]</code>.</p>
+</li>
+<li>
+<p><strong>Implement <code>Module</code>.</strong> Only <code>name</code> and <code>routes</code> are required.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Need</th><th>Hook</th></tr>
+</thead>
+<tbody>
+<tr><td>Pages for logged-in users (CSRF-protected on POST)</td><td><code>routes()</code></td></tr>
+<tr><td>Pages anyone can reach (login, resolvers, webhooks)</td><td><code>public_routes()</code></td></tr>
+<tr><td>A sidebar link, optionally in a tree, optionally role-gated</td><td><code>nav()</code> with <code>NavEntry::new(..).group(..).required_role(..)</code></td></tr>
+<tr><td>Your own tables</td><td><code>migrations()</code>: one SQL set per backend (<code>sqlite</code>, <code>postgres</code>), versions like <code>0001_init</code></td></tr>
+<tr><td>Another module must exist first</td><td><code>depends_on()</code></td></tr>
+<tr><td>A service only some editions provide</td><td><code>startup_check()</code> + <code>Ext&lt;T&gt;</code> in handlers</td></tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p><strong>Write handlers</strong> with extractors:</p>
+<ul>
+<li><code>PageContext</code>: the logged-in user, CSRF token and layout. <code>page.render(title, markup)</code> wraps your maud markup in the AdminLTE shell.</li>
+<li><code>AuthContext</code>: just the user and <code>TenantContext</code> (<code>auth.ctx</code>) for non-page handlers.</li>
+<li><code>State&lt;AppState&gt;</code>: core repositories (<code>state.qrcodes</code>, <code>state.users</code>, …). <strong>Always pass the <code>TenantContext</code></strong> to repository calls; that is what scopes data to the tenant and role.</li>
+<li><code>Ext&lt;T&gt;</code>: a service the binary registered.</li>
+<li>Return <code>WebResult&lt;T&gt;</code>; <code>?</code> works on any <code>qr_core::Result</code>. Redirect with a message using <code>redirect_with_flash(path, FlashMessage::success(..))</code>.</li>
+</ul>
+</li>
+<li>
+<p><strong>Compose it</strong>: add <code>Box::new(MyModule::default())</code> to <code>modules()</code> in the binary (<code>qr-ce/src/lib.rs</code>, or the hosted binary). If it needs a service, register it in <code>AppState::ext</code> there.</p>
+</li>
+<li>
+<p><strong>Test it</strong> like <code>modules/hello/tests/compose.rs</code>: build with <code>qr_web::testing::app_state</code> (in-memory fakes), log in, hit the routes. Add a case for <code>validate</code> if you declared dependencies.</p>
+</li>
+</ol>
+<h2 id="rules-that-keep-modules-cheap"><a class="header" href="#rules-that-keep-modules-cheap">Rules that keep modules cheap</a></h2>
+<ul>
+<li>A module owns its routes, templates, migrations and nav, and nothing else. Changing core wiring to add a feature is a smell.</li>
+<li>Do not add a field to <code>AppState</code> for a feature; use <code>ext</code>.</li>
+<li>Never apply auth, CSRF or session logic yourself: put routes in the right group and the composer does it. In <code>public_routes()</code>, do not trust cookies.</li>
+<li>Names are forever: the module <code>name</code> prefixes migration ids (<code>hello:0001_init</code>), so renaming a shipped module is a data migration.</li>
+<li>Hosted-only modules live in the private repo and depend on the public crates, never the reverse.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="hosted-edition-the-software-plan"><a class="header" href="#hosted-edition-the-software-plan">Hosted edition: the software plan</a></h1>
+<p>Status: <strong>plan</strong>, derived from the lineup in
+<a href="#how-not-to-be-evil"><code>../business/how-not-to-be-evil.md</code></a>
+(Free static without an account; Dynamic; Pro with custom domains and full
+analytics; Teams deferred). It lists every change the hosted edition needs,
+says which repo each lands in, and orders them. Each phase gets its own
+design doc before code.</p>
+<h2 id="the-rule-that-decides-where-code-goes"><a class="header" href="#the-rule-that-decides-where-code-goes">The rule that decides where code goes</a></h2>
+<p>The public core may grow <strong>seams</strong> (traits, hooks, neutral data) that the
+hosted edition fills in. It never learns about Stripe, plans, prices or the
+domain service. CE gets a working default for every seam (usually “allow
+everything” or “do nothing”), so CE behaviour does not change.</p>
+<h2 id="what-we-have-vs-what-the-lineup-needs"><a class="header" href="#what-we-have-vs-what-the-lineup-needs">What we have vs what the lineup needs</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Need</th><th>Today</th><th>Change</th></tr>
+</thead>
+<tbody>
+<tr><td>Static codes without an account</td><td>Static codes need login</td><td>New public generator (no DB, rate-limited)</td></tr>
+<tr><td>Signup with email, verification, password reset</td><td>CE login only; email optional</td><td>Signup flow + an email-sending seam</td></tr>
+<tr><td>Globally unique login identifiers</td><td>Unique per tenant (SQLite)</td><td>Postgres schema enforces it platform-wide</td></tr>
+<tr><td>“Is this account allowed to …?”</td><td>Role checks only</td><td><code>Entitlements</code> seam in core; billing fills it</td></tr>
+<tr><td>Monthly + annual subscriptions</td><td>none</td><td>Billing module (Stripe Checkout, portal, webhooks)</td></tr>
+<tr><td>Printed codes survive a lapse (rule 1)</td><td>Resolver always redirects</td><td>Lapse ladder: escalating interstitial on scans, read-only account</td></tr>
+<tr><td>Full analytics</td><td>Count per day only</td><td>Richer, privacy-preserving scan events + analytics pages</td></tr>
+<tr><td>Custom domains</td><td><code>domain_id</code> field + <code>Domain</code> design only</td><td>Domain module, gRPC to the domain service, host-based resolving, on-demand TLS</td></tr>
+<tr><td>Multi-instance hosting</td><td>SQLite, local cache</td><td>Postgres backend; cache stays per instance</td></tr>
+<tr><td>Abuse handling</td><td>none</td><td>URL reputation checks, reports, suspension, an operator console</td></tr>
+<tr><td>No lock-in (rule 2)</td><td>PHP importer only</td><td>Export, and CE import of that export</td></tr>
+<tr><td>Marketing, pricing, legal pages</td><td>none</td><td>Hosted-only public pages</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="public-repo-core--ce-changes"><a class="header" href="#public-repo-core--ce-changes">Public repo (core + CE) changes</a></h2>
+<ol>
+<li><strong>Public static generator.</strong> A module with a public page that renders a
+static code to PNG/SVG in memory: no account, no storage, never a
+redirect through us (rule 5). Per-IP rate limit and payload size cap. CE
+can enable it too; it is off by default there.</li>
+<li><strong><code>Entitlements</code> seam</strong> in <code>qr-core</code>: a per-tenant answer to “may create
+dynamic codes”, “may use custom domains”, “analytics level”, and
+“read-only (lapsed)”. The qrcodes module asks it before create/edit and
+hides what is not allowed. CE’s implementation allows everything. Lapsed
+means: list, view and download still work; create and edit are frozen.
+2a. <strong>Scan notice level</strong> on the tenant, a neutral core concept:
+<code>None | Delay(seconds) | ClickThrough</code>. The resolver includes it in
+<code>Resolved</code> and renders the lapse interstitial (wording in
+<code>how-not-to-be-evil.md</code>): HTTP 200, <code>no-store</code>, <code>noindex</code>, destination
+domain shown, auto-redirect after the delay or a continue button. The
+scan is still recorded. CE never sets it, so CE always redirects. The
+resolver does not know why the level is set; the hosted billing job
+sets it from the ladder.</li>
+<li><strong><code>Mailer</code> seam</strong>: send a templated message to an address. CE default:
+none (features that need it stay off). Hosted: an SMTP or provider
+implementation in the private repo.</li>
+<li><strong>Signup, email verification and password reset</strong> as core flows behind
+the <code>Mailer</code> seam, so CE can switch them on when SMTP is configured.
+Requires the token tables and repository methods for them.</li>
+<li><strong>Richer scan events.</strong> Add to each event: device class and OS (parsed
+from the User-Agent, raw string not kept), country (from a GeoIP
+lookup behind a trait; CE default none), and a <strong>daily-rotating hashed
+visitor id</strong> for unique counts. No raw IP is stored. Repository methods
+for aggregations (by day, device, country, unique vs total).</li>
+<li><strong>Analytics pages</strong> in the qrcodes module, gated by the analytics level
+from <code>Entitlements</code>. CE shows the full version.</li>
+<li><strong><code>Domain</code> model and repository traits</strong> in <code>qr-core</code> (shape already in
+<code>tenancy-and-auth.md</code>), plus resolving by <code>host</code> in the SQLite backend
+so CE can serve one custom domain too.</li>
+<li><strong>Export</strong> of a tenant’s codes (JSON with identifiers, targets, render
+options, static content, scan totals) and <strong>CE import of it</strong>, so rule 2
+is a tested path.</li>
+<li><strong>Suspension honoured where it should be</strong>: a suspended tenant (abuse)
+cannot log in and its codes stop resolving. This is the one case a
+printed code may stop working, and only for abuse.</li>
+</ol>
+<h2 id="private-repo-hosted-changes"><a class="header" href="#private-repo-hosted-changes">Private repo (hosted) changes</a></h2>
+<ol>
+<li><strong>Repo skeleton</strong>: workspace depending on a tagged public release;
+<code>qr-hosted</code> binary composing the CE modules plus the hosted ones.</li>
+<li><strong><code>qr-db-postgres</code></strong>: every repository trait, passing the shared
+<code>qr_core::test_support</code> conformance suite; global unique indexes on
+login identifiers.</li>
+<li><strong>Billing module</strong>: Stripe Checkout for signup to Dynamic or Pro,
+monthly or annual; customer portal for card changes, plan switches and
+cancellation; webhook handler (signature-verified, idempotent) that
+writes subscription state; the hosted <code>Entitlements</code> implementation
+reading that state. A scheduled job walks lapsed accounts down the
+ladder (grace while the processor retries, then 3 s, 8 s, 15 s, 30 s by
+week, then click-through), sets each tenant’s scan notice level, and
+emails the owner at each step; paying resets it to <code>None</code>. A deliberate
+cancellation starts the ladder at the end of the paid period with no
+retry grace.</li>
+<li><strong>Domains module</strong>: add a domain, show the TXT/CNAME records, verify
+via the existing gRPC domain service, show status. An endpoint the TLS
+terminator asks before issuing a certificate for a hostname (only active
+domains get one).</li>
+<li><strong>Abuse</strong>: check targets against a URL reputation service on create and
+edit and periodically; a public “report this code” link on the resolver
+error/interstitial pages; an operator console (platform role above
+tenants) to review reports and suspend tenants.</li>
+<li><strong>Hosted public pages</strong>: landing, pricing, static generator page,
+terms, privacy, refund policy.</li>
+<li><strong>Account deletion</strong> (GDPR): delete the tenant and its data; cancel the
+subscription.</li>
+<li><strong>Operations</strong>: Postgres, load balancer with on-demand TLS, GeoIP data
+updates, backups, monitoring, email sending reputation.</li>
+</ol>
+<h2 id="phases"><a class="header" href="#phases">Phases</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Phase</th><th>Delivers</th><th>Repos</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>Seams with CE defaults: <code>Entitlements</code>, scan notice level + lapse interstitial, <code>Mailer</code>, <code>Domain</code> traits, richer scan event shape</td><td>public</td></tr>
+<tr><td>1</td><td>Private repo skeleton, Postgres backend passing conformance</td><td>private</td></tr>
+<tr><td>2</td><td>Signup, email verification, password reset</td><td>public flows + private mailer</td></tr>
+<tr><td>3</td><td>Billing: Checkout, portal, webhooks, entitlements, the lapse ladder job and its emails</td><td>private</td></tr>
+<tr><td>4</td><td>Public static generator</td><td>public</td></tr>
+<tr><td>5</td><td>Analytics: event enrichment, GeoIP, analytics pages</td><td>public + private GeoIP data</td></tr>
+<tr><td>6</td><td>Custom domains: domain module, gRPC, host resolving, on-demand TLS</td><td>public model + private module</td></tr>
+<tr><td>7</td><td>Abuse, operator console, export/import, deletion, legal pages</td><td>both</td></tr>
+<tr><td>—</td><td>Launch: Free + Dynamic can ship after phase 4; Pro after phase 6</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Progress (phase 0):</strong> done: <code>Entitlements</code>, scan notice level + lapse
+interstitial + suspension, <code>Mailer</code>, <code>Domain</code> model + <code>DomainRepository</code> +
+host resolving (SQLite, conformance-tested), richer scan events (device
+class, OS, optional country via <code>GeoLookup</code>, a daily-salted visitor hash;
+no IP or raw User-Agent stored; salts deleted after a day). Phase 0 is
+complete. The analytics aggregations and pages are phase 5.</p>
+<p>Phases 0–4 are enough to launch Free and Dynamic. Pro waits for 5 and 6.
+Abuse handling (7) must be in place before any public launch, even if only
+the URL-reputation check and suspension.</p>
+<h2 id="open-decisions"><a class="header" href="#open-decisions">Open decisions</a></h2>
+<p>Decided:</p>
+<ul>
+<li><strong>Lapse:</strong> never break a printed code; grace while payment retries, then
+the escalating notice ladder ending in click-through, account kept
+indefinitely (details in <code>how-not-to-be-evil.md</code>).</li>
+<li><strong>Custom domains after a lapse:</strong> keep serving them, with the same notice.</li>
+</ul>
+<p>Still open:</p>
+<ol>
+<li><strong>Analytics on Dynamic.</strong> Totals and per-day only, with device, country
+and unique visitors on Pro? Or everything on both, with custom domains as
+the only Pro feature?</li>
+<li><strong>GeoIP source.</strong> MaxMind GeoLite2 (free, licence requires an account
+and attribution) or a paid database.</li>
+<li><strong>Email provider</strong> for verification, receipts and lapse notices.</li>
+<li><strong>Where the business docs live.</strong> <code>docs/business/</code> is in the public repo;
+move pricing material to the private repo once it exists if it should
+not be public.</li>
+</ol>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="migrating-from-the-php-app-qr-import"><a class="header" href="#migrating-from-the-php-app-qr-import">Migrating from the PHP app: <code>qr-import</code></a></h1>
+<p><code>qr-import</code> is a <strong>one-time</strong> tool that copies the data of an existing PHP
+deployment (MySQL/MariaDB) into the new Rust app’s SQLite database
+(<code>qr-ce</code>). It reads the old database live and read-only, writes a brand-new
+SQLite file, and tells you exactly what it did.</p>
+<h2 id="who-it-is-for"><a class="header" href="#who-it-is-for">Who it is for</a></h2>
+<p>Operators of the old PHP QR code app who want to move to the Rust Community
+Edition and keep their users, their QR codes, and (most importantly) the
+already <strong>printed dynamic codes</strong>, which must keep working.</p>
+<h2 id="what-you-need"><a class="header" href="#what-you-need">What you need</a></h2>
+<ul>
+<li>
+<p>A reachable MySQL/MariaDB server holding the PHP app’s database. The old
+app can keep running while you do a dry run.</p>
+</li>
+<li>
+<p>A MySQL account that can only <code>SELECT</code>. The importer never writes to the
+source, but a read-only account makes that a guarantee:</p>
+<pre><code class="language-sql">CREATE USER 'qr_import'@'%' IDENTIFIED BY 'a-long-random-password';
+GRANT SELECT ON qrcode.* TO 'qr_import'@'%';   -- your database name
+</code></pre>
+</li>
+<li>
+<p>The <code>qr-import</code> binary (<code>cargo build --release -p qr-import</code>; the binary is
+<code>target/release/qr-import</code>).</p>
+</li>
+<li>
+<p>The PHP app’s <code>DATABASE_PREFIX</code> (<code>qr_</code> by default in
+<code>src/config/environment.php</code>, empty in the shipped docker-compose). The
+importer detects it when exactly one prefix looks like the app; otherwise
+pass <code>--prefix</code> (<code>--prefix ""</code> for none).</p>
+</li>
+<li>
+<p>Know the time zone of the PHP server (PHP <code>date()</code> wrote the timestamps
+in it). Default is <code>UTC</code>.</p>
+</li>
+<li>
+<p>Text that is already garbled in MySQL stays garbled. The importer reads
+what the database contains. If names such as <code>Jörg</code> show up as <code>JÃ¶rg</code> in
+the dry-run report, the PHP app’s connection charset did not match the
+column charset when the data was written. That is a property of the old
+data (it will look the same in the old app), not something the importer
+introduces. Fix the source or accept it. When you load a SQL dump into a
+scratch server to rehearse, pass <code>--default-character-set=utf8mb4</code> to the
+<code>mysql</code>/<code>mariadb</code> client, or you will create exactly this problem yourself.</p>
+</li>
+</ul>
+<h2 id="commands"><a class="header" href="#commands">Commands</a></h2>
+<p>Always do a dry run first. It reads everything, decides everything, writes
+into a transaction and rolls it back, then prints the full report:</p>
+<pre><code class="language-sh">qr-import \
+  --mysql-url 'mysql://qr_import:PASSWORD@db-host:3306/qrcode' \
+  --sqlite-url sqlite://./data/qrcode.db \
+  --source-tz Europe/Berlin
+</code></pre>
+<p>Read the report. When you are happy, repeat the same command with <code>--commit</code>:</p>
+<pre><code class="language-sh">qr-import --mysql-url '...' --sqlite-url sqlite://./data/qrcode.db \
+  --source-tz Europe/Berlin --commit \
+  --map-out ./import-map.json --report-json ./import-report.json
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Option</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mysql-url</code></td><td>Source (also env <code>QR_IMPORT_MYSQL_URL</code>, so the password stays out of <code>ps</code>).</td></tr>
+<tr><td><code>--prefix X</code></td><td>Table prefix. Auto-detected when exactly one table set <code>&lt;p&gt;users</code> + <code>&lt;p&gt;dynamic_qrcodes</code> + <code>&lt;p&gt;static_qrcodes</code> exists.</td></tr>
+<tr><td><code>--sqlite-url</code></td><td>Target (default <code>sqlite://./data/qrcode.db</code>, the <code>qr-ce</code> default). Created and migrated like <code>qr-ce</code> does at startup.</td></tr>
+<tr><td><code>--source-tz</code></td><td>IANA zone of the old server’s clock (default <code>UTC</code>).</td></tr>
+<tr><td><code>--commit</code></td><td>Actually write. Without it nothing persists (dry run).</td></tr>
+<tr><td><code>--strict</code></td><td>If any row would be <strong>skipped</strong>, write nothing and exit non-zero.</td></tr>
+<tr><td><code>--skip-degraded</code></td><td>Skip static codes whose payload cannot be recovered (vCard, event) instead of importing them as plain text.</td></tr>
+<tr><td><code>--map-out FILE</code></td><td>JSON with <code>source id -&gt; new id</code> for users and codes, the preserved dynamic identifiers, and each static code’s original PHP type.</td></tr>
+<tr><td><code>--report-json FILE</code></td><td>The full report as JSON.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The target must contain <strong>no users and no QR codes</strong> (an empty database,
+optionally with the seeded <code>default</code> tenant). Otherwise the importer refuses
+and says why; nothing is merged. A dry run creates the (empty, migrated)
+SQLite file if it does not exist yet, and the second step needs it empty, so
+it is safe to run again.</p>
+<p>Everything in the target is written in <strong>one transaction</strong>: either all of it
+lands or none of it.</p>
+<h2 id="what-is-migrated-and-what-is-not"><a class="header" href="#what-is-migrated-and-what-is-not">What is migrated, and what is not</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PHP data</th><th>New app</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td>Users</td><td>Users</td><td>Bcrypt hash (<code>$2y$</code>) copied verbatim. The new login verifies PHP hashes and upgrades them to argon2id at the user’s first login. Roles: <code>super</code> -&gt; Super, <code>admin</code> -&gt; Admin, <code>user</code> -&gt; Member (unknown -&gt; Member + warning).</td></tr>
+<tr><td>Dynamic codes</td><td>Dynamic codes</td><td>Identifier preserved <strong>exactly</strong> (printed codes depend on it), link, <code>enable</code>/<code>disable</code> state, scan counter, label, owner, creator, timestamps.</td></tr>
+<tr><td>Static codes</td><td>Static codes (as <strong>Text</strong>)</td><td>See “Static codes” below: the payload is rebuilt, the structure is not recoverable.</td></tr>
+<tr><td>Saved image files</td><td><em>not imported</em></td><td>Images are re-rendered on demand by the new app.</td></tr>
+<tr><td>Sessions, remember-me cookies</td><td><em>not imported</em></td><td>Everyone logs in again (and may tick “remember me” again).</td></tr>
+<tr><td>Per-scan history</td><td><em>not imported</em></td><td>The PHP app only kept one counter, so there is nothing to import. The counter is carried over; <strong>no scan events are invented</strong>. The dashboard’s per-day chart starts empty.</td></tr>
+<tr><td>Colours, size, error correction</td><td>defaults</td><td>PHP never stored them (they only exist inside the saved images). Imported codes use black on white, ECC L, 300 px. Edit a code in the new UI to change them.</td></tr>
+<tr><td>Formats <code>jpg</code> <code>gif</code> <code>eps</code></td><td>PNG</td><td>The new app renders PNG and SVG only (<code>svg</code> and <code>svgbw</code> become SVG). The report counts how many codes were affected.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="cleaning-applied-to-strings"><a class="header" href="#cleaning-applied-to-strings">Cleaning applied to strings</a></h3>
+<p>The PHP app stored <code>filename</code>, <code>link</code> and static <code>content</code> after
+<code>htmlspecialchars(..., ENT_QUOTES)</code>, so they contain <code>&amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;#039;</code>. The importer decodes exactly these five, once (<code>&amp;amp;lt;</code> becomes
+<code>&amp;lt;</code>, never <code>&lt;</code>). Labels are the decoded filenames; links are the decoded
+links.</p>
+<h3 id="dynamic-codes"><a class="header" href="#dynamic-codes">Dynamic codes</a></h3>
+<ul>
+<li>The decoded link must be an absolute <code>http</code>/<code>https</code> URL with a host.
+Anything else (<code>javascript:</code>, relative, <code>ftp:</code>, empty, junk) is <strong>skipped
+and listed</strong> by source id. The new resolver would refuse to redirect to it
+anyway.</li>
+<li>An identifier that is empty, longer than 32 characters or not plain
+letters/digits would never be served by the new resolver: skipped.</li>
+<li>Duplicate identifiers: the lowest source id that is importable wins, the
+rest are skipped and listed. Identifiers differing only by case are both
+kept (the new lookup is exact) with a warning, because the old MySQL
+lookup was case-insensitive.</li>
+<li>State: <code>enable</code> -&gt; Enabled, <code>disable</code> -&gt; Disabled, anything else -&gt;
+Disabled + warning.</li>
+<li>Printed codes encode <code>BASE_URL/read.php?id=&lt;identifier&gt;</code>; the new app
+serves that URL (and the new <code>/r/&lt;identifier&gt;</code>). Point your domain at the
+new app and they keep working.</li>
+</ul>
+<h3 id="static-codes-important"><a class="header" href="#static-codes-important">Static codes (important)</a></h3>
+<p>The PHP app did <strong>not</strong> store the encoded payload. For each static code it
+built the payload (<code>sData</code>), sent it to the image generator and discarded it;
+the database only holds an HTML <em>display</em> fragment such as
+<code>&lt;strong&gt;Phone number:&lt;/strong&gt; 447700900123</code>. The importer therefore rebuilds
+the payload:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Original type</th><th>Result</th><th>Payload fidelity</th></tr>
+</thead>
+<tbody>
+<tr><td><code>text</code></td><td>Text</td><td><strong>exact</strong>: byte-identical to what was printed</td></tr>
+<tr><td><code>email</code> <code>phone</code> <code>sms</code> <code>whatsapp</code> <code>skype</code> <code>location</code> <code>bookmark</code> <code>wifi</code> <code>paypal</code> <code>bitcoin</code> <code>2fa</code></td><td>Text containing the <strong>original PHP-format payload</strong> (<code>MATMSG:...</code>, <code>TEL:...</code>, <code>WIFI:...</code>)</td><td><strong>reconstructed</strong>: re-assembled from the displayed fields in the PHP format. Exact unless a field itself contains the display template’s own markup</td></tr>
+<tr><td><code>vcard</code>, <code>event</code></td><td>Text containing a plain-text rendering of the display (<code>Full name: ...</code>)</td><td><strong>degraded</strong>: the real vCard/iCalendar text is not recoverable. The printed image still works; re-creating the code in the new app is recommended. <code>--skip-degraded</code> leaves these out instead</td></tr>
+</tbody>
+</table>
+</div>
+<p>All static codes are imported as the <strong>Text</strong> type, so the scanned payload is
+the one above and the original structure (separate email/subject/message
+fields, etc.) is not editable. The original PHP type of every code is in the
+report and in <code>--map-out</code>. A payload that is empty or too large for a QR code
+is skipped and listed.</p>
+<h3 id="users"><a class="header" href="#users">Users</a></h3>
+<ul>
+<li>Usernames follow the new rules: letters/digits (any script), <code>.</code> <code>_</code> <code>-</code>,
+at most 64 characters, no <code>@</code>. Other characters become <code>_</code>.</li>
+<li>A legacy username containing <code>@</code> <strong>with an email shape</strong> (<code>bob@example.com</code>)
+becomes <code>username = bob_example.com</code> and <code>email = bob@example.com</code>. The
+user can still log in by typing the original string (login accepts a
+username <em>or</em> an email, case-insensitively).</li>
+<li>Case-insensitive collisions are resolved deterministically: the lowest
+source id keeps the name, later ones get <code>_2</code>, <code>_3</code>, … Every rename is
+listed with the original and the new name; tell those users.</li>
+<li>If two users would get the same email, the later one keeps its (renamed)
+username but no email; this is reported.</li>
+<li>The PHP <code>users</code> table has no creation date: users get the import time.</li>
+</ul>
+<h3 id="ownership-creators-timestamps"><a class="header" href="#ownership-creators-timestamps">Ownership, creators, timestamps</a></h3>
+<ul>
+<li><code>id_owner</code> is mapped to the new user id. <code>NULL</code> stays <code>NULL</code> (shared). An
+owner that no longer exists becomes <code>NULL</code> + warning.</li>
+<li><code>created_by</code> is mapped; a creator that no longer exists is recorded as the
+first Super user (lowest id; else the lowest user id) + warning.</li>
+<li>DATETIMEs are naive in MySQL; they are interpreted in <code>--source-tz</code> and
+stored as UTC. A time that does not exist (spring-forward gap) is shifted
+past the gap, an ambiguous one (clocks went back) uses the first
+occurrence; both are warned per row. Invalid/zero dates fall back to the
+other timestamp, or to the import time, with a warning.</li>
+<li>PHP’s <em>edit</em> form overwrote <code>created_at</code> with the edit time, so for edited
+PHP codes <code>created_at</code> is the last edit, not the creation. It cannot be
+recovered. Also: <code>updated_at</code> is a MySQL <code>TIMESTAMP</code> that the server
+renders in <em>its</em> session time zone, so <code>--source-tz</code> should be the zone of
+the MySQL server and PHP server (normally the same).</li>
+<li>Dynamic and static codes had separate id spaces; in the new unified table
+they get new ids in chronological order. Use <code>--map-out</code> to translate.</li>
+</ul>
+<h2 id="the-report"><a class="header" href="#the-report">The report</a></h2>
+<p>Printed always (dry run and commit), optionally as JSON. Excerpt of a real
+dry run against the test fixture (MariaDB 10.11):</p>
+<pre><code class="language-text">== qr-import report: DRY RUN (nothing was written; pass --commit to import) ==
+source time zone: Europe/Berlin   strict: false
+
+                    read  imported  skipped
+users                  6         6        0
+dynamic codes          6         4        2
+static codes           8         8        0
+
+Users renamed (3):
+  user #3: "bob@example.com" -&gt; username "bob_example.com", email "bob@example.com" (log in with the original string)  ['@' is not allowed in usernames]
+  user #4: "Bob Smith" -&gt; username "Bob_Smith"  [characters other than letters, digits . _ - replaced by '_']
+  user #5: "Alice" -&gt; username "Alice_2"  [collides case-insensitively with user #2; numeric suffix added]
+
+Image formats in the source: eps: 1, gif: 1, jpg: 1, png: 6, svg: 2, svgbw: 1
+  3 code(s) use jpg/gif/eps/unknown and will render as PNG.
+
+Static payload recovery: degraded: 1, exact: 1, reconstructed: 6
+  original types: 2fa: 1, email: 1, location: 1, paypal: 1, phone: 1, text: 1, vcard: 1, wifi: 1
+
+SKIPPED (not imported):
+  dynamic duplicate_identifier: 1 issue(s), source ids: #5
+      e.g. identifier "Ab3Zk" is already used by dynamic #1; the first one was kept
+  dynamic invalid_link: 1 issue(s), source ids: #3
+      e.g. link "javascript:alert(1)" is not an absolute http(s) URL
+
+WARNINGS (imported, but check):
+  dynamic orphan_owner: 1 issue(s), source ids: #4
+  dynamic created_by_fallback: 1 issue(s), source ids: #4
+  dynamic nonexistent_local_time: 2 issue(s), source ids: #4
+  static static_degraded: 1 issue(s), source ids: #5
+  ...
+</code></pre>
+<p>“Source ids” are the ids in the PHP tables (dynamic and static ids are
+separate). The JSON report lists every issue with <code>entity</code>, <code>kind</code>,
+<code>severity</code> (<code>warning</code> | <code>skipped</code>), <code>source_id</code> and message.</p>
+<h2 id="running-the-migrated-database-in-docker"><a class="header" href="#running-the-migrated-database-in-docker">Running the migrated database in Docker</a></h2>
+<p>The importer writes an ordinary SQLite file. To serve it from the official
+image, mount the directory that contains it at <code>/data</code>:</p>
+<pre><code class="language-sh"># 1. Import (as root or any user). Use a directory you will mount.
+qr-import --mysql-url mysql://qr_import:...@old-db:3306/qrcode \
+          --sqlite-url sqlite:///srv/qr/data/qrcode.db --commit
+
+# 2. The container runs as uid/gid 10001, not root. Give it the directory.
+chown -R 10001:10001 /srv/qr/data
+
+# 3. Run. No ADMIN_* needed if a Super user was imported.
+docker run -d --name qr -p 8080:8080 -v /srv/qr/data:/data \
+           -e BASE_URL=https://qr.example.com qr-ce:latest
+</code></pre>
+<p>If step 2 is skipped the container refuses to start and says so:
+<code>/data is not writable by this process ... chown -R 10001:10001 &lt;that path&gt;</code>.</p>
+<p>A dry run (no <code>--commit</code>) to a path that does not exist yet works in a
+temporary directory and leaves nothing behind.</p>
+<p>With the shipped <code>docker-compose.yml</code> (named volume <code>qr-data</code>), either copy
+the file into the volume once, or replace the volume line with a bind mount
+(<code>- /srv/qr/data:/data</code>).</p>
+<h2 id="after-the-migration"><a class="header" href="#after-the-migration">After the migration</a></h2>
+<ol>
+<li>Start <code>qr-ce</code> on the new database with <code>DATABASE_URL=sqlite://./data/qrcode.db</code>.</li>
+<li>Set <code>BASE_URL</code> to the public URL (the same host the printed codes point
+at, so <code>/read.php?id=...</code> hits the new app) and set <code>ADMIN_USERNAME</code> /
+<code>ADMIN_PASSWORD</code> if the report says no Super user was imported (they are
+only used while the instance has no Super user).</li>
+<li><strong>Everyone must log in again</strong> (no sessions or remember-me tokens are
+migrated). Existing passwords keep working; the hash is upgraded on first
+login. Tell the users listed under “renamed”.</li>
+<li>Check a few printed dynamic codes by scanning them, and open
+<code>/read.php?id=&lt;identifier&gt;</code> for several identifiers.</li>
+<li>Re-create vCard/event codes listed as degraded if you need to re-print
+them.</li>
+<li>Keep the old database and <code>saved_qrcode/</code> folder until you are satisfied.</li>
+</ol>
+<h2 id="rollback"><a class="header" href="#rollback">Rollback</a></h2>
+<p>The importer never modifies the source. The target is a new SQLite file:
+to start over, delete the file (and its <code>-wal</code>/<code>-shm</code>) and run again. A
+failed or <code>--strict</code>-aborted run writes nothing to the target.</p>
+<h2 id="known-limitations"><a class="header" href="#known-limitations">Known limitations</a></h2>
+<ul>
+<li>The MySQL reader was tested against <strong>MariaDB 10.11</strong>. MySQL 8 is expected to work
+(plain <code>SELECT</code>s, <code>SET SESSION TRANSACTION READ ONLY</code>,
+<code>START TRANSACTION WITH CONSISTENT SNAPSHOT</code>) but has not been run.</li>
+<li>The PHP schema is not shipped in the repository. <code>qr-import/tests/fixtures/php_schema.sql</code>
+is <strong>reconstructed from the PHP code, not authoritative</strong>. If your tables
+differ (extra/renamed columns, other types) the importer fails with a
+clear SQL error naming the table; it reads only <code>users(id, username, password, type)</code>, <code>dynamic_qrcodes(id, id_owner, filename, identifier, link, format, state, scan, created_at, updated_at, created_by)</code> and
+<code>static_qrcodes(id, id_owner, filename, type, content, format, created_at, updated_at, created_by)</code>.</li>
+<li>Source text must already be valid UTF-8 as the server returns it. If your
+database holds double-encoded text (latin1 bytes labelled utf8, or UTF-8
+loaded through a latin1 client), the importer reproduces it as is; fix it
+at the source first.</li>
+<li>A string typed into PHP that itself contained one of the five entities
+<em>before</em> PHP encoded it is decoded correctly (<code>&amp;amp;amp;</code> -&gt; <code>&amp;amp;</code>);
+data written by other tools without encoding could be decoded wrongly.</li>
+<li>Static payload reconstruction assumes the original text did not contain
+the display template’s markup (for example <code>&lt;br&gt;&lt;strong&gt;SSID:&lt;/strong&gt; </code>).</li>
+<li>qr-import links the CE web crates (it reuses their migrations), so the
+binary is larger than strictly necessary. MySQL support exists only in this
+crate; <code>qr-ce</code> has no MySQL code.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="php--rust-parity-audit"><a class="header" href="#php--rust-parity-audit">PHP → Rust parity audit</a></h1>
+<p>Audit of the Rust Community Edition (<code>rust/</code>) against the PHP app (<code>src/</code>),
+page by page. “Match” means the behaviour was checked against the PHP source,
+not assumed. Everything under <strong>Intentional differences</strong> is a deliberate
+choice (almost all are security or architecture fixes); everything under
+<strong>Open gaps</strong> is a real difference nobody has decided on yet.</p>
+<h2 id="matches"><a class="header" href="#matches">Matches</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Area</th><th>PHP</th><th>Rust</th></tr>
+</thead>
+<tbody>
+<tr><td>Pages</td><td><code>index</code>, <code>login</code>, <code>logout</code>, <code>dynamic_qrcode(s)</code>, <code>static_qrcode(s)</code>, <code>users</code>, <code>user</code>, <code>read</code>, <code>bulk_action</code></td><td>Same pages at extension-less paths; old <code>.php</code> GET URLs 308-redirect; <code>/read.php?id=</code> still resolves (printed codes)</td></tr>
+<tr><td>Dashboard</td><td>4 info boxes, “created in the last week” chart, scan chart, 7-day window</td><td>Same boxes and charts (Chart.js 2.x, same options)</td></tr>
+<tr><td>Visibility</td><td>non-super sees own codes + codes with no owner</td><td>Same, enforced in the repository</td></tr>
+<tr><td>Dynamic QR</td><td>URL, auto identifier (5-8 chars), enable/disable, scan counter, size 100-1000, ECC L/M/Q/H, fg/bg colours</td><td>Same fields and limits; image encodes the resolver URL so target edits never change the image</td></tr>
+<tr><td>Static QR</td><td>14 types, identical field names per type, identical payload formats (<code>MATMSG:</code>, <code>TEL:</code>, <code>GEO:</code>, <code>WIFI:</code>, <code>MEBKM:</code>, <code>otpauth://</code> …)</td><td>Same (field names diffed against <code>forms/static/*.php</code>; payloads checked against <code>StaticQrcode.php</code>)</td></tr>
+<tr><td>Lists</td><td>15 per page, search, order by/dir, bulk download + delete</td><td>Same; ordering by Owner / Identifier / Link / Type and static content search added in this audit</td></tr>
+<tr><td>Delete rule</td><td>Super: anything. Others: only codes they own; shared and other users’ codes refused with a flash message</td><td>Same (added in this audit; bulk delete is all-or-nothing)</td></tr>
+<tr><td>Users</td><td>Super-only page, add/edit/delete, username unique</td><td>Same</td></tr>
+<tr><td>Login</td><td>username + password, remember-me cookie (30 days, series + hashed token), generic failure message</td><td>Same, plus email login and server-side sessions</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="intentional-differences"><a class="header" href="#intentional-differences">Intentional differences</a></h2>
+<ol>
+<li><strong>Image formats: PNG and SVG only</strong> (PHP offered png, gif, jpeg, jpg, svg, eps). Decided earlier in the domain-model design.</li>
+<li><strong>No <code>saved_qrcode/</code> folder.</strong> Images are rendered on demand from the stored payload and cached by content hash. The PHP “filename” is now the <strong>label</strong>; downloads come from <code>/qrcodes/:id/image</code>. This removes the PHP path-traversal / filename-collision bugs.</li>
+<li><strong>Resolver.</strong> A disabled code returns 410 and is <em>not</em> counted (PHP counted the scan and returned 200 “Disabled link”). Enabled codes redirect with a 302 (PHP sent a meta-refresh page). HEAD requests are not counted. Only http/https targets are followed.</li>
+<li><strong>Edit is ownership-checked</strong> (PHP had no check: any user could edit any code by id). Edit forms can also change colours/size/format; PHP’s edit form could not.</li>
+<li><strong>Logout is POST + CSRF</strong>; every state-changing request is CSRF-protected; login is rate-limited; legacy bcrypt hashes verify and are upgraded to argon2id on login.</li>
+<li><strong>Users.</strong> Passwords must be 8+ characters and are optional on edit (blank keeps the current one; PHP forced re-entry and re-hashed). You cannot delete yourself or demote the last Super. A third role, <strong>Member</strong>, exists (PHP: super/admin only). Imported admins stay Admins.</li>
+<li><strong>Owner picking.</strong> Super and Admin can choose the owner of a code (PHP forced non-supers to themselves). Members are always the owner.</li>
+<li><strong>Flash wording</strong> differs slightly (“Qr code created” vs “Qr code added successfully!”).</li>
+<li><strong>Static list “Content” column</strong> is rendered from structured content (PHP stored an HTML fragment).</li>
+</ol>
+<h2 id="open-gaps"><a class="header" href="#open-gaps">Open gaps</a></h2>
+<ol>
+<li><strong>Users link</strong> is hidden for non-supers (PHP showed it and bounced them with a flash message).</li>
+<li><strong>Static codes created before migration</strong> keep a degraded payload for vCard/event (see <code>php-importer.md</code>).</li>
+</ol>
+<h2 id="decided"><a class="header" href="#decided">Decided</a></h2>
+<ul>
+<li><strong>Scan graph</strong> plots scan <em>events</em> per day (kept deliberately). Migrated history has no events, so the graph starts at the migration date; “Total Scans” uses the counter and is complete.</li>
+<li><strong>Sidebar</strong> groups Dynamic / Static codes as collapsible trees (List all / Add new), via <code>NavEntry::group</code>.</li>
+<li><strong>Delete warning</strong> on the dynamic list carries PHP’s wording (identifier unrecoverable, printed codes stop working, image deleted).</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="releasing-the-ce-crates"><a class="header" href="#releasing-the-ce-crates">Releasing the CE crates</a></h1>
+<p>The CE crates are published to our own static Cargo registry, not
+crates.io. It is a plain sparse index served by GitHub Pages from the
+<code>registry</code> branch:</p>
+<pre><code>https://qrcrate.artisanstudio.net/index/
+</code></pre>
+<p>Anyone can read it (the code is AGPL and public anyway); only this repo’s
+release workflow writes to it.</p>
+<h2 id="cutting-a-release"><a class="header" href="#cutting-a-release">Cutting a release</a></h2>
+<ol>
+<li>Run <code>scripts/release-version.py set 0.2.0</code>. It updates <code>[workspace.package]</code>
+<code>version</code>, every internal dependency version in <code>[workspace.dependencies]</code>,
+and <code>Cargo.lock</code>, then verifies all of it. All crates share one version.</li>
+<li>Commit and merge that, then tag <strong>the commit that has the bump</strong> and push
+the tag: <code>git tag v0.2.0 &amp;&amp; git push origin v0.2.0</code>. The workflow runs
+<code>scripts/release-version.py check</code> and refuses a tag that differs from the
+workspace version, an internal dependency on another version, or a stale
+<code>Cargo.lock</code>. You can run <code>scripts/release-version.py check v0.2.0</code> locally
+first. Tags must be plain <code>vX.Y.Z</code>. If you tagged the wrong commit, delete
+the tag (<code>git push origin :refs/tags/v0.2.0</code>), fix, and re-tag.</li>
+<li><code>.github/workflows/release.yml</code> tests, runs <code>cargo package --workspace</code>,
+adds the crates with <code>scripts/registry.py</code>, and pushes the <code>registry</code>
+branch. Pages serves it a minute or so later.</li>
+</ol>
+<p>A published version never changes: re-tagging with different contents
+fails the workflow. Ship a new version instead.</p>
+<p>What is published: everything with <code>publish.workspace = true</code>. Not
+published: <code>qr-mod-hello</code> (reference module) and <code>qr-import</code> (one-off
+PHP importer), which have <code>publish = false</code>.</p>
+<h2 id="one-time-setup"><a class="header" href="#one-time-setup">One-time setup</a></h2>
+<ul>
+<li><strong>Pages:</strong> Settings -&gt; Pages -&gt; Build and deployment -&gt; Source: <em>Deploy
+from a branch</em>, branch <code>registry</code>, folder <code>/ (root)</code>. The branch appears
+after the first release.</li>
+<li><strong>Custom domain:</strong> <code>qrcrate.artisanstudio.net</code>, set on the same page
+(Pages commits a <code>CNAME</code> file to the <code>registry</code> branch; the publish
+script leaves it alone). The github.io address redirects to it. To move
+it, change <code>REGISTRY_URL</code> in the workflow and the index URL in
+<code>.cargo/config.toml</code> here and in every consumer; <code>index/config.json</code>
+(which embeds the download URL) is rewritten on the next release.</li>
+</ul>
+<h2 id="documentation-on-the-same-site"><a class="header" href="#documentation-on-the-same-site">Documentation on the same site</a></h2>
+<p>The Pages site also serves the docs, from the same <code>registry</code> branch:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>Source</th><th>Built by</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/</code> (<code>index.html</code>, <code>assets/</code>)</td><td><code>documentation/</code> (user guide)</td><td>copied; <code>{{VERSION}}</code> and <code>{{DATE}}</code> filled in</td></tr>
+<tr><td><code>/docs/</code></td><td><code>docs/</code> (this folder; table of contents in <code>docs/SUMMARY.md</code>)</td><td>mdBook</td></tr>
+<tr><td><code>/api/</code></td><td>every crate except <code>qr-import</code></td><td><code>cargo doc --no-deps</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>.github/workflows/docs.yml</code> builds them with <code>scripts/build-site.py</code> on
+every push to <code>master</code> that touches docs or code, after every release, and
+on demand (Actions -&gt; docs -&gt; Run workflow). It replaces only those paths
+on the branch; <code>index/</code>, <code>crates/</code> and <code>CNAME</code> stay as the release left them.
+<code>release.yml</code> needs no change for this: <code>registry.py</code> never writes the docs
+paths.</p>
+<p>Both workflows push the <code>registry</code> branch, so they share the <code>registry</code>
+concurrency group. GitHub keeps only one <em>pending</em> run per group and cancels
+the older one, so the docs workflow does not publish while a release is
+queued or running; the run after the release publishes instead. If a
+release run ever shows as cancelled, re-run it from the Actions tab
+(publishing is idempotent).</p>
+<p>Preview locally (needs <a href="https://rust-lang.github.io/mdBook/">mdBook</a> 0.5):</p>
+<pre><code class="language-sh">python3 scripts/build-site.py /tmp/site
+(cd /tmp/site &amp;&amp; python3 -m http.server 8765)   # http://127.0.0.1:8765/
+</code></pre>
+<h2 id="consuming-eg-the-hosted-edition"><a class="header" href="#consuming-eg-the-hosted-edition">Consuming (e.g. the hosted edition)</a></h2>
+<p><code>.cargo/config.toml</code>:</p>
+<pre><code class="language-toml">[registries.artisan]
+index = "sparse+https://qrcrate.artisanstudio.net/index/"
+</code></pre>
+<p><code>Cargo.toml</code>:</p>
+<pre><code class="language-toml">qr-core = { version = "0.1", registry = "artisan" }
+qr-web  = { version = "0.1", registry = "artisan" }
+</code></pre>
+<h2 id="checking-a-release-locally"><a class="header" href="#checking-a-release-locally">Checking a release locally</a></h2>
+<pre><code class="language-sh">cargo package --workspace
+python3 scripts/registry.py /tmp/site http://127.0.0.1:8765 target/package/*.crate
+(cd /tmp/site &amp;&amp; python3 -m http.server 8765)
+# then point a scratch crate at sparse+http://127.0.0.1:8765/index/
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="how-not-to-be-evil"><a class="header" href="#how-not-to-be-evil">How not to be evil</a></h1>
+<p><em>Pricing research for the hosted edition, December 2026, and the rules we
+take from it.</em></p>
+<p>The QR code market is crowded and its reputation is poor. Most of what
+people hate about it is a pricing or billing choice, not a technical one.
+This doc records what competitors do, which of those habits we refuse, and
+the lineup that follows.</p>
+<h2 id="what-the-market-charges"><a class="header" href="#what-the-market-charges">What the market charges</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Typical market</th><th>Examples</th></tr>
+</thead>
+<tbody>
+<tr><td>Free</td><td>Static codes free; free dynamic codes are capped</td><td>QR TIGER: 3 dynamic codes, 500 scans each</td></tr>
+<tr><td>Cheapest paid dynamic</td><td>~$5–9/mo, often annual-only</td><td>Scanova, QR TIGER ($7, 12 codes), Uniqode ($9 annual), QRCodeChimp</td></tr>
+<tr><td>Custom domain</td><td>Locked to mid/top tiers</td><td>QR TIGER $37/mo, QRplanet $40/mo, Uniqode $49/mo, QRStuff $2,700/yr</td></tr>
+<tr><td>Analytics</td><td>Retention capped on low tiers (90/180 days); city/GPS only on top tiers</td><td>Uniqode, Bitly</td></tr>
+<tr><td>One-time payment</td><td>Niche</td><td>OwnQR ~$15 per code, Vitalicio $49 for 120 codes</td></tr>
+</tbody>
+</table>
+</div>
+<p>Figures were collected from vendor and comparison pages checked between July
+and October 2026; many are vendor-written. Re-check before quoting them.</p>
+<h2 id="what-people-hate-the-evil-list"><a class="header" href="#what-people-hate-the-evil-list">What people hate (the evil list)</a></h2>
+<ol>
+<li><strong>Codes held hostage.</strong> The most common complaint by far. A trial lapses
+and the printed code stops working or redirects to the vendor’s own page
+until you pay. Bitly’s QR-Code-Generator.com does this after a 14-day
+trial (1.5/5 on Trustpilot over 9,200+ reviews); QRFY, QR.io and QR
+TIGER’s scan cap behave similarly.</li>
+<li><strong>“Monthly” prices that are really annual</strong>, revealed at checkout.</li>
+<li><strong>Caps on codes, scans or analytics retention</strong> that turn a working
+campaign into an upsell.</li>
+<li><strong>Custom domains priced as an enterprise feature.</strong></li>
+</ol>
+<h2 id="our-rules"><a class="header" href="#our-rules">Our rules</a></h2>
+<ol>
+<li><strong>A printed code on our own domain never stops working.</strong> Throwing away
+printed material to extract a payment is the market’s worst habit. But a
+lapse cannot be invisible either, or there is no reason to pay. So an
+unpaid Dynamic account gets an honest, escalating notice (see
+<a href="#the-lapse-ladder">The lapse ladder</a>), never a dead code. The one
+exception is <strong>Pro</strong>: it runs custom-domain routing and other services
+that cost us to keep up, so after the ladder an unpaid Pro account is
+suspended and its codes stop resolving. Pro is told this up front and
+at every step. Data is kept indefinitely on every plan.</li>
+<li><strong>No lock-in.</strong> Codes can be exported, and a customer whose codes use
+their own domain can point that domain at a self-hosted Community Edition
+and keep every printed code working. Open core makes this real.</li>
+<li><strong>Prices mean what they say.</strong> A real monthly option next to the annual
+one; the checkout total matches the pricing page.</li>
+<li><strong>No scan caps, no code caps, no analytics expiry</strong> on paid plans. Abuse
+is handled by fair use and abuse review, not by metering honest users.</li>
+<li><strong>Static codes are actually static.</strong> Free static codes encode the content
+directly and never pass through our servers.</li>
+</ol>
+<h2 id="the-lapse-ladder"><a class="header" href="#the-lapse-ladder">The lapse ladder</a></h2>
+<p><strong>Grace first.</strong> Most lapses are an expired or declined card. While the
+payment processor retries (about three days), codes redirect normally and
+the owner is emailed. A deliberate cancellation skips the grace period.</p>
+<p><strong>Then the notice.</strong> Scans land on a page shown to the person scanning:</p>
+<blockquote>
+<p><strong>The subscription for this QR code is unpaid.</strong>
+We don’t break printed codes, so you’ll still get where you’re going:
+<strong>example.com</strong> in 8 seconds.
+<em>Is this your code? Sign in to renew.</em></p>
+</blockquote>
+<p>It says plainly that this is a billing problem, so nobody mistakes it for a
+fault in our service or theirs, without naming or shaming the owner. It
+always shows the destination domain, which doubles as a phishing safeguard.
+No ads, ever.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Time after grace ends</th><th>What a scan sees</th></tr>
+</thead>
+<tbody>
+<tr><td>Week 1</td><td>Notice, auto-redirect after 3 s</td></tr>
+<tr><td>Week 2</td><td>8 s</td></tr>
+<tr><td>Week 3</td><td>15 s</td></tr>
+<tr><td>Week 4</td><td>30 s</td></tr>
+<tr><td>After ~30 days</td><td>Notice with a “Continue to example.com” button; no auto-redirect. <strong>Dynamic: indefinitely. Pro: for 7 days, then the account is suspended</strong></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>The owner is emailed when the ladder starts and at each step, and sees a
+banner in the dashboard. Ideally they hear it from us, not their customers.</li>
+<li>Scans keep counting, so a returning owner sees what the lapse cost them.</li>
+<li>Paying again restores normal redirects immediately.</li>
+<li>A lapsed Pro customer’s <strong>custom domain keeps being served</strong> (with the
+same notice) until the suspension at the end of the ladder; we never
+silently fall back to our domain, which would break their printed codes.
+Because their own domain is theirs, they can point it at a self-hosted CE
+(rule 2) at any time to keep those codes alive.</li>
+<li>The account is read-only while lapsed: list, view and download work;
+creating, editing and new analytics do not.</li>
+<li>Leaving stays possible at any point: export, and point a custom domain at
+a self-hosted CE (rule 2).</li>
+</ul>
+<h2 id="the-lineup"><a class="header" href="#the-lineup">The lineup</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Plan</th><th>Price</th><th>Includes</th></tr>
+</thead>
+<tbody>
+<tr><td>Free</td><td>$0, no account</td><td>Static codes</td></tr>
+<tr><td>Dynamic</td><td>$3.99/mo or $39/yr (yearly proposed)</td><td>Up to 20 dynamic codes, basic scan tracking, on our shared domain</td></tr>
+<tr><td>Pro</td><td>$6.99/mo or $69/yr (yearly proposed)</td><td>Unlimited dynamic codes, custom domains, full analytics</td></tr>
+</tbody>
+</table>
+</div>
+<p>Teams (multiple users per account) are deferred.</p>
+<h3 id="why-not-a-099-tier"><a class="header" href="#why-not-a-099-tier">Why not a $0.99 tier</a></h3>
+<p>Card fees are roughly 2.9% + 30¢ per charge in the US, so $0.99/mo loses
+about a third to fees; $3.99/mo loses ~10.5%; $36/yr ~3.7%. A $0.99
+subscriber also costs the same support and chargeback risk, and cheap
+casual subscriptions lapse most, which is exactly where rule 1 costs us.</p>
+<h3 id="why-not-a-hosted-ce-plan"><a class="header" href="#why-not-a-hosted-ce-plan">Why not a hosted CE plan</a></h3>
+<p>It would cost more than Pro and offer less (CE has no custom domains), and
+running one instance per customer is the most expensive way to host. CE’s
+real extra is multiple users; that returns later as Teams.</p>
+<h2 id="risks-we-accept-knowingly"><a class="header" href="#risks-we-accept-knowingly">Risks we accept knowingly</a></h2>
+<ul>
+<li><strong>Unlimited redirects attract phishing.</strong> One flagged link can get the
+shared resolver domain blocklisted and break every customer. Payment
+before dynamic codes, URL reputation checks and fast takedown are
+required, not optional.</li>
+<li><strong>Custom domains carry support cost</strong> (DNS help, certificates) even with
+the domain service doing the heavy lifting.</li>
+<li><strong>Rule 1 has a cost</strong>: lapsed accounts still consume redirect capacity and
+certificate renewals. We accept it; it is the product’s reputation.</li>
+</ul>
+<h2 id="sources"><a class="header" href="#sources">Sources</a></h2>
+<ul>
+<li><a href="https://www.uniqode.com/blog/dynamic-qr-code/best-free-dynamic-qr-code-generators">Uniqode – best dynamic QR generators 2026</a></li>
+<li><a href="https://qrlynx.com/blog/dynamic-qr-code-pricing">QRLynx – what 12 platforms charge</a></li>
+<li><a href="https://qr-top.com/en/blog/dynamic-qr-code-real-cost">qr-top – dynamic QR real cost, fine print</a></li>
+<li><a href="https://consumerrights.wiki/w/Bitly_QRCodeGenerator.com_QR_code_lockout">Consumer Rights Wiki – Bitly QRCodeGenerator.com lockout</a></li>
+<li><a href="https://qrcodenova.com/en/blog/qr-code-subscription-scam">QR Nova – QR subscription scam deep dive</a></li>
+<li><a href="https://qrcode-tiger.com/how-do-i-set-up-your-own-domain-to-a-dynamic-qr-code-generator-white-label">QR TIGER – white-label domains</a>, <a href="https://www.uniqode.com/pricing">Uniqode pricing</a>, <a href="https://qrplanet.com/pricing">QRplanet pricing</a>, <a href="https://qrstuff.com/pricing">QRStuff pricing</a></li>
+<li><a href="https://www.capterra.com/p/10047983/OwnQR/">OwnQR on Capterra</a>, <a href="https://appsumo.com/products/vitalicio/">Vitalicio on AppSumo</a></li>
+<li><a href="https://stripe.com/pricing">Stripe pricing</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+        <script>
+        window.addEventListener('load', function() {
+            window.setTimeout(window.print, 100);
+        });
+        </script>
+
+
+    </div>
+    </body>
+</html>

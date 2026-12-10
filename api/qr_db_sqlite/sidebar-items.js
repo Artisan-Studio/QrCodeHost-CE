@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["migrations","run_migrations"],"mod":["import"],"static":["MIGRATIONS"],"struct":["SqliteBackend"]};

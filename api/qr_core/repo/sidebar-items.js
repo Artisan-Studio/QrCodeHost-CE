@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["KindFilter","QrSortBy","SortDir","UserSortBy"],"struct":["DashboardStats","DayCount","NewUser","Page","Pagination","QrListQuery","Resolved","UserListQuery","UserPatch"],"trait":["AuthTokenRepository","DomainRepository","QrcodeRepository","RememberTokenRepository","ResolverRepository","SessionRepository","TenantRepository","UserRepository"]};

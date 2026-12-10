@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["confirm_delete_modal","csrf_input","delete_button","flash_alerts","pagination_links"]};

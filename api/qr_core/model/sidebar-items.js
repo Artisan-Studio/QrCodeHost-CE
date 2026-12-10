@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DomainKind","DomainStatus","QrKind","QrState","Role","ScanNotice","StaticContent","TenantStatus","TokenPurpose"],"fn":["normalize_fqdn"],"struct":["Domain","Dynamic","Identifier","NewAuthToken","NewDomain","NewQrcode","Qrcode","QrcodePatch","RememberToken","Session","Tenant","TenantContext","User","VCardFields"]};

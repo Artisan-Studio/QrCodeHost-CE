@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["SourceTable"],"struct":["ImportBatch","ImportOutcome","ImportQrcode","ImportUser","TargetContents"]};

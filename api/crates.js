@@ -1,0 +1,2 @@
+window.ALL_CRATES = ["qr_ce","qr_core","qr_db_sqlite","qr_mail_smtp","qr_mod_auth","qr_mod_dashboard","qr_mod_hello","qr_mod_qrcodes","qr_mod_users","qr_render","qr_storage_fs","qr_web"];
+//{"start":21,"fragment_lengths":[7,10,15,15,14,19,15,17,15,12,16,9]}

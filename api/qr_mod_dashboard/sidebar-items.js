@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["chart_json"],"struct":["DashboardModule"]};

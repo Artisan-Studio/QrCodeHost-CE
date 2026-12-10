@@ -1,0 +1,525 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>PHP importer - QrCodeHost CE: developer docs</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-38e03947.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-6d91071a.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">QrCodeHost CE: developer docs</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/Artisan-Studio/QrCodeHost-CE" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/Artisan-Studio/QrCodeHost-CE/edit/master/docs/./migration/php-importer.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="migrating-from-the-php-app-qr-import"><a class="header" href="#migrating-from-the-php-app-qr-import">Migrating from the PHP app: <code>qr-import</code></a></h1>
+<p><code>qr-import</code> is a <strong>one-time</strong> tool that copies the data of an existing PHP
+deployment (MySQL/MariaDB) into the new Rust app’s SQLite database
+(<code>qr-ce</code>). It reads the old database live and read-only, writes a brand-new
+SQLite file, and tells you exactly what it did.</p>
+<h2 id="who-it-is-for"><a class="header" href="#who-it-is-for">Who it is for</a></h2>
+<p>Operators of the old PHP QR code app who want to move to the Rust Community
+Edition and keep their users, their QR codes, and (most importantly) the
+already <strong>printed dynamic codes</strong>, which must keep working.</p>
+<h2 id="what-you-need"><a class="header" href="#what-you-need">What you need</a></h2>
+<ul>
+<li>
+<p>A reachable MySQL/MariaDB server holding the PHP app’s database. The old
+app can keep running while you do a dry run.</p>
+</li>
+<li>
+<p>A MySQL account that can only <code>SELECT</code>. The importer never writes to the
+source, but a read-only account makes that a guarantee:</p>
+<pre><code class="language-sql">CREATE USER 'qr_import'@'%' IDENTIFIED BY 'a-long-random-password';
+GRANT SELECT ON qrcode.* TO 'qr_import'@'%';   -- your database name
+</code></pre>
+</li>
+<li>
+<p>The <code>qr-import</code> binary (<code>cargo build --release -p qr-import</code>; the binary is
+<code>target/release/qr-import</code>).</p>
+</li>
+<li>
+<p>The PHP app’s <code>DATABASE_PREFIX</code> (<code>qr_</code> by default in
+<code>src/config/environment.php</code>, empty in the shipped docker-compose). The
+importer detects it when exactly one prefix looks like the app; otherwise
+pass <code>--prefix</code> (<code>--prefix ""</code> for none).</p>
+</li>
+<li>
+<p>Know the time zone of the PHP server (PHP <code>date()</code> wrote the timestamps
+in it). Default is <code>UTC</code>.</p>
+</li>
+<li>
+<p>Text that is already garbled in MySQL stays garbled. The importer reads
+what the database contains. If names such as <code>Jörg</code> show up as <code>JÃ¶rg</code> in
+the dry-run report, the PHP app’s connection charset did not match the
+column charset when the data was written. That is a property of the old
+data (it will look the same in the old app), not something the importer
+introduces. Fix the source or accept it. When you load a SQL dump into a
+scratch server to rehearse, pass <code>--default-character-set=utf8mb4</code> to the
+<code>mysql</code>/<code>mariadb</code> client, or you will create exactly this problem yourself.</p>
+</li>
+</ul>
+<h2 id="commands"><a class="header" href="#commands">Commands</a></h2>
+<p>Always do a dry run first. It reads everything, decides everything, writes
+into a transaction and rolls it back, then prints the full report:</p>
+<pre><code class="language-sh">qr-import \
+  --mysql-url 'mysql://qr_import:PASSWORD@db-host:3306/qrcode' \
+  --sqlite-url sqlite://./data/qrcode.db \
+  --source-tz Europe/Berlin
+</code></pre>
+<p>Read the report. When you are happy, repeat the same command with <code>--commit</code>:</p>
+<pre><code class="language-sh">qr-import --mysql-url '...' --sqlite-url sqlite://./data/qrcode.db \
+  --source-tz Europe/Berlin --commit \
+  --map-out ./import-map.json --report-json ./import-report.json
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Option</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mysql-url</code></td><td>Source (also env <code>QR_IMPORT_MYSQL_URL</code>, so the password stays out of <code>ps</code>).</td></tr>
+<tr><td><code>--prefix X</code></td><td>Table prefix. Auto-detected when exactly one table set <code>&lt;p&gt;users</code> + <code>&lt;p&gt;dynamic_qrcodes</code> + <code>&lt;p&gt;static_qrcodes</code> exists.</td></tr>
+<tr><td><code>--sqlite-url</code></td><td>Target (default <code>sqlite://./data/qrcode.db</code>, the <code>qr-ce</code> default). Created and migrated like <code>qr-ce</code> does at startup.</td></tr>
+<tr><td><code>--source-tz</code></td><td>IANA zone of the old server’s clock (default <code>UTC</code>).</td></tr>
+<tr><td><code>--commit</code></td><td>Actually write. Without it nothing persists (dry run).</td></tr>
+<tr><td><code>--strict</code></td><td>If any row would be <strong>skipped</strong>, write nothing and exit non-zero.</td></tr>
+<tr><td><code>--skip-degraded</code></td><td>Skip static codes whose payload cannot be recovered (vCard, event) instead of importing them as plain text.</td></tr>
+<tr><td><code>--map-out FILE</code></td><td>JSON with <code>source id -&gt; new id</code> for users and codes, the preserved dynamic identifiers, and each static code’s original PHP type.</td></tr>
+<tr><td><code>--report-json FILE</code></td><td>The full report as JSON.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The target must contain <strong>no users and no QR codes</strong> (an empty database,
+optionally with the seeded <code>default</code> tenant). Otherwise the importer refuses
+and says why; nothing is merged. A dry run creates the (empty, migrated)
+SQLite file if it does not exist yet, and the second step needs it empty, so
+it is safe to run again.</p>
+<p>Everything in the target is written in <strong>one transaction</strong>: either all of it
+lands or none of it.</p>
+<h2 id="what-is-migrated-and-what-is-not"><a class="header" href="#what-is-migrated-and-what-is-not">What is migrated, and what is not</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>PHP data</th><th>New app</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td>Users</td><td>Users</td><td>Bcrypt hash (<code>$2y$</code>) copied verbatim. The new login verifies PHP hashes and upgrades them to argon2id at the user’s first login. Roles: <code>super</code> -&gt; Super, <code>admin</code> -&gt; Admin, <code>user</code> -&gt; Member (unknown -&gt; Member + warning).</td></tr>
+<tr><td>Dynamic codes</td><td>Dynamic codes</td><td>Identifier preserved <strong>exactly</strong> (printed codes depend on it), link, <code>enable</code>/<code>disable</code> state, scan counter, label, owner, creator, timestamps.</td></tr>
+<tr><td>Static codes</td><td>Static codes (as <strong>Text</strong>)</td><td>See “Static codes” below: the payload is rebuilt, the structure is not recoverable.</td></tr>
+<tr><td>Saved image files</td><td><em>not imported</em></td><td>Images are re-rendered on demand by the new app.</td></tr>
+<tr><td>Sessions, remember-me cookies</td><td><em>not imported</em></td><td>Everyone logs in again (and may tick “remember me” again).</td></tr>
+<tr><td>Per-scan history</td><td><em>not imported</em></td><td>The PHP app only kept one counter, so there is nothing to import. The counter is carried over; <strong>no scan events are invented</strong>. The dashboard’s per-day chart starts empty.</td></tr>
+<tr><td>Colours, size, error correction</td><td>defaults</td><td>PHP never stored them (they only exist inside the saved images). Imported codes use black on white, ECC L, 300 px. Edit a code in the new UI to change them.</td></tr>
+<tr><td>Formats <code>jpg</code> <code>gif</code> <code>eps</code></td><td>PNG</td><td>The new app renders PNG and SVG only (<code>svg</code> and <code>svgbw</code> become SVG). The report counts how many codes were affected.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="cleaning-applied-to-strings"><a class="header" href="#cleaning-applied-to-strings">Cleaning applied to strings</a></h3>
+<p>The PHP app stored <code>filename</code>, <code>link</code> and static <code>content</code> after
+<code>htmlspecialchars(..., ENT_QUOTES)</code>, so they contain <code>&amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;#039;</code>. The importer decodes exactly these five, once (<code>&amp;amp;lt;</code> becomes
+<code>&amp;lt;</code>, never <code>&lt;</code>). Labels are the decoded filenames; links are the decoded
+links.</p>
+<h3 id="dynamic-codes"><a class="header" href="#dynamic-codes">Dynamic codes</a></h3>
+<ul>
+<li>The decoded link must be an absolute <code>http</code>/<code>https</code> URL with a host.
+Anything else (<code>javascript:</code>, relative, <code>ftp:</code>, empty, junk) is <strong>skipped
+and listed</strong> by source id. The new resolver would refuse to redirect to it
+anyway.</li>
+<li>An identifier that is empty, longer than 32 characters or not plain
+letters/digits would never be served by the new resolver: skipped.</li>
+<li>Duplicate identifiers: the lowest source id that is importable wins, the
+rest are skipped and listed. Identifiers differing only by case are both
+kept (the new lookup is exact) with a warning, because the old MySQL
+lookup was case-insensitive.</li>
+<li>State: <code>enable</code> -&gt; Enabled, <code>disable</code> -&gt; Disabled, anything else -&gt;
+Disabled + warning.</li>
+<li>Printed codes encode <code>BASE_URL/read.php?id=&lt;identifier&gt;</code>; the new app
+serves that URL (and the new <code>/r/&lt;identifier&gt;</code>). Point your domain at the
+new app and they keep working.</li>
+</ul>
+<h3 id="static-codes-important"><a class="header" href="#static-codes-important">Static codes (important)</a></h3>
+<p>The PHP app did <strong>not</strong> store the encoded payload. For each static code it
+built the payload (<code>sData</code>), sent it to the image generator and discarded it;
+the database only holds an HTML <em>display</em> fragment such as
+<code>&lt;strong&gt;Phone number:&lt;/strong&gt; 447700900123</code>. The importer therefore rebuilds
+the payload:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Original type</th><th>Result</th><th>Payload fidelity</th></tr>
+</thead>
+<tbody>
+<tr><td><code>text</code></td><td>Text</td><td><strong>exact</strong>: byte-identical to what was printed</td></tr>
+<tr><td><code>email</code> <code>phone</code> <code>sms</code> <code>whatsapp</code> <code>skype</code> <code>location</code> <code>bookmark</code> <code>wifi</code> <code>paypal</code> <code>bitcoin</code> <code>2fa</code></td><td>Text containing the <strong>original PHP-format payload</strong> (<code>MATMSG:...</code>, <code>TEL:...</code>, <code>WIFI:...</code>)</td><td><strong>reconstructed</strong>: re-assembled from the displayed fields in the PHP format. Exact unless a field itself contains the display template’s own markup</td></tr>
+<tr><td><code>vcard</code>, <code>event</code></td><td>Text containing a plain-text rendering of the display (<code>Full name: ...</code>)</td><td><strong>degraded</strong>: the real vCard/iCalendar text is not recoverable. The printed image still works; re-creating the code in the new app is recommended. <code>--skip-degraded</code> leaves these out instead</td></tr>
+</tbody>
+</table>
+</div>
+<p>All static codes are imported as the <strong>Text</strong> type, so the scanned payload is
+the one above and the original structure (separate email/subject/message
+fields, etc.) is not editable. The original PHP type of every code is in the
+report and in <code>--map-out</code>. A payload that is empty or too large for a QR code
+is skipped and listed.</p>
+<h3 id="users"><a class="header" href="#users">Users</a></h3>
+<ul>
+<li>Usernames follow the new rules: letters/digits (any script), <code>.</code> <code>_</code> <code>-</code>,
+at most 64 characters, no <code>@</code>. Other characters become <code>_</code>.</li>
+<li>A legacy username containing <code>@</code> <strong>with an email shape</strong> (<code>bob@example.com</code>)
+becomes <code>username = bob_example.com</code> and <code>email = bob@example.com</code>. The
+user can still log in by typing the original string (login accepts a
+username <em>or</em> an email, case-insensitively).</li>
+<li>Case-insensitive collisions are resolved deterministically: the lowest
+source id keeps the name, later ones get <code>_2</code>, <code>_3</code>, … Every rename is
+listed with the original and the new name; tell those users.</li>
+<li>If two users would get the same email, the later one keeps its (renamed)
+username but no email; this is reported.</li>
+<li>The PHP <code>users</code> table has no creation date: users get the import time.</li>
+</ul>
+<h3 id="ownership-creators-timestamps"><a class="header" href="#ownership-creators-timestamps">Ownership, creators, timestamps</a></h3>
+<ul>
+<li><code>id_owner</code> is mapped to the new user id. <code>NULL</code> stays <code>NULL</code> (shared). An
+owner that no longer exists becomes <code>NULL</code> + warning.</li>
+<li><code>created_by</code> is mapped; a creator that no longer exists is recorded as the
+first Super user (lowest id; else the lowest user id) + warning.</li>
+<li>DATETIMEs are naive in MySQL; they are interpreted in <code>--source-tz</code> and
+stored as UTC. A time that does not exist (spring-forward gap) is shifted
+past the gap, an ambiguous one (clocks went back) uses the first
+occurrence; both are warned per row. Invalid/zero dates fall back to the
+other timestamp, or to the import time, with a warning.</li>
+<li>PHP’s <em>edit</em> form overwrote <code>created_at</code> with the edit time, so for edited
+PHP codes <code>created_at</code> is the last edit, not the creation. It cannot be
+recovered. Also: <code>updated_at</code> is a MySQL <code>TIMESTAMP</code> that the server
+renders in <em>its</em> session time zone, so <code>--source-tz</code> should be the zone of
+the MySQL server and PHP server (normally the same).</li>
+<li>Dynamic and static codes had separate id spaces; in the new unified table
+they get new ids in chronological order. Use <code>--map-out</code> to translate.</li>
+</ul>
+<h2 id="the-report"><a class="header" href="#the-report">The report</a></h2>
+<p>Printed always (dry run and commit), optionally as JSON. Excerpt of a real
+dry run against the test fixture (MariaDB 10.11):</p>
+<pre><code class="language-text">== qr-import report: DRY RUN (nothing was written; pass --commit to import) ==
+source time zone: Europe/Berlin   strict: false
+
+                    read  imported  skipped
+users                  6         6        0
+dynamic codes          6         4        2
+static codes           8         8        0
+
+Users renamed (3):
+  user #3: "bob@example.com" -&gt; username "bob_example.com", email "bob@example.com" (log in with the original string)  ['@' is not allowed in usernames]
+  user #4: "Bob Smith" -&gt; username "Bob_Smith"  [characters other than letters, digits . _ - replaced by '_']
+  user #5: "Alice" -&gt; username "Alice_2"  [collides case-insensitively with user #2; numeric suffix added]
+
+Image formats in the source: eps: 1, gif: 1, jpg: 1, png: 6, svg: 2, svgbw: 1
+  3 code(s) use jpg/gif/eps/unknown and will render as PNG.
+
+Static payload recovery: degraded: 1, exact: 1, reconstructed: 6
+  original types: 2fa: 1, email: 1, location: 1, paypal: 1, phone: 1, text: 1, vcard: 1, wifi: 1
+
+SKIPPED (not imported):
+  dynamic duplicate_identifier: 1 issue(s), source ids: #5
+      e.g. identifier "Ab3Zk" is already used by dynamic #1; the first one was kept
+  dynamic invalid_link: 1 issue(s), source ids: #3
+      e.g. link "javascript:alert(1)" is not an absolute http(s) URL
+
+WARNINGS (imported, but check):
+  dynamic orphan_owner: 1 issue(s), source ids: #4
+  dynamic created_by_fallback: 1 issue(s), source ids: #4
+  dynamic nonexistent_local_time: 2 issue(s), source ids: #4
+  static static_degraded: 1 issue(s), source ids: #5
+  ...
+</code></pre>
+<p>“Source ids” are the ids in the PHP tables (dynamic and static ids are
+separate). The JSON report lists every issue with <code>entity</code>, <code>kind</code>,
+<code>severity</code> (<code>warning</code> | <code>skipped</code>), <code>source_id</code> and message.</p>
+<h2 id="running-the-migrated-database-in-docker"><a class="header" href="#running-the-migrated-database-in-docker">Running the migrated database in Docker</a></h2>
+<p>The importer writes an ordinary SQLite file. To serve it from the official
+image, mount the directory that contains it at <code>/data</code>:</p>
+<pre><code class="language-sh"># 1. Import (as root or any user). Use a directory you will mount.
+qr-import --mysql-url mysql://qr_import:...@old-db:3306/qrcode \
+          --sqlite-url sqlite:///srv/qr/data/qrcode.db --commit
+
+# 2. The container runs as uid/gid 10001, not root. Give it the directory.
+chown -R 10001:10001 /srv/qr/data
+
+# 3. Run. No ADMIN_* needed if a Super user was imported.
+docker run -d --name qr -p 8080:8080 -v /srv/qr/data:/data \
+           -e BASE_URL=https://qr.example.com qr-ce:latest
+</code></pre>
+<p>If step 2 is skipped the container refuses to start and says so:
+<code>/data is not writable by this process ... chown -R 10001:10001 &lt;that path&gt;</code>.</p>
+<p>A dry run (no <code>--commit</code>) to a path that does not exist yet works in a
+temporary directory and leaves nothing behind.</p>
+<p>With the shipped <code>docker-compose.yml</code> (named volume <code>qr-data</code>), either copy
+the file into the volume once, or replace the volume line with a bind mount
+(<code>- /srv/qr/data:/data</code>).</p>
+<h2 id="after-the-migration"><a class="header" href="#after-the-migration">After the migration</a></h2>
+<ol>
+<li>Start <code>qr-ce</code> on the new database with <code>DATABASE_URL=sqlite://./data/qrcode.db</code>.</li>
+<li>Set <code>BASE_URL</code> to the public URL (the same host the printed codes point
+at, so <code>/read.php?id=...</code> hits the new app) and set <code>ADMIN_USERNAME</code> /
+<code>ADMIN_PASSWORD</code> if the report says no Super user was imported (they are
+only used while the instance has no Super user).</li>
+<li><strong>Everyone must log in again</strong> (no sessions or remember-me tokens are
+migrated). Existing passwords keep working; the hash is upgraded on first
+login. Tell the users listed under “renamed”.</li>
+<li>Check a few printed dynamic codes by scanning them, and open
+<code>/read.php?id=&lt;identifier&gt;</code> for several identifiers.</li>
+<li>Re-create vCard/event codes listed as degraded if you need to re-print
+them.</li>
+<li>Keep the old database and <code>saved_qrcode/</code> folder until you are satisfied.</li>
+</ol>
+<h2 id="rollback"><a class="header" href="#rollback">Rollback</a></h2>
+<p>The importer never modifies the source. The target is a new SQLite file:
+to start over, delete the file (and its <code>-wal</code>/<code>-shm</code>) and run again. A
+failed or <code>--strict</code>-aborted run writes nothing to the target.</p>
+<h2 id="known-limitations"><a class="header" href="#known-limitations">Known limitations</a></h2>
+<ul>
+<li>The MySQL reader was tested against <strong>MariaDB 10.11</strong>. MySQL 8 is expected to work
+(plain <code>SELECT</code>s, <code>SET SESSION TRANSACTION READ ONLY</code>,
+<code>START TRANSACTION WITH CONSISTENT SNAPSHOT</code>) but has not been run.</li>
+<li>The PHP schema is not shipped in the repository. <code>qr-import/tests/fixtures/php_schema.sql</code>
+is <strong>reconstructed from the PHP code, not authoritative</strong>. If your tables
+differ (extra/renamed columns, other types) the importer fails with a
+clear SQL error naming the table; it reads only <code>users(id, username, password, type)</code>, <code>dynamic_qrcodes(id, id_owner, filename, identifier, link, format, state, scan, created_at, updated_at, created_by)</code> and
+<code>static_qrcodes(id, id_owner, filename, type, content, format, created_at, updated_at, created_by)</code>.</li>
+<li>Source text must already be valid UTF-8 as the server returns it. If your
+database holds double-encoded text (latin1 bytes labelled utf8, or UTF-8
+loaded through a latin1 client), the importer reproduces it as is; fix it
+at the source first.</li>
+<li>A string typed into PHP that itself contained one of the five entities
+<em>before</em> PHP encoded it is decoded correctly (<code>&amp;amp;amp;</code> -&gt; <code>&amp;amp;</code>);
+data written by other tools without encoding could be decoded wrongly.</li>
+<li>Static payload reconstruction assumes the original text did not contain
+the display template’s markup (for example <code>&lt;br&gt;&lt;strong&gt;SSID:&lt;/strong&gt; </code>).</li>
+<li>qr-import links the CE web crates (it reuses their migrations), so the
+binary is larger than strictly necessary. MySQL support exists only in this
+crate; <code>qr-ce</code> has no MySQL code.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../architecture/hosted-plan.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../migration/php-parity.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../architecture/hosted-plan.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../migration/php-parity.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["app_state","bootstrap","build_app","mailer_from_lookup","migrate","modules","prepare_dirs","spawn_session_purge","sqlite_path"],"mod":["assets","legacy"],"struct":["Env"]};

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference: QrCodeHost CE 0.1.3</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="plain">
+<main class="plain-main">
+<p><a href="../">&larr; User guide</a> &middot; <a href="../docs/">Developer docs</a></p>
+<h1>API reference</h1>
+<p>Rustdoc for the QrCodeHost CE crates, built from <code>master</code>
+(workspace version 0.1.3). Crates marked <em>registry</em> are published
+to the <a href="../#registry">artisan crate registry</a>; the documentation
+of an exact release may differ slightly from <code>master</code>.</p>
+<table>
+<thead><tr><th>Crate</th><th>Description</th><th>Published</th></tr></thead>
+<tbody>
+<tr><td><a href="qr_ce/index.html">qr-ce</a></td><td>Community Edition binary: qr-web + CE modules + SQLite + filesystem storage</td><td>registry</td></tr>
+<tr><td><a href="qr_core/index.html">qr-core</a></td><td>Domain types and repository/storage/renderer traits shared by every edition</td><td>registry</td></tr>
+<tr><td><a href="qr_db_sqlite/index.html">qr-db-sqlite</a></td><td>SQLite backend: every qr-core repository trait, with embedded migrations</td><td>registry</td></tr>
+<tr><td><a href="qr_mail_smtp/index.html">qr-mail-smtp</a></td><td>SMTP implementation of qr-core&#x27;s Mailer seam (lettre, rustls)</td><td>registry</td></tr>
+<tr><td><a href="qr_mod_auth/index.html">qr-mod-auth</a></td><td>Login / logout / remember-me module, plus first-super-user seeding</td><td>registry</td></tr>
+<tr><td><a href="qr_mod_dashboard/index.html">qr-mod-dashboard</a></td><td>Dashboard landing page: totals and 7-day charts</td><td>registry</td></tr>
+<tr><td><a href="qr_mod_hello/index.html">qr-mod-hello</a></td><td>Reference module: the smallest complete example of every Module hook (see docs/architecture/writing-a-module.md)</td><td>not published</td></tr>
+<tr><td><a href="qr_mod_qrcodes/index.html">qr-mod-qrcodes</a></td><td>Dynamic + static QR code CRUD, image endpoint, bulk actions and the public resolver</td><td>registry</td></tr>
+<tr><td><a href="qr_mod_users/index.html">qr-mod-users</a></td><td>User management (Super only): list, add, edit, delete</td><td>registry</td></tr>
+<tr><td><a href="qr_render/index.html">qr-render</a></td><td>QR code rendering (PNG/SVG) behind qr-core&#x27;s QrRenderer trait</td><td>registry</td></tr>
+<tr><td><a href="qr_storage_fs/index.html">qr-storage-fs</a></td><td>Filesystem artifact storage behind qr-core&#x27;s ArtifactStorage trait</td><td>registry</td></tr>
+<tr><td><a href="qr_web/index.html">qr-web</a></td><td>axum app shell: Module trait, composer, session/CSRF/flash middleware, AdminLTE layout</td><td>registry</td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

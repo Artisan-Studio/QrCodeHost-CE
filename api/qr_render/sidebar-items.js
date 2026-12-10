@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["artifact_key"],"struct":["QrCodeRenderer"]};

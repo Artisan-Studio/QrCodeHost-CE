@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["FlashKind"],"fn":["flash_cookie","flash_middleware","parse_flash","redirect_with_flash"],"struct":["FlashMessage","Flashes"]};

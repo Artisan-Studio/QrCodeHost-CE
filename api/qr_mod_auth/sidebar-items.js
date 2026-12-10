@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["seed_super_user","seed_super_user_from_env","send_verification"],"mod":["throttle"],"struct":["AuthModule"]};

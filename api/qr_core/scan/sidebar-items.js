@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DeviceClass","Os"],"fn":["classify_user_agent"],"struct":["Country","ScanEvent","ScanMeta"],"trait":["GeoLookup"]};

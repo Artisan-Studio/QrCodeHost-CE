@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Ecc","ImageFormat"],"struct":["RenderOptions","Rgb"],"trait":["QrRenderer"],"type":["ImageBytes"]};

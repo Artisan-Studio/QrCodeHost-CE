@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Backend","MigrationError"],"fn":["role_satisfies"],"struct":["Migration","MigrationRunner","Migrations","NavEntry","PlannedMigration"],"trait":["Module"]};

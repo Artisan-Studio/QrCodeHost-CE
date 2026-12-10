@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QrCodeHost CE: Documentation v0.1.3</title>
+<meta name="description" content="User guide for QrCodeHost Community Edition, the Rust rewrite of PHP Dynamic Qr code.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="sidebar" aria-label="Contents">
+  <a class="brand" href="#top">QrCodeHost <span>CE</span></a>
+  <p class="brand-sub">Documentation v0.1.3</p>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#rewrite">The Rust rewrite</a></li>
+    <li><a href="#dynamic">What is a dynamic QR code</a></li>
+    <li><a href="#static">What is a static QR code</a></li>
+    <li><a href="#setup">Setup</a>
+      <ul>
+        <li><a href="#setup-docker">Docker</a></li>
+        <li><a href="#setup-source">From source</a></li>
+        <li><a href="#config">Configuration</a></li>
+      </ul>
+    </li>
+    <li><a href="#upgrade">Upgrade from PHP</a></li>
+    <li><a href="#accounts">Multi account</a></li>
+    <li><a href="#panel">Using the panel</a>
+      <ul>
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li><a href="#dynamic-codes">Dynamic QR codes</a></li>
+        <li><a href="#static-codes">Static QR codes</a></li>
+        <li><a href="#customize">Customization</a></li>
+        <li><a href="#users">Users and email</a></li>
+      </ul>
+    </li>
+    <li><a href="#scan">What happens when I scan?</a></li>
+    <li><a href="#structure">Project structure</a></li>
+    <li><a href="#frontend">Frontend</a></li>
+    <li><a href="#registry">Crate registry</a></li>
+    <li><a href="#developers">Developer docs &amp; API</a></li>
+    <li><a href="#credits">Credits &amp; license</a></li>
+  </ul>
+  <p class="side-links">
+    <a href="docs/">Developer docs</a>
+    <a href="api/">API reference</a>
+    <a href="https://github.com/Artisan-Studio/QrCodeHost-CE">GitHub</a>
+  </p>
+</nav>
+
+<main id="top">
+
+<header class="page-head">
+  <h1>QrCodeHost CE</h1>
+  <p class="meta">Documentation v0.1.3 / Last update: 10/12/2026</p>
+</header>
+
+<section id="about">
+  <h2>About QrCodeHost CE</h2>
+  <p>QrCodeHost Community Edition generates, stores and manages
+  <strong>dynamic</strong> and <strong>static</strong> QR codes from a clean,
+  responsive admin panel. It is a rewrite in Rust of
+  <a href="https://github.com/giandonatoinverso/PHP-Dynamic-Qr-code">PHP Dynamic Qr code</a>
+  (v2.3.0) by Giandonato Inverso. The panel keeps the look of the original,
+  which is based on <a href="https://adminlte.io/">AdminLTE</a>, so existing
+  users will feel at home. Underneath, everything has been rebuilt: one
+  binary, one SQLite file, no external QR service.</p>
+  <p class="note"><strong>N.B.</strong> Read this guide carefully before
+  upgrading an existing PHP install: some behaviour changed on purpose
+  (see <a href="#rewrite">The Rust rewrite</a>).</p>
+</section>
+
+<section id="rewrite">
+  <h2>The Rust rewrite</h2>
+  <p>The PHP script was rewritten as a set of Rust crates (Axum, Tokio,
+  SQLx, HTMX). The features are the same; what changed is mostly security
+  and operations:</p>
+  <ul>
+    <li><strong>Single binary.</strong> No PHP, web server or MySQL to run.
+    Data lives in one SQLite database; the CSS and JS assets are compiled
+    into the binary.</li>
+    <li><strong>QR codes are rendered locally</strong>, as PNG or SVG. The
+    PHP version sent every code to <code>api.qrserver.com</code>. Images are
+    no longer saved under a file name you choose: they are rendered on
+    demand from the stored content and cached.</li>
+    <li><strong>Printed codes keep working.</strong> Codes printed by the PHP
+    version encode <code>read.php?id=&hellip;</code>, and that URL still
+    resolves. Old page URLs such as <code>dynamic_qrcodes.php</code>
+    redirect to the new pages.</li>
+    <li><strong>No default password.</strong> The first super user is created
+    from <code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code> on first
+    start; <code>superadmin/superadmin</code> no longer exists.</li>
+    <li><strong>Hardened accounts.</strong> argon2id passwords (old bcrypt
+    hashes are upgraded on login), server-side sessions, CSRF protection on
+    every form, rate-limited login, ownership checks on edit and delete.</li>
+    <li><strong>Stronger identifiers.</strong> New dynamic codes get a
+    random 10-character identifier instead of a guessable 5&ndash;8 one.</li>
+    <li><strong>A third role</strong>, Member, next to Super and Admin.</li>
+    <li><strong>Optional email</strong> for password reset and address
+    verification, through any SMTP server.</li>
+    <li><strong>Modules.</strong> Every part of the panel is a module, and
+    you can add your own (see <a href="#developers">Developer docs</a>).</li>
+  </ul>
+  <p>The full page-by-page comparison is in the
+  <a href="docs/migration/php-parity.html">PHP parity audit</a>.</p>
+</section>
+
+<section id="dynamic">
+  <h2>What is a dynamic QR code</h2>
+  <p><strong>A dynamic QR code has a modifiable destination URL.</strong></p>
+  <p>A short URL is placed into the QR code, which then transparently
+  redirects the user to the intended destination. The destination of a
+  dynamic QR code can be changed at any time and as often as you want, even
+  if your marketing material has already been printed. This saves reprinting
+  costs and effort, and lets you respond to any change in a campaign as
+  quickly as possible. Every scan is counted, and a code can be disabled
+  without deleting it.</p>
+</section>
+
+<section id="static">
+  <h2>What is a static QR code</h2>
+  <p><strong>A static QR code has a fixed destination.</strong></p>
+  <p>The information is stored directly in the QR code graphic, so codes get
+  larger and denser the more data they hold, and the data cannot be changed
+  once printed: any typo in a printed code stays, as with any other printed
+  material. Static codes never pass through the server, so they are not
+  counted. QrCodeHost CE creates 14 types of static QR code:</p>
+  <ul class="cols">
+    <li>Text</li><li>Email</li><li>Phone</li><li>SMS</li><li>WhatsApp</li>
+    <li>Skype</li><li>Location</li><li>vCard</li><li>Event / calendar</li>
+    <li>Bookmark</li><li>Wi-Fi</li><li>PayPal</li><li>Bitcoin</li>
+    <li>2FA (one-time password)</li>
+  </ul>
+  <p>The encoded content uses the same formats as the PHP version
+  (<code>MATMSG:</code>, <code>WIFI:</code>, <code>otpauth://</code>
+  &hellip;), with special characters now escaped correctly.</p>
+</section>
+
+<section id="setup">
+  <h2>Setup</h2>
+
+  <h3 id="setup-docker">Docker (recommended)</h3>
+  <ol>
+    <li>Clone the project from
+    <a href="https://github.com/Artisan-Studio/QrCodeHost-CE">GitHub</a> and
+    edit <code>docker-compose.yml</code> if you want (port, public URL, app
+    name).</li>
+    <li>Choose the first super user and start the stack:
+<pre><code>ADMIN_USERNAME=admin ADMIN_PASSWORD='choose-a-strong-one' \
+BASE_URL=https://qr.example.com \
+docker compose up -d --build</code></pre></li>
+    <li>Open your browser at <code>http://localhost:8080</code> and log in
+    with the username and password you chose.</li>
+    <li>Finish. The database and image cache are kept in the
+    <code>qr-data</code> volume.</li>
+  </ol>
+  <p><code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> are only
+  read while the instance has no super user, so you can remove them after
+  the first start. Set <code>BASE_URL</code> to the public address people
+  will reach: it is written into every dynamic QR code.</p>
+
+  <h3 id="setup-source">From source</h3>
+  <p>With a Rust toolchain (1.97 or later) installed:</p>
+<pre><code>git clone https://github.com/Artisan-Studio/QrCodeHost-CE
+cd QrCodeHost-CE
+ADMIN_USERNAME=admin ADMIN_PASSWORD='a-long-password' DATA_DIR=./data \
+cargo run -p qr-ce --release
+# http://localhost:8080</code></pre>
+  <p>The release binary (<code>target/release/qr-ce</code>) is all you need
+  to deploy: copy it to a server and give it a data directory.</p>
+
+  <h3 id="config">Configuration</h3>
+  <p>Everything is set through environment variables.</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>BASE_URL</code></td><td><code>http://localhost</code></td><td>Public URL written into dynamic codes (<code>{BASE_URL}/r/{identifier}</code>)</td></tr>
+      <tr><td><code>APP_NAME</code></td><td><code>Qrcode Generator</code></td><td>Name shown in the panel</td></tr>
+      <tr><td><code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code></td><td>unset</td><td>First super user, created only while none exists</td></tr>
+      <tr><td><code>DATABASE_URL</code></td><td><code>sqlite://./data/qrcode.db</code></td><td>SQLite database (created if missing)</td></tr>
+      <tr><td><code>DATA_DIR</code></td><td><code>./data</code></td><td>Data directory; the image cache lives in <code>DATA_DIR/cache</code></td></tr>
+      <tr><td><code>BIND_ADDR</code></td><td><code>0.0.0.0:8080</code></td><td>Listen address</td></tr>
+      <tr><td><code>TRUST_PROXY</code></td><td><code>false</code></td><td>Honour <code>X-Forwarded-For</code>/<code>-Proto</code>; only behind a proxy that overwrites them</td></tr>
+      <tr><td><code>COOKIE_SECURE</code></td><td>true when <code>BASE_URL</code> is https</td><td><code>Secure</code> cookie flag</td></tr>
+      <tr><td><code>SESSION_TTL_HOURS</code> / <code>SESSION_IDLE_TTL_MINUTES</code> / <code>REMEMBER_TTL_DAYS</code></td><td>12 / 120 / 30</td><td>Session lifetimes</td></tr>
+      <tr><td><code>SMTP_HOST</code></td><td>unset</td><td>Enables email (password reset, verification)</td></tr>
+      <tr><td><code>SMTP_PORT</code>, <code>SMTP_TLS</code></td><td>587, <code>starttls</code></td><td><code>starttls</code>, <code>tls</code> (use port 465) or <code>none</code></td></tr>
+      <tr><td><code>SMTP_USERNAME</code>, <code>SMTP_PASSWORD</code></td><td>unset</td><td>SMTP login</td></tr>
+      <tr><td><code>MAIL_FROM</code></td><td>required with <code>SMTP_HOST</code></td><td>Sender, e.g. <code>QR Codes &lt;noreply@example.com&gt;</code></td></tr>
+      <tr><td><code>ASSET_DIR</code></td><td>compiled in</td><td>Serve <code>dist/</code> and <code>plugins/</code> from a directory instead</td></tr>
+      <tr><td><code>RUST_LOG</code></td><td><code>info,tower_http=info</code></td><td>Log filter</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="upgrade">
+  <h2>Upgrade from PHP Dynamic Qr code</h2>
+  <p>To move a PHP Dynamic Qr code install to QrCodeHost CE and keep the QR
+  codes you have already printed, your users and their passwords:</p>
+  <ol>
+    <li>Set up QrCodeHost CE (<a href="#setup">Setup</a>) but do not create
+    any codes yet; the importer needs an empty database.</li>
+    <li>Run <code>qr-import</code> against your MySQL database. It is a dry
+    run by default: it reads MySQL read-only and prints a report.
+<pre><code>cargo run -p qr-import --release -- \
+  --mysql-url mysql://user:pass@host/qrcode \
+  --sqlite-url sqlite://./data/qrcode.db \
+  --source-tz Europe/Rome</code></pre></li>
+    <li>Read the report, then run the same command with
+    <code>--commit</code>.</li>
+    <li>Point your domain at the new install, with <code>BASE_URL</code> set
+    to the same address as before. Printed codes
+    (<code>read.php?id=&hellip;</code>) and bookmarked pages keep
+    working.</li>
+    <li>Finish.</li>
+  </ol>
+  <p>Identifiers, links, scan counts, owners and passwords are carried over;
+  everyone logs in again once. A few things cannot be recovered from the PHP
+  database:</p>
+  <ul>
+    <li>Scan charts start at the migration date, because the PHP version
+    kept only a counter, not individual scans.</li>
+    <li>Colours, size and error correction were never stored, so imported
+    codes use black on white, ECC L, 300&nbsp;px. JPG, GIF and EPS become
+    PNG.</li>
+    <li>Static codes are imported as Text codes that scan the same way, but
+    their fields are no longer editable one by one. vCard and event codes
+    cannot be rebuilt exactly; re-create them.</li>
+  </ul>
+  <p>Details and limitations:
+  <a href="docs/migration/php-importer.html">PHP importer guide</a>.</p>
+</section>
+
+<section id="accounts">
+  <h2>Multi account</h2>
+  <p>Any number of accounts can create and manage QR codes. There are three
+  roles:</p>
+  <ul>
+    <li><strong>Super</strong> accounts manage all users and all QR
+    codes.</li>
+    <li><strong>Admin</strong> accounts manage the QR codes they own and the
+    "universal" ones, which are not associated with any specific account.
+    They can choose the owner of a code they create.</li>
+    <li><strong>Member</strong> accounts work like Admin, but always own the
+    codes they create.</li>
+  </ul>
+  <p>Only a Super can open the Users page or delete codes that are not
+  their own. You cannot delete your own account or demote the last
+  Super.</p>
+</section>
+
+<section id="panel">
+  <h2>Using the panel</h2>
+
+  <h3 id="dashboard">Dashboard</h3>
+  <figure><img src="assets/img/dashboard.png" alt="Dashboard with four counters and two charts" loading="lazy" width="1280" height="800"></figure>
+  <p>The dashboard is the main page. It counts all QR codes in the database,
+  dynamic and static separately, and the total number of scans of dynamic
+  codes. Two charts cover the last seven days: QR codes created (dynamic and
+  static) and scans of dynamic codes.</p>
+
+  <h3 id="dynamic-codes">Dynamic QR codes</h3>
+  <figure><img src="assets/img/dynamic_list.png" alt="List of dynamic QR codes" loading="lazy" width="1280" height="800"></figure>
+  <p><em>Dynamic QR codes &rarr; List all</em> shows your codes with their
+  scan counts, 15 per page, with search and sorting. Select several codes to
+  download their images as a zip or to delete them. <em>Add new</em> asks for
+  a label, the destination URL and the image options; the identifier is
+  generated for you. Editing a code changes where it points, never the
+  image, so printed copies stay valid. Switch a code to <em>disabled</em> to
+  stop the redirect without deleting it.</p>
+  <figure><img src="assets/img/dynamic_form.png" alt="Form to add a dynamic QR code" loading="lazy" width="1280" height="800"></figure>
+  <p class="note"><strong>Warning:</strong> deleting a dynamic code deletes
+  its identifier for good. Printed copies stop working.</p>
+
+  <h3 id="static-codes">Static QR codes</h3>
+  <figure><img src="assets/img/static_types.png" alt="Choosing the type of a new static QR code" loading="lazy" width="1280" height="800"></figure>
+  <p><em>Static QR codes &rarr; Add new</em> lets you pick one of the 14
+  types, then shows a form with that type's fields (for Wi-Fi: network
+  name, encryption and password). The list works like the dynamic one and
+  shows a summary of each code's content.</p>
+
+  <h3 id="customize">Customization</h3>
+  <p>Every code, dynamic or static, has these options, and all of them can
+  be changed later:</p>
+  <ul>
+    <li>Format: PNG or SVG</li>
+    <li>Foreground and background colour</li>
+    <li>Error correction level: L, M, Q or H (higher survives more damage,
+    but makes a denser code)</li>
+    <li>Size: 100 to 1000 pixels</li>
+  </ul>
+
+  <h3 id="users">Users and email</h3>
+  <p>A Super adds, edits and deletes accounts under <em>Users</em>.
+  Passwords need at least 8 characters; leave the field empty when editing
+  to keep the current one. Users log in with their username or their email
+  address, and can tick <em>Remember me</em> to stay logged in for 30 days.
+  When SMTP is configured, users can reset a forgotten password and confirm
+  their email address through emailed links.</p>
+</section>
+
+<section id="scan">
+  <h2>What happens when I scan a dynamic QR code?</h2>
+  <p>The code encodes <code>{BASE_URL}/r/{identifier}</code>. When it is
+  scanned:</p>
+  <ul>
+    <li>if the code is enabled, the scan is recorded and the phone is sent
+    straight to the destination with an HTTP 302 redirect;</li>
+    <li>if the code is disabled, a short "link disabled" page is shown (HTTP
+    410) and the scan is not counted;</li>
+    <li>an unknown identifier gets a 404.</li>
+  </ul>
+  <p>Codes printed by the PHP version encode
+  <code>{BASE_URL}/read.php?id={identifier}</code>, which behaves exactly
+  the same. Unlike the PHP <code>read.php</code>, there is no intermediate
+  page or timer: the redirect is immediate, and only <code>http</code> and
+  <code>https</code> destinations are followed.</p>
+</section>
+
+<section id="structure">
+  <h2>Project structure</h2>
+  <p>The PHP pages became Rust crates. The Community Edition binary,
+  <code>qr-ce</code>, composes them:</p>
+  <table>
+    <thead><tr><th>Crate</th><th>Folder</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>qr-core</code></td><td><code>qr-core/</code></td><td>Domain model (QR codes, users, tenants), storage traits, rendering and entitlement interfaces</td></tr>
+      <tr><td><code>qr-web</code></td><td><code>qr-web/</code></td><td>Shared web layer: the <code>Module</code> trait, layout, sessions, CSRF, flash messages</td></tr>
+      <tr><td><code>qr-db-sqlite</code></td><td><code>qr-db-sqlite/</code></td><td>SQLite storage and migrations</td></tr>
+      <tr><td><code>qr-render</code></td><td><code>qr-render/</code></td><td>PNG and SVG rendering</td></tr>
+      <tr><td><code>qr-storage-fs</code></td><td><code>qr-storage-fs/</code></td><td>Filesystem cache for rendered images</td></tr>
+      <tr><td><code>qr-mail-smtp</code></td><td><code>mail-smtp/</code></td><td>Outgoing email over SMTP</td></tr>
+      <tr><td><code>qr-mod-auth</code></td><td><code>modules/auth/</code></td><td>Login, logout, remember me, password reset, email verification</td></tr>
+      <tr><td><code>qr-mod-dashboard</code></td><td><code>modules/dashboard/</code></td><td>The dashboard (was <code>index.php</code>)</td></tr>
+      <tr><td><code>qr-mod-qrcodes</code></td><td><code>modules/qrcodes/</code></td><td>Dynamic and static codes, bulk actions, images, the scan resolver (was <code>dynamic_qrcode(s).php</code>, <code>static_qrcode(s).php</code>, <code>bulk_action.php</code>, <code>read.php</code>)</td></tr>
+      <tr><td><code>qr-mod-users</code></td><td><code>modules/users/</code></td><td>User management (was <code>users.php</code>, <code>user.php</code>)</td></tr>
+      <tr><td><code>qr-mod-hello</code></td><td><code>modules/hello/</code></td><td>Small reference module to copy when writing your own</td></tr>
+      <tr><td><code>qr-ce</code></td><td><code>qr-ce/</code></td><td>The Community Edition binary, embedded assets, old PHP URL redirects</td></tr>
+      <tr><td><code>qr-import</code></td><td><code>qr-import/</code></td><td>One-time importer from the PHP version's MySQL database</td></tr>
+    </tbody>
+  </table>
+  <p>The original PHP source is kept for reference in <code>php/</code>.</p>
+</section>
+
+<section id="frontend">
+  <h2>Frontend</h2>
+  <p>Pages are rendered on the server (with
+  <a href="https://maud.lambda.xyz/">Maud</a>) and use the same AdminLTE 3
+  layout as the PHP version; <a href="https://htmx.org/">htmx</a> adds the
+  interactive parts. The assets are compiled into the binary from
+  <code>qr-ce/assets/</code>:</p>
+  <ul>
+    <li><code>dist/css/adminlte.min.css</code>, <code>dist/js/adminlte.js</code>: the AdminLTE theme</li>
+    <li><code>dist/js/htmx.min.js</code>: htmx 2</li>
+    <li><code>plugins/</code>: Bootstrap 4, jQuery, Font Awesome, Chart.js
+    (dashboard charts), Bootstrap Colorpicker, Date Range Picker and
+    OverlayScrollbars</li>
+  </ul>
+  <p>To customize the look without rebuilding, copy
+  <code>qr-ce/assets</code> somewhere, edit it, and point
+  <code>ASSET_DIR</code> at it.</p>
+</section>
+
+<section id="registry">
+  <h2>Crate registry</h2>
+  <p>The crates are published to our own Cargo registry, served from this
+  site, so you can build your own edition or modules on top of them. Add the
+  registry to <code>.cargo/config.toml</code>:</p>
+<pre><code>[registries.artisan]
+index = "sparse+https://qrcrate.artisanstudio.net/index/"</code></pre>
+  <p>and depend on the crates in <code>Cargo.toml</code>:</p>
+<pre><code>qr-core = { version = "0.1.3", registry = "artisan" }
+qr-web  = { version = "0.1.3", registry = "artisan" }</code></pre>
+  <p>All crates share one version number. How releases are made:
+  <a href="docs/releasing.html">Releasing the crates</a>.</p>
+</section>
+
+<section id="developers">
+  <h2>Developer docs &amp; API reference</h2>
+  <ul>
+    <li><a href="docs/"><strong>Developer docs</strong></a>: architecture,
+    storage and tenancy model, the module system and
+    <a href="docs/architecture/writing-a-module.html">how to write a module</a>,
+    migration notes.</li>
+    <li><a href="api/"><strong>API reference</strong></a>: rustdoc for every
+    crate.</li>
+  </ul>
+</section>
+
+<section id="credits">
+  <h2>Credits &amp; license</h2>
+  <p>QrCodeHost CE is a rewrite of
+  <a href="https://github.com/giandonatoinverso/PHP-Dynamic-Qr-code">PHP Dynamic Qr code</a>
+  by Giandonato Inverso (MIT license), whose documentation this guide is
+  based on. The rewrite is maintained by Artisan Studio and licensed under
+  the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>.
+  AdminLTE, Bootstrap, jQuery, Font Awesome, Chart.js, htmx and the other
+  bundled libraries keep their own licenses.</p>
+</section>
+
+</main>
+</body>
+</html>

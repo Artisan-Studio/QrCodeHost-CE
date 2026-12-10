@@ -1,0 +1,84 @@
+/* User guide + API index for qrcrate.artisanstudio.net. No external fonts or scripts. */
+:root {
+  --bg: #ffffff;
+  --fg: #1f2933;
+  --muted: #5f6b7a;
+  --line: #e3e7ec;
+  --side-bg: #343a40;     /* AdminLTE sidebar, like the panel */
+  --side-fg: #c2c7d0;
+  --side-hi: #ffffff;
+  --accent: #007bff;      /* AdminLTE primary */
+  --code-bg: #f4f6f8;
+  --note-bg: #fff8e1;
+  --note-line: #f0c36d;
+  --side-w: 270px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16191d;
+    --fg: #e3e7ec;
+    --muted: #9aa5b1;
+    --line: #2c3238;
+    --side-bg: #1f2327;
+    --accent: #5aa9ff;
+    --code-bg: #22272d;
+    --note-bg: #2d2817;
+    --note-line: #8a6d2b;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+code { background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 0.9rem 1rem; border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+
+/* Sidebar */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--side-w);
+  overflow-y: auto; background: var(--side-bg); color: var(--side-fg);
+  padding: 1.5rem 1.25rem;
+}
+.sidebar a { color: var(--side-fg); text-decoration: none; }
+.sidebar a:hover, .sidebar a:focus { color: var(--side-hi); }
+.brand { display: block; font-size: 1.4rem; font-weight: 700; color: var(--side-hi) !important; }
+.brand span { font-weight: 300; }
+.brand-sub { margin: 0 0 1.25rem; font-size: 0.85rem; }
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar li { margin: 0.15rem 0; }
+.sidebar li ul { padding-left: 0.9rem; font-size: 0.92rem; }
+.side-links { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.12); }
+.side-links a { display: block; margin: 0.3rem 0; color: var(--side-hi); }
+
+/* Content */
+main { margin-left: var(--side-w); max-width: calc(var(--side-w) + 860px); padding: 2rem 3rem 4rem; }
+.page-head { border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+.page-head h1 { margin: 0; font-size: 2.2rem; }
+.meta { color: var(--muted); margin: 0.25rem 0 1rem; }
+section { padding-top: 1rem; }
+h2 { font-size: 1.6rem; margin: 1.5rem 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
+.note { background: var(--note-bg); border-left: 4px solid var(--note-line); padding: 0.6rem 0.9rem; border-radius: 0 4px 4px 0; }
+ul.cols { columns: 3 12rem; }
+table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; font-size: 0.93rem; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); }
+figure { margin: 1rem 0; }
+figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+
+/* Small screens: the sidebar becomes a header block. */
+@media (max-width: 860px) {
+  .sidebar { position: static; width: auto; }
+  main { margin-left: 0; padding: 1.25rem; }
+}
+
+/* Plain pages (api/index.html) */
+.plain-main { margin: 0 auto; max-width: 960px; padding: 2rem 1.5rem 4rem; }

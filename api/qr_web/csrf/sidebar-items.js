@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FIELD","HEADER"],"fn":["action_url","enforce","is_mutating","tokens_match"]};
