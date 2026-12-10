@@ -1,6 +1,11 @@
-<p align="center"><img src="https://www.giandonatoinverso.it/qrcode/dist/img/DynamicQRCode_Original.png"></p>
+# QrCodeHost CE
 
-**PHP Dynamic Qr code** is a script that allows the generation and saving of dynamic and static QR codes. It has a clean, responsive, and user-friendly design. It is based on [AdminLte](https://adminlte.io/), the "Best open source admin dashboard & control panel theme. Built on top of Bootstrap" and [Core PHP Admin Panel](https://github.com/chetans9/core-php-admin-panel), a simple Admin Panel written in core PHP that contains an implementation of general features you might need in your website admin panel like: record management (CRUD), secure authentication, pagination, filters.
+**QrCodeHost Community Edition** generates, stores and manages dynamic and
+static QR codes from a clean, responsive admin panel. It is a rewrite in
+Rust of [PHP Dynamic Qr code](https://github.com/giandonatoinverso/PHP-Dynamic-Qr-code)
+by Giandonato Inverso: same features and the same
+[AdminLTE](https://adminlte.io/) look, rebuilt as a single binary with a
+SQLite database and no external QR service.
 
 [LIVE DEMO](https://qrcode.giandonatoinverso.dev/)
 
@@ -8,58 +13,72 @@ username: admin
 
 password: admin
 
-[DOCUMENTATION](https://giandonatoinverso.it/qrcode/documentation)
+## Documentation
+
+- **[User guide](https://qrcrate.artisanstudio.net/)**: setup,
+  configuration, upgrading from the PHP version, using the panel
+- **[Developer docs](https://qrcrate.artisanstudio.net/docs/)**:
+  architecture, the module system, migration notes, releases
+- **[API reference](https://qrcrate.artisanstudio.net/api/)**: rustdoc for
+  every crate
+
+The sources are in [`documentation/`](documentation/) (user guide) and
+[`docs/`](docs/) (developer docs).
 
 # Features
 
-- **#1 Dynamic Qr code generator on GitHub with a database to store Qr codes**
-- Create unlimited Qr codes
-- Docker compose support
-- Control panel with 2 access levels
-- Multi-account 
-- Dashboard with advanced statistics on Qr codes created and on scans
-- Bulk download, bulk delete
-- Dynamic Qr code
-    - Create, modify, and delete Qr codes
-    - You can download your Qr codes when you want
-    - URL shortener with redirect
+- Create unlimited QR codes, stored in a database
+- Single binary, one SQLite file; Docker compose support
+- Multi-account, with 3 roles (Super, Admin, Member)
+- Dashboard with statistics on QR codes created and on scans
+- Bulk download (zip), bulk delete
+- Dynamic QR code
+    - Create, modify, and delete QR codes
+    - Change the destination at any time; the printed image never changes
+    - URL shortener with redirect and scan counting
     - Enable or disable the link redirect
-- Static Qr code
-    - Text QR Code
-    - Email QR Code
-    - Phone QR Code
-    - Sms QR Code
-    - Whatsapp QR Code
-    - Skype QR Code
-    - Location QR Code
-    - Vcard QR Code
-    - Event/calendar QR Code
-    - Bookmark QR Code
-    - Wifi QR Code
-    - Paypal QR Code
-    - Bitcoin QR Code
-- Customization of Qr codes
-    - 6 formats for images
-    - Foreground color
-    - Background color
-    - 4 levels of precision
-    - 10 sizes
-- Responsive bootstrap-based design
-- Easy to understand and expand code
-- Full OOP with classes and well-documented
-
-## What is included
-
-- PHP files
-- .sql file with sample data
-- JS files
-- CSS files
-- Docker compose file
+- Static QR code: 14 types
+    - Text, Email, Phone, SMS, WhatsApp, Skype, Location, vCard,
+      Event/calendar, Bookmark, Wi-Fi, PayPal, Bitcoin, 2FA (one-time password)
+- Customization of QR codes
+    - PNG or SVG, rendered locally
+    - Foreground and background color
+    - 4 error correction levels
+    - 10 sizes (100 to 1000 px)
+- Upgrade path from the PHP version: an importer for its MySQL database,
+  and printed `read.php?id=` codes keep working
+- Hardened: argon2id passwords, server-side sessions, CSRF protection,
+  rate-limited login, optional email for password reset
+- Extensible: every part of the panel is a module, and you can add your own
 
 ## Setup with docker compose
-1. download docker-compose.yml file
-2. Start docker stack
+
+1. Clone the repository (or download `docker-compose.yml` and `Dockerfile`).
+2. Choose the first super user and start the stack:
 ```bash
-docker compose build --no-cache && docker compose up -d
+ADMIN_USERNAME=admin ADMIN_PASSWORD='choose-a-strong-one' docker compose up -d --build
 ```
-3. Open your browser at http://localhost:80 and login with (username: superadmin, password: superadmin)
+3. Open your browser at http://localhost:8080 and log in with the username
+   and password you chose. There is no default password.
+
+Set `BASE_URL` to your public address: it is written into every dynamic QR
+code. All settings: [configuration](https://qrcrate.artisanstudio.net/#config).
+
+## Run from source
+
+```bash
+ADMIN_USERNAME=admin ADMIN_PASSWORD='a-long-password' DATA_DIR=./data \
+cargo run -p qr-ce --release
+```
+
+## Using the crates
+
+The crates are published to our own Cargo registry at
+`https://qrcrate.artisanstudio.net/index/`, so you can build your own
+edition or modules on top of them. See
+[Crate registry](https://qrcrate.artisanstudio.net/#registry).
+
+## License
+
+AGPL-3.0. The original PHP version, kept for reference in [`php/`](php/),
+is MIT-licensed (see [`php/LICENSE`](php/LICENSE)).
