@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-38e03947.js";
+            window.path_to_searchindex_js = "searchindex-1eaf33f6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-6d91071a.js"></script>
+        <script src="toc-9d36d668.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,29 +181,60 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="qrcodehost-ce-developer-docs"><a class="header" href="#qrcodehost-ce-developer-docs">QrCodeHost CE developer docs</a></h1>
-<p>Design and maintenance notes for the Rust rewrite of QrCodeHost Community
-Edition. They are published as a book at
+<p>These docs explain the Rust code in this repository: what is here, how to
+get the crates, how to work on them, and what the code provides for the
+hosted edition (EE) so that a change does not break it. They are published at
 <a href="https://qrcrate.artisanstudio.net/docs/">https://qrcrate.artisanstudio.net/docs/</a>, next to the
 <a href="https://qrcrate.artisanstudio.net/">user guide</a> and the
 <a href="https://qrcrate.artisanstudio.net/api/">API reference</a> (rustdoc for every
 crate).</p>
+<h2 id="what-is-here"><a class="header" href="#what-is-here">What is here</a></h2>
+<p>One repository, one Cargo workspace. The Community Edition (CE) is the
+<code>qr-ce</code> binary; the hosted edition (EE) lives in a private repository and
+is built from the same crates, taken from our crate registry, plus its own.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Crate</th><th>Folder</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>qr-core</code></td><td><code>qr-core/</code></td><td>Domain model and every trait the editions implement (repositories, storage, renderer, entitlements, mail, GeoIP). No SQL, no web framework</td></tr>
+<tr><td><code>qr-web</code></td><td><code>qr-web/</code></td><td>Web shell: the <code>Module</code> trait, composition, sessions, CSRF, flash, layout, <code>AppState</code> and <code>Extensions</code></td></tr>
+<tr><td><code>qr-db-sqlite</code></td><td><code>qr-db-sqlite/</code></td><td>SQLite implementation of the repository traits, with the core schema</td></tr>
+<tr><td><code>qr-storage-fs</code></td><td><code>qr-storage-fs/</code></td><td>Filesystem cache for rendered images</td></tr>
+<tr><td><code>qr-render</code></td><td><code>qr-render/</code></td><td>PNG/SVG renderer</td></tr>
+<tr><td><code>qr-mail-smtp</code></td><td><code>mail-smtp/</code></td><td>SMTP <code>Mailer</code></td></tr>
+<tr><td><code>qr-mod-auth</code>, <code>qr-mod-dashboard</code>, <code>qr-mod-qrcodes</code>, <code>qr-mod-users</code></td><td><code>modules/*</code></td><td>The panel’s modules, used by both editions</td></tr>
+<tr><td><code>qr-mod-hello</code></td><td><code>modules/hello/</code></td><td>Reference module (not published)</td></tr>
+<tr><td><code>qr-ce</code></td><td><code>qr-ce/</code></td><td>The CE binary: composes the above over SQLite and the filesystem</td></tr>
+<tr><td><code>qr-import</code></td><td><code>qr-import/</code></td><td>One-time importer from the PHP app (not published)</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>php/</code> holds the original PHP application, for reference only.</p>
+<h2 id="where-to-go-next"><a class="header" href="#where-to-go-next">Where to go next</a></h2>
 <ul>
-<li><strong>Architecture</strong>: how the crates fit together, the storage and tenancy
-model, the module system and how to write a module.</li>
-<li><strong>Migrating from PHP</strong>: moving an existing PHP Dynamic Qr code install
-to the Rust CE, and what behaves differently.</li>
-<li><strong>Project</strong>: how releases reach the crate registry, and the pricing
-rules for the hosted edition.</li>
+<li><strong><a href="contributing.html">Working on the code</a></strong>: build, run, test, and what a
+change needs before it is merged.</li>
+<li><strong><a href="using-the-crates.html">Using the crates</a></strong>: getting the published crates
+from the registry to build on them.</li>
+<li><strong><a href="hosted-edition.html">Supporting the hosted edition</a></strong>: what the public
+crates provide for EE, and the changes that get rejected because they
+would break it.</li>
+<li><strong>Architecture</strong>: how the pieces fit together (see the Architecture
+section of the table of contents).</li>
+<li><strong>Migrating from PHP</strong>: the importer and the parity audit.</li>
+<li><strong><a href="releasing.html">Releasing</a></strong>: how versions reach the registry.</li>
 </ul>
-<p>The book’s table of contents is <a href="SUMMARY.html"><code>SUMMARY.md</code></a>; a new page
-must be listed there to be published.</p>
+<p>The table of contents is <code>docs/SUMMARY.md</code>; a page must be listed there to
+be published.</p>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
 
-                            <a rel="next prefetch" href="architecture/index.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="contributing.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -214,7 +245,7 @@ must be listed there to be published.</p>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
 
-                    <a rel="next prefetch" href="architecture/index.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="contributing.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

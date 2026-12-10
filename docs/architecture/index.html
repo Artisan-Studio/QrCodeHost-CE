@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-38e03947.js";
+            window.path_to_searchindex_js = "../searchindex-1eaf33f6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6d91071a.js"></script>
+        <script src="../toc-9d36d668.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -192,8 +192,7 @@ modules that are or aren’t included in a given build. See
 <a href="./repo-structure.html"><code>repo-structure.md</code></a>.</p>
 <h2 id="status"><a class="header" href="#status">Status</a></h2>
 <p>The Community Edition is implemented: the crates in this repository follow
-these documents. Pages marked <em>plan</em> or <em>planned</em> describe work that has
-not been done yet.</p>
+these documents.</p>
 <h2 id="documents"><a class="header" href="#documents">Documents</a></h2>
 <ul>
 <li><a href="./repo-structure.html"><code>repo-structure.md</code></a> — the two-repo open-core
@@ -216,35 +215,19 @@ trait (routes vs. public_routes, grouped nav, per-backend migrations,
 <code>depends_on</code>, <code>startup_check</code>), shared <code>AppState</code> plus the <code>Extensions</code>
 service registry for edition-specific services, and compile-time
 composition. Extracted from the four CE modules.</li>
-<li><a href="./hosted-plan.html"><code>hosted-plan.md</code></a> — <em>plan.</em> Every change the hosted
-edition needs (public seams vs private modules), in phases, with the
-open decisions. Pricing rationale: <a href="../business/how-not-to-be-evil.html"><code>../business/how-not-to-be-evil.md</code></a>.</li>
 <li><a href="./writing-a-module.html"><code>writing-a-module.md</code></a> — step-by-step guide, with
-<code>rust/modules/hello</code> as the tested reference module.</li>
-<li><code>resolver.md</code> — <em>planned.</em> The public scan/redirect path: how
-<code>(host, identifier) -&gt; target</code> resolution works in CE (same binary) vs.
-hosted (possibly a separate service), both calling into the same core.</li>
-<li><code>domains.md</code> — <em>planned.</em> Custom/linked domain verification (the TXT
-record flow), certificate issuance, and the gRPC call to the existing
-Rust domain-management service. The storage shape is already defined
-in <code>tenancy-and-auth.md</code>; this covers the mechanics.</li>
+<code>modules/hello</code> as the tested reference module.</li>
 </ul>
-<h2 id="non-goals-for-now"><a class="header" href="#non-goals-for-now">Non-goals (for now)</a></h2>
-<ul>
-<li>No gRPC / domain-management integration contract yet — that belongs to
-the hosted tier and is deliberately deferred until the core exists and
-the module system is proven.</li>
-<li>No decision on packaging format for the hosted build (binary feature
-flags vs. separate crate graph) beyond “it’s a Cargo feature, not a
-runtime plugin” — Rust has no stable ABI, so modules are compile-time,
-not dynamically loaded <code>.so</code> files.</li>
-</ul>
+<p>What the public crates provide for the hosted edition, and the changes
+that would break it: <a href="../hosted-edition.html">Supporting the hosted edition</a>.</p>
+<p>Modules are composed at compile time, not loaded as plugins: Rust has no
+stable ABI, so an edition is a binary that lists its modules.</p>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../index.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../hosted-edition.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -258,7 +241,7 @@ not dynamically loaded <code>.so</code> files.</li>
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../index.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../hosted-edition.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
