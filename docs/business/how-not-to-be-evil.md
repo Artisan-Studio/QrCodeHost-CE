@@ -35,11 +35,15 @@ and October 2026; many are vendor-written. Re-check before quoting them.
 
 ## Our rules
 
-1. **A printed code never stops working.** Throwing away printed material to
-   extract a payment is the market's worst habit. But a lapse cannot be
-   invisible either, or there is no reason to pay. So an unpaid account
-   gets an honest, escalating notice (see [The lapse ladder](#the-lapse-ladder)),
-   never a dead code. The account and its data are kept indefinitely.
+1. **A printed code on our own domain never stops working.** Throwing away
+   printed material to extract a payment is the market's worst habit. But a
+   lapse cannot be invisible either, or there is no reason to pay. So an
+   unpaid Dynamic account gets an honest, escalating notice (see
+   [The lapse ladder](#the-lapse-ladder)), never a dead code. The one
+   exception is **Pro**: it runs custom-domain routing and other services
+   that cost us to keep up, so after the ladder an unpaid Pro account is
+   suspended and its codes stop resolving. Pro is told this up front and
+   at every step. Data is kept indefinitely on every plan.
 2. **No lock-in.** Codes can be exported, and a customer whose codes use
    their own domain can point that domain at a self-hosted Community Edition
    and keep every printed code working. Open core makes this real.
@@ -53,7 +57,7 @@ and October 2026; many are vendor-written. Re-check before quoting them.
 ## The lapse ladder
 
 **Grace first.** Most lapses are an expired or declined card. While the
-payment processor retries (about two weeks), codes redirect normally and
+payment processor retries (about three days), codes redirect normally and
 the owner is emailed. A deliberate cancellation skips the grace period.
 
 **Then the notice.** Scans land on a page shown to the person scanning:
@@ -74,14 +78,17 @@ No ads, ever.
 | Week 2 | 8 s |
 | Week 3 | 15 s |
 | Week 4 | 30 s |
-| After ~30 days | Notice with a "Continue to example.com" button; no auto-redirect, indefinitely |
+| After ~30 days | Notice with a "Continue to example.com" button; no auto-redirect. **Dynamic: indefinitely. Pro: for 7 days, then the account is suspended** |
 
 - The owner is emailed when the ladder starts and at each step, and sees a
   banner in the dashboard. Ideally they hear it from us, not their customers.
 - Scans keep counting, so a returning owner sees what the lapse cost them.
 - Paying again restores normal redirects immediately.
 - A lapsed Pro customer's **custom domain keeps being served** (with the
-  same notice); falling back to our domain would break their printed codes.
+  same notice) until the suspension at the end of the ladder; we never
+  silently fall back to our domain, which would break their printed codes.
+  Because their own domain is theirs, they can point it at a self-hosted CE
+  (rule 2) at any time to keep those codes alive.
 - The account is read-only while lapsed: list, view and download work;
   creating, editing and new analytics do not.
 - Leaving stays possible at any point: export, and point a custom domain at
@@ -92,8 +99,8 @@ No ads, ever.
 | Plan | Price | Includes |
 |---|---|---|
 | Free | $0, no account | Static codes |
-| Dynamic | ~$2.99/mo or $29/yr | Unlimited dynamic codes, scan tracking, on our shared domain |
-| Pro | ~$5.99/mo or $59/yr | Dynamic + custom domains + full analytics |
+| Dynamic | $3.99/mo or $39/yr (yearly proposed) | Up to 20 dynamic codes, basic scan tracking, on our shared domain |
+| Pro | $6.99/mo or $69/yr (yearly proposed) | Unlimited dynamic codes, custom domains, full analytics |
 
 Teams (multiple users per account) are deferred.
 

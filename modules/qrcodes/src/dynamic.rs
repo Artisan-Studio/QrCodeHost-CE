@@ -135,6 +135,7 @@ pub(crate) async fn create(
 async fn create_inner(state: &AppState, auth: &AuthContext, f: &Fields) -> Result<Response> {
     let ctx = &auth.ctx;
     ensure_allowed(state, ctx, Need::WriteDynamic).await?;
+    ensure_room_for_dynamic(state, ctx).await?;
     let label = parse_label(f)?;
     let target = parse_link(&field(f, "link"))?;
     let state_v = parse_state(f)?.unwrap_or(QrState::Enabled);
