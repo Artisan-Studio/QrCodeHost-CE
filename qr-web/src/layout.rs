@@ -4,7 +4,7 @@
 //! and `dist/` directories placed in `Config::asset_dir` works unchanged.
 
 use crate::components::{csrf_input, flash_alerts};
-use crate::config::Config;
+use crate::config::{Config, Layout};
 use crate::flash::FlashMessage;
 use crate::module::{role_satisfies, NavEntry};
 use crate::session::AuthContext;
@@ -132,15 +132,23 @@ enum SidebarItem<'a> {
     },
 }
 
+fn visible(ctx: &PageContext, e: &NavEntry) -> bool {
+    e.required_role
+        .map(|r| role_satisfies(ctx.auth.ctx.role, r))
+        .unwrap_or(true)
+}
+
 /// Role-filtered nav entries, with grouped ones gathered under a single
-/// tree node placed where the group's first entry sorts.
-fn sidebar_items<'a>(ctx: &'a PageContext) -> Vec<SidebarItem<'a>> {
+/// tree node (sidebar) or dropdown (top bar) placed where the group's first
+/// entry sorts. `bar_only` leaves out the entries meant for the top bar's
+/// user menu.
+fn nav_items<'a>(ctx: &'a PageContext, bar_only: bool) -> Vec<SidebarItem<'a>> {
     let mut out: Vec<SidebarItem<'a>> = Vec::new();
-    for e in ctx.nav.iter().filter(|e| {
-        e.required_role
-            .map(|r| role_satisfies(ctx.auth.ctx.role, r))
-            .unwrap_or(true)
-    }) {
+    for e in ctx
+        .nav
+        .iter()
+        .filter(|e| visible(ctx, e) && !(bar_only && e.user_menu))
+    {
         match &e.group {
             None => out.push(SidebarItem::Single(e)),
             Some((label, icon)) => {
@@ -169,8 +177,17 @@ fn nav_link(ctx: &PageContext, e: &NavEntry) -> Markup {
         li class="nav-item" {
             a href=(e.href) class={"nav-link" @if is_active(&ctx.path, &e.href) { " active" }} {
                 i class={"nav-icon " (icon_class(e.icon.as_deref().unwrap_or("far fa-circle")))} {}
-                p { (e.label) }
+                p { (e.label) (badge(e, "right")) }
             }
+        }
+    }
+}
+
+/// The small pill next to a label, if the entry has one.
+fn badge(e: &NavEntry, extra: &str) -> Markup {
+    html! {
+        @if let Some(b) = &e.badge {
+            span class={"badge badge-info nav-badge " (extra)} { (b) }
         }
     }
 }
@@ -185,7 +202,7 @@ fn sidebar(ctx: &PageContext) -> Markup {
             div class="sidebar" {
                 nav class="mt-2" {
                     ul class="nav nav-pills nav-sidebar flex-column nav-legacy" data-widget="treeview" role="menu" data-accordion="false" {
-                        @for item in sidebar_items(ctx) {
+                        @for item in nav_items(ctx, false) {
                             @match item {
                                 SidebarItem::Single(e) => { (nav_link(ctx, e)) }
                                 SidebarItem::Group { label, icon, entries } => {
@@ -237,6 +254,102 @@ fn navbar(ctx: &PageContext) -> Markup {
     }
 }
 
+fn bar_link(ctx: &PageContext, e: &NavEntry) -> Markup {
+    let active = is_active(&ctx.path, &e.href);
+    html! {
+        li class="nav-item" {
+            a href=(e.href) class={"nav-link" @if active { " active" }} aria-current=[active.then_some("page")] {
+                @if let Some(i) = &e.icon { i class={(icon_class(i)) " mr-1"} {} }
+                (e.label) (badge(e, "ml-2"))
+            }
+        }
+    }
+}
+
+fn user_menu(ctx: &PageContext) -> Markup {
+    let entries: Vec<&NavEntry> = ctx
+        .nav
+        .iter()
+        .filter(|e| e.user_menu && visible(ctx, e))
+        .collect();
+    let any_active = entries.iter().any(|e| is_active(&ctx.path, &e.href));
+    html! {
+        li class="nav-item dropdown user-menu" {
+            a class={"nav-link dropdown-toggle" @if any_active { " active" }} href="#" data-toggle="dropdown"
+                aria-haspopup="true" aria-expanded="false" {
+                i class="fas fa-user-circle mr-1" {} span class="user-name" { (ctx.auth.username) }
+            }
+            div class="dropdown-menu dropdown-menu-right" {
+                span class="dropdown-header" { "Signed in as " strong { (ctx.auth.username) } }
+                @if !entries.is_empty() {
+                    div class="dropdown-divider" {}
+                    @for e in entries {
+                        @let active = is_active(&ctx.path, &e.href);
+                        a href=(e.href) class={"dropdown-item" @if active { " active" }} {
+                            @if let Some(i) = &e.icon { i class={(icon_class(i)) " mr-2"} {} }
+                            (e.label) (badge(e, "ml-2"))
+                        }
+                    }
+                }
+                div class="dropdown-divider" {}
+                form method="post" action="/logout" class="m-0" {
+                    (ctx.csrf_input())
+                    button type="submit" class="dropdown-item" {
+                        i class="fas fa-sign-out-alt mr-2" {} "Logout"
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The top-bar shell's navbar: brand, nav links and dropdowns (collapsing
+/// behind a hamburger on small screens), user menu on the right.
+fn topnav(ctx: &PageContext) -> Markup {
+    html! {
+        nav class="main-header navbar navbar-expand-md navbar-dark topnav" {
+            div class="container" {
+                a href="/" class="navbar-brand" {
+                    i class="fas fa-qrcode text-primary mr-2" {}
+                    span class="brand-text font-weight-light" { (ctx.config.app_name) }
+                }
+                button class="navbar-toggler order-2" type="button" data-toggle="collapse"
+                    data-target="#topnav-collapse" aria-controls="topnav-collapse"
+                    aria-expanded="false" aria-label="Toggle navigation" {
+                    span class="navbar-toggler-icon" {}
+                }
+                div class="collapse navbar-collapse order-3" id="topnav-collapse" {
+                    ul class="navbar-nav" {
+                        @for item in nav_items(ctx, true) {
+                            @match item {
+                                SidebarItem::Single(e) => { (bar_link(ctx, e)) }
+                                SidebarItem::Group { label, icon, entries } => {
+                                    @let open = entries.iter().any(|e| is_active(&ctx.path, &e.href));
+                                    li class="nav-item dropdown" {
+                                        a href="#" class={"nav-link dropdown-toggle" @if open { " active" }}
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" {
+                                            i class={(icon_class(icon)) " mr-1"} {} (label)
+                                        }
+                                        div class="dropdown-menu" {
+                                            @for e in entries {
+                                                @let active = is_active(&ctx.path, &e.href);
+                                                a href=(e.href) class={"dropdown-item" @if active { " active" }} {
+                                                    (e.label) (badge(e, "ml-2"))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                ul class="navbar-nav ml-auto order-1 order-md-4 navbar-no-expand" { (user_menu(ctx)) }
+            }
+        }
+    }
+}
+
 fn footer(config: &Config) -> Markup {
     html! {
         footer class="main-footer text-sm" {
@@ -248,9 +361,19 @@ fn footer(config: &Config) -> Markup {
     }
 }
 
+fn body_class(config: &Config) -> &'static str {
+    match config.layout {
+        Layout::Sidebar => {
+            "hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed"
+        }
+        Layout::TopNav => "hold-transition layout-top-nav",
+    }
+}
+
 /// Full authenticated page: head, navbar (with CSRF logout form), sidebar
 /// from the live module nav (filtered by the actor's role), flash alerts,
-/// content, footer, scripts. The `<body>` carries
+/// content, footer, scripts. With `Layout::TopNav` the navbar is the dark
+/// top bar and there is no sidebar. The `<body>` carries
 /// `hx-headers='{"X-CSRF-Token": ...}'` so every HTMX request is CSRF-valid.
 pub fn page(ctx: &PageContext, title: &str, content: Markup) -> Markup {
     page_with_actions(ctx, title, html! {}, content)
@@ -263,6 +386,8 @@ pub fn page_with_actions(
     content: Markup,
 ) -> Markup {
     let hx = serde_json::json!({ "X-CSRF-Token": ctx.auth.csrf_token }).to_string();
+    let top = ctx.config.layout == Layout::TopNav;
+    let container = if top { "container" } else { "container-fluid" };
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -270,13 +395,17 @@ pub fn page_with_actions(
                 (head(&ctx.config, title))
                 meta name="csrf-token" content=(ctx.auth.csrf_token);
             }
-            body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed" hx-headers=(hx) {
+            body class=(body_class(&ctx.config)) hx-headers=(hx) {
                 div class="wrapper" {
-                    (navbar(ctx))
-                    (sidebar(ctx))
+                    @if top {
+                        (topnav(ctx))
+                    } @else {
+                        (navbar(ctx))
+                        (sidebar(ctx))
+                    }
                     div class="content-wrapper" {
                         div class="content-header" {
-                            div class="container-fluid" {
+                            div class=(container) {
                                 div class="row mb-2" {
                                     div class="col-sm-6" { h1 class="m-0 text-dark" { (title) } }
                                     div class="col-sm-6" {
@@ -289,10 +418,10 @@ pub fn page_with_actions(
                         }
                         (flash_alerts(&ctx.flashes))
                         section class="content" {
-                            div class="container-fluid" { (content) }
+                            div class=(container) { (content) }
                         }
                     }
-                    aside class="control-sidebar control-sidebar-dark" {}
+                    @if !top { aside class="control-sidebar control-sidebar-dark" {} }
                     (footer(&ctx.config))
                 }
                 (scripts(&ctx.config))
@@ -321,6 +450,133 @@ pub fn bare_page(config: &Config, title: &str, body_class: &str, content: Markup
 #[cfg(test)]
 mod tests {
     use super::*;
+    use chrono::Utc;
+    use qr_core::{Role, Session, TenantContext, TenantId, UserId};
+
+    fn entries() -> Vec<NavEntry> {
+        vec![
+            NavEntry::new("Dashboard", "/").icon("fa-home").order(0),
+            NavEntry::new("List all", "/dynamic").group("Dynamic codes", "fa-qrcode"),
+            NavEntry::new("Add new", "/dynamic/new").group("Dynamic codes", "fa-qrcode"),
+            NavEntry::new("Domains", "/domains").badge("Pro"),
+            NavEntry::new("Users", "/users").required_role(Role::Super),
+            NavEntry::new("Billing", "/billing").in_user_menu(),
+        ]
+    }
+
+    fn ctx(layout: Layout, role: Role, path: &str) -> PageContext {
+        let now = Utc::now();
+        PageContext {
+            auth: AuthContext {
+                ctx: TenantContext {
+                    tenant_id: TenantId(1),
+                    actor: UserId(1),
+                    role,
+                },
+                session: Session {
+                    id_hash: "h".into(),
+                    user_id: UserId(1),
+                    tenant_id: TenantId(1),
+                    csrf_token: "tok".into(),
+                    created_at: now,
+                    last_seen_at: now,
+                    expires_at: now,
+                },
+                csrf_token: "tok".into(),
+                username: "alice".into(),
+            },
+            nav: Arc::new(entries()),
+            flashes: vec![FlashMessage::success("Saved it")],
+            config: Arc::new(Config {
+                layout,
+                ..Config::default()
+            }),
+            path: path.into(),
+        }
+    }
+
+    fn render(layout: Layout, role: Role, path: &str) -> String {
+        let c = ctx(layout, role, path);
+        c.render_with_actions("Things", html! { "ACTION" }, html! { p { "BODY" } })
+            .into_string()
+    }
+
+    #[test]
+    fn default_layout_is_the_sidebar() {
+        assert_eq!(Config::default().layout, Layout::Sidebar);
+        let h = render(Layout::default(), Role::Super, "/");
+        assert!(h.contains("main-sidebar"));
+        assert!(h.contains("sidebar-mini"));
+        assert!(!h.contains("layout-top-nav"));
+        assert!(!h.contains("navbar-toggler"));
+        // The badge shows in the sidebar too; the user-menu entry is a plain item.
+        assert!(h.contains(r#"badge badge-info nav-badge right">Pro"#));
+        assert!(h.contains(r#"href="/billing""#));
+    }
+
+    #[test]
+    fn topnav_renders_links_groups_and_badge() {
+        let h = render(Layout::TopNav, Role::Super, "/domains");
+        assert!(h.contains(r#"<body class="hold-transition layout-top-nav""#));
+        assert!(!h.contains("main-sidebar"));
+        assert!(!h.contains("sidebar-mini"));
+        assert!(h.contains("navbar-toggler"));
+        assert!(h.contains(r#"id="topnav-collapse""#));
+        // Top-level entries are links, grouped ones one dropdown.
+        assert!(h.contains(r#"href="/domains""#));
+        assert!(h.contains(r#"badge badge-info nav-badge ml-2">Pro"#));
+        assert_eq!(h.matches("Dynamic codes").count(), 1);
+        assert!(
+            h.contains(r#"class="dropdown-item" href="/dynamic""#)
+                || h.contains(r#"href="/dynamic" class="dropdown-item""#)
+        );
+        assert!(h.contains(r#"href="/dynamic/new""#));
+        // Content area, header, actions and flashes survive.
+        assert!(h.contains("<h1"));
+        assert!(h.contains("ACTION") && h.contains("BODY"));
+        assert!(h.contains("Saved it"));
+        assert!(h.contains(r#"hx-headers="#));
+        assert!(h.contains("main-footer"));
+    }
+
+    #[test]
+    fn topnav_marks_the_active_entry() {
+        let h = render(Layout::TopNav, Role::Super, "/domains");
+        assert!(h.contains(r#"class="nav-link active" aria-current="page""#));
+        assert_eq!(h.matches(r#"nav-link active"#).count(), 1);
+        // A child of a group lights the dropdown toggle, not the plain links.
+        let h = render(Layout::TopNav, Role::Super, "/dynamic/new");
+        assert!(h.contains(r#"nav-link dropdown-toggle active"#));
+        assert!(
+            h.contains(r#"dropdown-item active" href="/dynamic/new""#)
+                || h.contains(r#"href="/dynamic/new" class="dropdown-item active""#)
+        );
+        assert!(!h.contains(r#"nav-link active"#));
+    }
+
+    #[test]
+    fn topnav_filters_by_role() {
+        let member = render(Layout::TopNav, Role::Member, "/");
+        assert!(!member.contains(r#"href="/users""#));
+        let sup = render(Layout::TopNav, Role::Super, "/");
+        assert!(sup.contains(r#"href="/users""#));
+        let side = render(Layout::Sidebar, Role::Member, "/");
+        assert!(!side.contains(r#"href="/users""#));
+    }
+
+    #[test]
+    fn topnav_user_menu_has_entries_and_logout() {
+        let h = render(Layout::TopNav, Role::Member, "/");
+        let at = h.find("user-menu").expect("user menu");
+        let menu = &h[at..];
+        assert!(menu.contains("alice"));
+        assert!(menu.contains(r#"href="/billing""#));
+        assert!(menu.contains(r#"action="/logout""#));
+        assert!(menu.contains(r#"name="csrf_token""#) || menu.contains("tok"));
+        // The user-menu entry is not repeated in the bar itself.
+        assert_eq!(h.matches(r#"href="/billing""#).count(), 1);
+        assert!(h[..at].find(r#"href="/billing""#).is_none());
+    }
 
     #[test]
     fn active_matching() {

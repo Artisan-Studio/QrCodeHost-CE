@@ -5,7 +5,7 @@ use crate::state::AppState;
 use axum::Router;
 use qr_core::Role;
 
-/// One sidebar link.
+/// One navigation link (sidebar item or top-bar link).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NavEntry {
     pub label: String,
@@ -19,9 +19,15 @@ pub struct NavEntry {
     pub order: i32,
     /// Hidden unless the actor's role is at least this (Super > Admin > Member).
     pub required_role: Option<Role>,
-    /// Collapsible sidebar group `(label, icon)`. Entries sharing a group
-    /// label are rendered together as a tree, at the position of the first.
+    /// Group `(label, icon)`: a collapsible tree in the sidebar, a dropdown in
+    /// the top bar. Entries sharing a group label are rendered together, at
+    /// the position of the first.
     pub group: Option<(String, String)>,
+    /// Small pill next to the label (e.g. `"Pro"`), in both layouts.
+    pub badge: Option<String>,
+    /// In the top-bar layout, list this entry in the user menu (right-hand
+    /// dropdown) instead of the bar. The sidebar layout ignores it.
+    pub user_menu: bool,
 }
 
 impl NavEntry {
@@ -33,6 +39,8 @@ impl NavEntry {
             order: 100,
             required_role: None,
             group: None,
+            badge: None,
+            user_menu: false,
         }
     }
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
@@ -45,6 +53,14 @@ impl NavEntry {
     }
     pub fn group(mut self, label: impl Into<String>, icon: impl Into<String>) -> Self {
         self.group = Some((label.into(), icon.into()));
+        self
+    }
+    pub fn badge(mut self, badge: impl Into<String>) -> Self {
+        self.badge = Some(badge.into());
+        self
+    }
+    pub fn in_user_menu(mut self) -> Self {
+        self.user_menu = true;
         self
     }
     pub fn required_role(mut self, role: Role) -> Self {
