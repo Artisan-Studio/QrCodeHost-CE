@@ -77,8 +77,3 @@ The crates are published to our own Cargo registry at
 `https://qrcrate.artisanstudio.net/index/`, so you can build your own
 edition or modules on top of them. See
 [Crate registry](https://qrcrate.artisanstudio.net/#registry).
-
-## License
-
-AGPL-3.0. The original PHP version, kept for reference in [`php/`](php/),
-is MIT-licensed (see [`php/LICENSE`](php/LICENSE)).
