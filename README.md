@@ -1,3 +1,5 @@
+<p align="center"><img src="documentation/assets/img/dashboard.png" alt="QrCodeHost CE dashboard" width="800"></p>
+
 # QrCodeHost CE
 
 **QrCodeHost Community Edition** generates, stores and manages dynamic and
