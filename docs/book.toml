@@ -1,0 +1,16 @@
+# mdBook config for the developer docs, published at
+# https://qrcrate.artisanstudio.net/docs/ by .github/workflows/docs.yml.
+# Build locally: scripts/build-site.py (or `mdbook build docs`).
+[book]
+title = "QrCodeHost CE: developer docs"
+language = "en"
+src = "."
+
+[build]
+build-dir = "../target/book"
+create-missing = false
+
+[output.html]
+site-url = "/docs/"
+git-repository-url = "https://github.com/Artisan-Studio/QrCodeHost-CE"
+edit-url-template = "https://github.com/Artisan-Studio/QrCodeHost-CE/edit/main/docs/{path}"

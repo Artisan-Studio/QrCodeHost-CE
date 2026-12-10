@@ -11,7 +11,7 @@
 //!   `csrf_token` or `X-CSRF-Token`); deletes the server-side session and
 //!   remember-me series and clears both cookies.
 //!
-//! When `AppState::mailer` is set, the email-link flows in [`email_flows`]
+//! When `AppState::mailer` is set, the email-link flows in `email_flows`
 //! are also active (`/forgot-password`, `/reset-password`, `/verify-email`,
 //! `/resend-verification`); without a mailer those routes answer 404 and the
 //! login page has no "forgot password" link.

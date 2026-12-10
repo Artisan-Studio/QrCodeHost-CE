@@ -13,8 +13,9 @@ modules that are or aren't included in a given build. See
 
 ## Status
 
-Design stage. No code has been written yet. Documents here are the
-contract the implementation will be checked against.
+The Community Edition is implemented: the crates in this repository follow
+these documents. Pages marked *plan* or *planned* describe work that has
+not been done yet.
 
 ## Documents
 
