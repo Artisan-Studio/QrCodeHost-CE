@@ -111,9 +111,24 @@ these outcomes changes what EE customers' printed codes do.
 ### Domains and host-based resolving
 
 `Domain`, `DomainRepository` and `resolve(host, identifier)` exist for
-EE's custom domains. A host naming an active domain resolves only codes
-parked on that domain; any other host resolves the instance's own codes,
-which is all CE ever has. Keep passing the request's host to the resolver.
+EE's custom domains. CE has no domains, so all of this is inert there, but
+it must keep working:
+
+- A host naming an active domain resolves only codes parked on that
+  domain; any other host resolves the instance's own codes, which is all CE
+  ever has. Keep passing the request's host to the resolver.
+- `DomainRepository::find_active_by_fqdn` is the pre-tenant lookup EE uses
+  to route a custom host.
+- A code on a domain encodes `https://{fqdn}/{identifier}` (no `/r/`);
+  other codes encode `{BASE_URL}/r/{identifier}`. Everything that renders
+  or downloads an image gets the payload from the one helper in the
+  qrcodes module (`payload_of`, built on `Qrcode::payload_on`). Never build
+  a dynamic code's URL anywhere else.
+- A code's domain is chosen on create, only from the tenant's active
+  domains and only when entitlements allow `custom_domains`; it is never
+  changed on edit, since that would change every printed copy.
+- `Identifier::RESERVED` (`__check`, `robots.txt`, `favicon.ico`) are paths
+  EE serves at the root of custom hosts and can never be identifiers.
 
 ### Scan events and privacy
 
@@ -148,6 +163,7 @@ See [Releasing](releasing.md).
 - [ ] No new `AppState` field for a single feature.
 - [ ] Create and edit paths still ask `EntitlementsProvider`.
 - [ ] Resolver outcomes for suspension and notices are unchanged.
+- [ ] Dynamic code URLs still come only from `payload_of`.
 - [ ] No IP or raw User-Agent is stored.
 - [ ] Features still work, or switch themselves off, without a mailer or GeoIP.
 
