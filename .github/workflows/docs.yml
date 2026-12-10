@@ -7,7 +7,7 @@ name: docs
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - "documentation/**"
       - "docs/**"
@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: master
 
       - name: Install mdBook
         run: |
@@ -84,7 +84,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: master
 
       - uses: actions/download-artifact@v4
         with:

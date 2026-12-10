@@ -55,7 +55,7 @@ The Pages site also serves the docs, from the same `registry` branch:
 | `/api/` | every crate except `qr-import` | `cargo doc --no-deps` |
 
 `.github/workflows/docs.yml` builds them with `scripts/build-site.py` on
-every push to `main` that touches docs or code, after every release, and
+every push to `master` that touches docs or code, after every release, and
 on demand (Actions -> docs -> Run workflow). It replaces only those paths
 on the branch; `index/`, `crates/` and `CNAME` stay as the release left them.
 `release.yml` needs no change for this: `registry.py` never writes the docs
