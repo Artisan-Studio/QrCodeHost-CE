@@ -151,31 +151,45 @@
 <a href=#151 id=151 data-nosnippet>151</a>        rows.iter().map(from_row).collect()
 <a href=#152 id=152 data-nosnippet>152</a>    }
 <a href=#153 id=153 data-nosnippet>153</a>
-<a href=#154 id=154 data-nosnippet>154</a>    <span class="kw">async fn </span>set_domain_status(
-<a href=#155 id=155 data-nosnippet>155</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#156 id=156 data-nosnippet>156</a>        id: DomainId,
-<a href=#157 id=157 data-nosnippet>157</a>        status: DomainStatus,
-<a href=#158 id=158 data-nosnippet>158</a>        at: DateTime&lt;Utc&gt;,
-<a href=#159 id=159 data-nosnippet>159</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
-<a href=#160 id=160 data-nosnippet>160</a>        <span class="kw">let </span>r = sqlx::query(
-<a href=#161 id=161 data-nosnippet>161</a>            <span class="string">"UPDATE domains SET status = ?, \
-<a href=#162 id=162 data-nosnippet>162</a>             verified_at = CASE WHEN ? = 'active' THEN COALESCE(verified_at, ?) ELSE verified_at END \
-<a href=#163 id=163 data-nosnippet>163</a>             WHERE id = ?"</span>,
-<a href=#164 id=164 data-nosnippet>164</a>        )
-<a href=#165 id=165 data-nosnippet>165</a>        .bind(status_str(status))
-<a href=#166 id=166 data-nosnippet>166</a>        .bind(status_str(status))
-<a href=#167 id=167 data-nosnippet>167</a>        .bind(ts(at))
-<a href=#168 id=168 data-nosnippet>168</a>        .bind(id.<span class="number">0</span>)
-<a href=#169 id=169 data-nosnippet>169</a>        .execute(<span class="kw-2">&amp;</span><span class="self">self</span>.pool)
-<a href=#170 id=170 data-nosnippet>170</a>        .<span class="kw">await
-<a href=#171 id=171 data-nosnippet>171</a>        </span>.map_err(|e| <span class="kw">match </span>db_err(e) {
-<a href=#172 id=172 data-nosnippet>172</a>            Error::Conflict(<span class="kw">_</span>) =&gt; Error::Conflict(<span class="string">"domain already registered"</span>.into()),
-<a href=#173 id=173 data-nosnippet>173</a>            o =&gt; o,
-<a href=#174 id=174 data-nosnippet>174</a>        })<span class="question-mark">?</span>;
-<a href=#175 id=175 data-nosnippet>175</a>        <span class="kw">if </span>r.rows_affected() == <span class="number">0 </span>{
-<a href=#176 id=176 data-nosnippet>176</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::NotFound);
-<a href=#177 id=177 data-nosnippet>177</a>        }
-<a href=#178 id=178 data-nosnippet>178</a>        <span class="prelude-val">Ok</span>(())
-<a href=#179 id=179 data-nosnippet>179</a>    }
-<a href=#180 id=180 data-nosnippet>180</a>}
+<a href=#154 id=154 data-nosnippet>154</a>    <span class="kw">async fn </span>find_active_by_fqdn(<span class="kw-2">&amp;</span><span class="self">self</span>, fqdn: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;Domain&gt;&gt; {
+<a href=#155 id=155 data-nosnippet>155</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(fqdn) = normalize_fqdn(fqdn) <span class="kw">else </span>{
+<a href=#156 id=156 data-nosnippet>156</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#157 id=157 data-nosnippet>157</a>        };
+<a href=#158 id=158 data-nosnippet>158</a>        <span class="kw">let </span>row = sqlx::query(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#159 id=159 data-nosnippet>159</a>            <span class="string">"SELECT {COLS} FROM domains WHERE fqdn = ? AND status = 'active'"
+<a href=#160 id=160 data-nosnippet>160</a>        </span>))
+<a href=#161 id=161 data-nosnippet>161</a>        .bind(fqdn)
+<a href=#162 id=162 data-nosnippet>162</a>        .fetch_optional(<span class="kw-2">&amp;</span><span class="self">self</span>.pool)
+<a href=#163 id=163 data-nosnippet>163</a>        .<span class="kw">await
+<a href=#164 id=164 data-nosnippet>164</a>        </span>.map_err(db_err)<span class="question-mark">?</span>;
+<a href=#165 id=165 data-nosnippet>165</a>        row.as_ref().map(from_row).transpose()
+<a href=#166 id=166 data-nosnippet>166</a>    }
+<a href=#167 id=167 data-nosnippet>167</a>
+<a href=#168 id=168 data-nosnippet>168</a>    <span class="kw">async fn </span>set_domain_status(
+<a href=#169 id=169 data-nosnippet>169</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#170 id=170 data-nosnippet>170</a>        id: DomainId,
+<a href=#171 id=171 data-nosnippet>171</a>        status: DomainStatus,
+<a href=#172 id=172 data-nosnippet>172</a>        at: DateTime&lt;Utc&gt;,
+<a href=#173 id=173 data-nosnippet>173</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+<a href=#174 id=174 data-nosnippet>174</a>        <span class="kw">let </span>r = sqlx::query(
+<a href=#175 id=175 data-nosnippet>175</a>            <span class="string">"UPDATE domains SET status = ?, \
+<a href=#176 id=176 data-nosnippet>176</a>             verified_at = CASE WHEN ? = 'active' THEN COALESCE(verified_at, ?) ELSE verified_at END \
+<a href=#177 id=177 data-nosnippet>177</a>             WHERE id = ?"</span>,
+<a href=#178 id=178 data-nosnippet>178</a>        )
+<a href=#179 id=179 data-nosnippet>179</a>        .bind(status_str(status))
+<a href=#180 id=180 data-nosnippet>180</a>        .bind(status_str(status))
+<a href=#181 id=181 data-nosnippet>181</a>        .bind(ts(at))
+<a href=#182 id=182 data-nosnippet>182</a>        .bind(id.<span class="number">0</span>)
+<a href=#183 id=183 data-nosnippet>183</a>        .execute(<span class="kw-2">&amp;</span><span class="self">self</span>.pool)
+<a href=#184 id=184 data-nosnippet>184</a>        .<span class="kw">await
+<a href=#185 id=185 data-nosnippet>185</a>        </span>.map_err(|e| <span class="kw">match </span>db_err(e) {
+<a href=#186 id=186 data-nosnippet>186</a>            Error::Conflict(<span class="kw">_</span>) =&gt; Error::Conflict(<span class="string">"domain already registered"</span>.into()),
+<a href=#187 id=187 data-nosnippet>187</a>            o =&gt; o,
+<a href=#188 id=188 data-nosnippet>188</a>        })<span class="question-mark">?</span>;
+<a href=#189 id=189 data-nosnippet>189</a>        <span class="kw">if </span>r.rows_affected() == <span class="number">0 </span>{
+<a href=#190 id=190 data-nosnippet>190</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::NotFound);
+<a href=#191 id=191 data-nosnippet>191</a>        }
+<a href=#192 id=192 data-nosnippet>192</a>        <span class="prelude-val">Ok</span>(())
+<a href=#193 id=193 data-nosnippet>193</a>    }
+<a href=#194 id=194 data-nosnippet>194</a>}
 </code></pre></div></section></main></body></html>
