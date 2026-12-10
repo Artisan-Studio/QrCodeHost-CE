@@ -111,10 +111,10 @@ API_INDEX = """<!DOCTYPE html>
 <main class="plain-main">
 <p><a href="../">&larr; User guide</a> &middot; <a href="../docs/">Developer docs</a></p>
 <h1>API reference</h1>
-<p>Rustdoc for the QrCodeHost CE crates, built from <code>main</code>
+<p>Rustdoc for the QrCodeHost CE crates, built from <code>master</code>
 (workspace version {version}). Crates marked <em>registry</em> are published
 to the <a href="../#registry">artisan crate registry</a>; the documentation
-of an exact release may differ slightly from <code>main</code>.</p>
+of an exact release may differ slightly from <code>master</code>.</p>
 <table>
 <thead><tr><th>Crate</th><th>Description</th><th>Published</th></tr></thead>
 <tbody>
