@@ -17,7 +17,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.3"
+version = "0.1.4"
 repository = "https://github.com/Artisan-Studio/QrCodeHost-CE"
 # Our own static registry (GitHub Pages), never crates.io. See docs/releasing.md.
 publish = ["artisan"]
@@ -26,18 +26,18 @@ license = "AGPL-3.0-only"
 rust-version = "1.97"
 
 [workspace.dependencies]
-qr-core = { path = "qr-core", version = "0.1.3", registry = "artisan" }
-qr-db-sqlite = { path = "qr-db-sqlite", version = "0.1.3", registry = "artisan" }
-qr-render = { path = "qr-render", version = "0.1.3", registry = "artisan" }
-qr-storage-fs = { path = "qr-storage-fs", version = "0.1.3", registry = "artisan" }
-qr-mail-smtp = { path = "mail-smtp", version = "0.1.3", registry = "artisan" }
-qr-web = { path = "qr-web", version = "0.1.3", registry = "artisan" }
-qr-mod-auth = { path = "modules/auth", version = "0.1.3", registry = "artisan" }
-qr-mod-qrcodes = { path = "modules/qrcodes", version = "0.1.3", registry = "artisan" }
-qr-mod-users = { path = "modules/users", version = "0.1.3", registry = "artisan" }
-qr-mod-dashboard = { path = "modules/dashboard", version = "0.1.3", registry = "artisan" }
-qr-mod-hello = { path = "modules/hello", version = "0.1.3", registry = "artisan" }
-qr-ce = { path = "qr-ce", version = "0.1.3", registry = "artisan" }
+qr-core = { path = "qr-core", version = "0.1.4", registry = "artisan" }
+qr-db-sqlite = { path = "qr-db-sqlite", version = "0.1.4", registry = "artisan" }
+qr-render = { path = "qr-render", version = "0.1.4", registry = "artisan" }
+qr-storage-fs = { path = "qr-storage-fs", version = "0.1.4", registry = "artisan" }
+qr-mail-smtp = { path = "mail-smtp", version = "0.1.4", registry = "artisan" }
+qr-web = { path = "qr-web", version = "0.1.4", registry = "artisan" }
+qr-mod-auth = { path = "modules/auth", version = "0.1.4", registry = "artisan" }
+qr-mod-qrcodes = { path = "modules/qrcodes", version = "0.1.4", registry = "artisan" }
+qr-mod-users = { path = "modules/users", version = "0.1.4", registry = "artisan" }
+qr-mod-dashboard = { path = "modules/dashboard", version = "0.1.4", registry = "artisan" }
+qr-mod-hello = { path = "modules/hello", version = "0.1.4", registry = "artisan" }
+qr-ce = { path = "qr-ce", version = "0.1.4", registry = "artisan" }
 
 async-trait = "0.1"
 chrono = { version = "0.4", features = ["serde"] }
