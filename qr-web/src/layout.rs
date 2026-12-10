@@ -277,7 +277,7 @@ fn user_menu(ctx: &PageContext) -> Markup {
         li class="nav-item dropdown user-menu" {
             a class={"nav-link dropdown-toggle" @if any_active { " active" }} href="#" data-toggle="dropdown"
                 aria-haspopup="true" aria-expanded="false" {
-                i class="fas fa-user-circle mr-1" {} span class="user-name" { (ctx.auth.username) }
+                i class="fas fa-user-circle mr-1" {} span class="user-name d-none d-md-inline-block" { (ctx.auth.username) }
             }
             div class="dropdown-menu dropdown-menu-right" {
                 span class="dropdown-header" { "Signed in as " strong { (ctx.auth.username) } }
@@ -351,11 +351,18 @@ fn topnav(ctx: &PageContext) -> Markup {
 }
 
 fn footer(config: &Config) -> Markup {
+    let inner = html! {
+        strong { (config.app_name) }
+        div class="float-right d-none d-sm-inline-block" {
+            b { "Version" } " " (env!("CARGO_PKG_VERSION"))
+        }
+    };
     html! {
         footer class="main-footer text-sm" {
-            strong { (config.app_name) }
-            div class="float-right d-none d-sm-inline-block" {
-                b { "Version" } " " (env!("CARGO_PKG_VERSION"))
+            @if config.layout == Layout::TopNav {
+                div class="container" { (inner) }
+            } @else {
+                (inner)
             }
         }
     }
