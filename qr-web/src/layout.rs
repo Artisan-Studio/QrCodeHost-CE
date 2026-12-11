@@ -11,7 +11,7 @@ use crate::session::AuthContext;
 use crate::state::AppState;
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
-use maud::{html, Markup, DOCTYPE};
+use maud::{html, Markup, PreEscaped, DOCTYPE};
 use std::sync::Arc;
 
 /// Sorted nav list of all modules, shared via a request extension by the
@@ -75,6 +75,52 @@ impl FromRequestParts<AppState> for PageContext {
     }
 }
 
+/// Plausible's queue stub and `init()`, as Plausible's install snippet has
+/// them. Calls made before the async script loads are queued.
+const PLAUSIBLE_INIT: &str =
+    "window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},\
+plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init();";
+
+/// Custom events from markup, so views never write JavaScript for tracking:
+///
+/// * `data-track="Name"` on a `<form>` sends on submit (after the browser's
+///   own validation passed); on an `<a>` or `<button>`, on click.
+/// * `data-track-event="Name"` on any element sends once when it appears:
+///   on page load, or when htmx swaps it in. For outcomes only the server
+///   knows (a code was generated, a checkout completed).
+/// * `data-track-props='{"k":"v"}'` adds custom properties to either.
+///
+/// Never put personal data (names, emails, hostnames) in props.
+pub const TRACK_JS: &str = "(function(){\
+function props(el){try{return JSON.parse(el.getAttribute('data-track-props')||'{}')}catch(e){return {}}}\
+function send(n,p){if(n&&window.plausible){window.plausible(n,{props:p})}}\
+function fire(root){if(!root||!root.querySelectorAll)return;\
+var els=Array.prototype.slice.call(root.querySelectorAll('[data-track-event]'));\
+if(root.matches&&root.matches('[data-track-event]'))els.unshift(root);\
+els.forEach(function(el){var n=el.getAttribute('data-track-event');el.removeAttribute('data-track-event');send(n,props(el))})}\
+document.addEventListener('DOMContentLoaded',function(){fire(document)});\
+document.addEventListener('htmx:afterSettle',function(e){fire(e.target)});\
+document.addEventListener('submit',function(e){var f=e.target;\
+if(f&&f.hasAttribute&&f.hasAttribute('data-track'))send(f.getAttribute('data-track'),props(f))},true);\
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-track],button[data-track]');\
+if(a)send(a.getAttribute('data-track'),props(a))},true);\
+})();";
+
+/// The analytics tags for `<head>`: Plausible's script, its init, and
+/// [`TRACK_JS`]. Empty unless `PLAUSIBLE_SCRIPT_SRC` is set. Every page
+/// built by this crate includes it; editions with their own page shells
+/// call it in their `<head>`.
+pub fn analytics(config: &Config) -> Markup {
+    let Some(src) = config.analytics_script_src.as_deref() else {
+        return html! {};
+    };
+    html! {
+        script async src=(src) {}
+        script { (PreEscaped(PLAUSIBLE_INIT)) }
+        script { (PreEscaped(TRACK_JS)) }
+    }
+}
+
 fn head(config: &Config, title: &str) -> Markup {
     html! {
         meta charset="utf-8";
@@ -88,6 +134,7 @@ fn head(config: &Config, title: &str) -> Markup {
         link rel="stylesheet" type="text/css" href="/plugins/overlayScrollbars/css/OverlayScrollbars.css";
         link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700";
         link rel="stylesheet" href="/dist/css/custom.css";
+        (analytics(config))
     }
 }
 
@@ -506,6 +553,23 @@ mod tests {
         let c = ctx(layout, role, path);
         c.render_with_actions("Things", html! { "ACTION" }, html! { p { "BODY" } })
             .into_string()
+    }
+
+    #[test]
+    fn analytics_tags_only_when_configured() {
+        let h = render(Layout::default(), Role::Admin, "/");
+        assert!(!h.contains("plausible"), "{h}");
+        let on = Config {
+            analytics_script_src: Some("https://stats.example.net/js/pa-1.js".into()),
+            ..Config::default()
+        };
+        let h = analytics(&on).into_string();
+        assert!(h.contains(r#"<script async src="https://stats.example.net/js/pa-1.js"></script>"#));
+        assert!(h.contains("plausible.init()"));
+        assert!(h.contains("data-track-event"));
+        // The bare (login) page carries it too.
+        let b = bare_page(&on, "Login", "login-page", html! {}).into_string();
+        assert!(b.contains("pa-1.js"));
     }
 
     #[test]
