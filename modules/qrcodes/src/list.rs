@@ -300,7 +300,11 @@ fn row(
                 " "
                 (delete_button("delete-modal", &id.to_string()))
                 " "
-                a href=(format!("/qrcodes/{id}/image?download=1")) class="btn btn-primary" title="Download" { i class="fa fa-download" {} }
+                a href=(format!("/qrcodes/{id}/image?download=1")) class="btn btn-primary" title="Download"
+                    data-track="Code downloaded"
+                    data-track-props=(format!(r#"{{"kind":"{}","from":"list"}}"#, match c.kind { QrKind::Dynamic(_) => "dynamic", QrKind::Static(_) => "static" })) {
+                    i class="fa fa-download" {}
+                }
             }
         }
     }

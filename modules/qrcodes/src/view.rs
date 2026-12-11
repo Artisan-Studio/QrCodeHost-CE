@@ -165,11 +165,28 @@ pub(crate) fn colorpicker_script() -> Markup {
     }
 }
 
-pub(crate) fn form_card(title: &str, action: &str, csrf: Markup, body: Markup) -> Markup {
+/// Custom properties for the "Code form submitted" analytics event.
+pub(crate) fn track_props(kind: &str, action: &str, ty: Option<&str>) -> String {
+    match ty {
+        Some(ty) => format!(r#"{{"kind":"{kind}","action":"{action}","type":"{ty}"}}"#),
+        None => format!(r#"{{"kind":"{kind}","action":"{action}"}}"#),
+    }
+}
+
+/// `track_props` from [`track_props`]; the form sends "Code form submitted"
+/// when analytics are on (see `qr_web::layout::TRACK_JS`).
+pub(crate) fn form_card(
+    title: &str,
+    action: &str,
+    csrf: Markup,
+    body: Markup,
+    track_props: &str,
+) -> Markup {
     html! {
         div class="card card-primary" {
             div class="card-header" { h3 class="card-title" { (title) } }
-            form class="form" action=(action) method="post" {
+            form class="form" action=(action) method="post"
+                data-track="Code form submitted" data-track-props=(track_props) {
                 (csrf)
                 div class="card-body" { (body) }
                 div class="card-footer" { button type="submit" class="btn btn-primary" { "Submit" } }

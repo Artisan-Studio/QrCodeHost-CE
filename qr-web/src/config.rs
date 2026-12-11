@@ -68,6 +68,15 @@ pub struct Config {
     /// (`MANAGE_DOMAINS_URL`, e.g. `/domains`). `None` in CE, which has no
     /// domains page, so nothing is rendered. Hosted editions set it.
     pub manage_domains_url: Option<String>,
+    /// Plausible analytics script (`PLAUSIBLE_SCRIPT_SRC`, an `https://`
+    /// URL). `None` (the CE default): no analytics tag on any page, and the
+    /// `data-track*` attributes on pages stay inert. See
+    /// [`crate::layout::analytics`].
+    pub analytics_script_src: Option<String>,
+    /// Where the "Back to the QR code generator" button on the login page
+    /// points (`PUBLIC_HOME_URL`, e.g. `/`). `None` in CE, which has no
+    /// logged-out generator, so no button is rendered. Hosted editions set it.
+    pub public_home_url: Option<String>,
     /// Authenticated shell: sidebar (default) or top bar. Env `UI_LAYOUT`
     /// (`topnav` | `sidebar`).
     pub layout: Layout,
@@ -87,9 +96,22 @@ impl Default for Config {
             embedded_assets: None,
             htmx_src: "/dist/js/htmx.min.js".into(),
             manage_domains_url: None,
+            analytics_script_src: None,
+            public_home_url: None,
             layout: Layout::Sidebar,
         }
     }
+}
+
+/// An `https://` URL with nothing that could break out of an attribute or
+/// smuggle a second URL scheme: the tag is rendered on every page.
+fn safe_script_url(v: &str) -> bool {
+    v.strip_prefix("https://").is_some_and(|rest| {
+        !rest.is_empty()
+            && rest
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "-._~/:%?=&+".contains(c))
+    })
 }
 
 fn parse_bool(s: &str) -> Option<bool> {
@@ -137,6 +159,16 @@ impl Config {
             embedded_assets: None,
             htmx_src: get("HTMX_SRC").unwrap_or(d.htmx_src),
             manage_domains_url: get("MANAGE_DOMAINS_URL").filter(|v| !v.trim().is_empty()),
+            analytics_script_src: get("PLAUSIBLE_SCRIPT_SRC").and_then(|v| {
+                let v = v.trim().to_owned();
+                if safe_script_url(&v) {
+                    Some(v)
+                } else {
+                    tracing::warn!(value = %v, "PLAUSIBLE_SCRIPT_SRC ignored: not a plain https:// URL");
+                    None
+                }
+            }),
+            public_home_url: get("PUBLIC_HOME_URL").map(|v| v.trim().to_owned()),
             layout: get("UI_LAYOUT")
                 .and_then(|v| Layout::parse(&v))
                 .unwrap_or(d.layout),
@@ -152,6 +184,33 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn analytics_and_public_home_are_opt_in() {
+        let c = Config::from_lookup(|_| None);
+        assert_eq!(c.analytics_script_src, None);
+        assert_eq!(c.public_home_url, None);
+        let c = Config::from_lookup(|k| match k {
+            "PLAUSIBLE_SCRIPT_SRC" => Some(" https://stats.example.net/js/pa-X1_y.js ".into()),
+            "PUBLIC_HOME_URL" => Some("/".into()),
+            _ => None,
+        });
+        assert_eq!(
+            c.analytics_script_src.as_deref(),
+            Some("https://stats.example.net/js/pa-X1_y.js")
+        );
+        assert_eq!(c.public_home_url.as_deref(), Some("/"));
+        for bad in [
+            "http://stats.example.net/s.js",
+            "javascript:alert(1)",
+            "https://x.example/\"><script>",
+            "https://",
+            "//stats.example.net/s.js",
+        ] {
+            let c = Config::from_lookup(|k| (k == "PLAUSIBLE_SCRIPT_SRC").then(|| bad.to_owned()));
+            assert_eq!(c.analytics_script_src, None, "{bad}");
+        }
+    }
 
     #[test]
     fn env_lookup_and_defaults() {

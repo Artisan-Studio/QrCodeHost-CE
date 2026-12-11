@@ -203,6 +203,7 @@ async fn edit_form(state: &AppState, page: PageContext, q: &Fields) -> WebResult
         &format!("/static_qrcode/{}", code.id),
         page.csrf_input(),
         body,
+        &track_props("static", "edit", None),
     );
     Ok(page.render("Edit Qr code", card))
 }
@@ -224,6 +225,7 @@ pub(crate) async fn new_form(
         &format!("/static_qrcode/new/{slug}"),
         page.csrf_input(),
         body,
+        &track_props("static", "create", Some(slug)),
     );
     let extra = if *slug == "event" {
         event_script()

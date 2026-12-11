@@ -15,7 +15,7 @@ fn login_markup(config: &Config, flashes: &[FlashMessage], forgot_link: bool) ->
             div class="card" {
                 div class="card-body login-card-body" {
                     p class="login-box-msg" { "Sign in to start your session" }
-                    form method="post" action="/login" {
+                    form method="post" action="/login" data-track="Login submitted" {
                         div class="input-group mb-3" {
                             input type="text" name="username" class="form-control"
                                 placeholder="Username or email" required autocomplete="username" autofocus;
@@ -45,6 +45,7 @@ fn login_markup(config: &Config, flashes: &[FlashMessage], forgot_link: bool) ->
                     @if forgot_link {
                         p class="mb-1 mt-3" { a href="/forgot-password" { "I forgot my password" } }
                     }
+                    (back_to_generator(config, "login"))
                     @for m in flashes {
                         br;
                         div class="text-center mb-3" {
@@ -65,6 +66,21 @@ fn login_markup(config: &Config, flashes: &[FlashMessage], forgot_link: bool) ->
         }
     };
     bare_page(config, "Login", "login-page", body)
+}
+
+/// "Back to the QR code generator": only when the edition has a logged-out
+/// generator (`PUBLIC_HOME_URL`). `from` names the page, for analytics.
+pub fn back_to_generator(config: &Config, from: &str) -> Markup {
+    let Some(url) = config.public_home_url.as_deref() else {
+        return html! {};
+    };
+    let props = format!(r#"{{"from":"{from}"}}"#);
+    html! {
+        a class="btn btn-outline-secondary btn-block mt-3" href=(url) id="back-to-generator"
+            data-track="Back to generator" data-track-props=(props) {
+            i class="fas fa-arrow-left mr-2" {} "Back to the QR code generator"
+        }
+    }
 }
 
 pub fn login_page(config: &Config, flashes: &[FlashMessage], forgot_link: bool) -> Markup {
@@ -154,4 +170,27 @@ pub fn reset_form(config: &Config, token: &str, error: Option<&str>) -> Markup {
             }
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn login_offers_the_generator_only_when_the_edition_has_one() {
+        let ce = login_markup(&Config::default(), &[], false).into_string();
+        assert!(!ce.contains("back-to-generator"), "{ce}");
+        assert!(ce.contains(r#"data-track="Login submitted""#));
+        let hosted = Config {
+            public_home_url: Some("/".into()),
+            ..Config::default()
+        };
+        let h = login_markup(&hosted, &[], false).into_string();
+        assert!(h.contains(r#"href="/" id="back-to-generator""#), "{h}");
+        assert!(h.contains("Back to the QR code generator"));
+        assert!(
+            h.contains(r#"data-track-props="{&quot;from&quot;:&quot;login&quot;}""#),
+            "{h}"
+        );
+    }
 }

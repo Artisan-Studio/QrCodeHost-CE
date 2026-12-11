@@ -74,6 +74,7 @@ pub(crate) async fn form(
             "/dynamic_qrcode",
             page.csrf_input(),
             body,
+            &track_props("dynamic", "create", None),
         );
         return Ok(page.render("Add Qr code", card));
     }
@@ -139,6 +140,7 @@ pub(crate) async fn form(
         &format!("/dynamic_qrcode/{}", code.id),
         page.csrf_input(),
         body,
+        &track_props("dynamic", "edit", None),
     );
     Ok(page.render("Edit Qr code", card))
 }

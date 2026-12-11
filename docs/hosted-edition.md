@@ -138,6 +138,26 @@ dropped; they never reach a repository. The visitor-hash salt rotates daily
 and old salts are deleted. A change that stores an IP, a raw User-Agent or
 anything that identifies a visitor across days is rejected.
 
+### Hosted-only settings in `Config`
+
+Some `Config` fields exist only so EE can switch on behaviour that CE has no
+use for. They are `None` in CE, and nothing is rendered when they are unset:
+
+| Field | Env | What it does |
+|---|---|---|
+| `manage_domains_url` | `MANAGE_DOMAINS_URL` | "Manage domains" option on the dynamic-code form. |
+| `public_home_url` | `PUBLIC_HOME_URL` | "Back to the QR code generator" button on the login page. |
+| `analytics_script_src` | `PLAUSIBLE_SCRIPT_SRC` | Plausible tag (`https://` only) in the `<head>` of every page built by `qr-web` (`page`, `bare_page`); `qr_web::layout::analytics` gives the same tags to EE's own page shells. |
+
+With analytics on, views mark key actions in markup and never write
+tracking JavaScript: `data-track="Name"` (a form's submit, a link's or
+button's click), `data-track-event="Name"` (sent once when the element
+appears, for outcomes only the server knows) and `data-track-props` (JSON
+custom properties). `qr_web::layout::TRACK_JS` documents the rules. CE's
+views carry `Login submitted`, `Code form submitted` (`kind`, `action`,
+`type`) and `Code downloaded` (`kind`, `from`). Props never carry personal
+data (usernames, emails, hostnames), in line with the scan-event rule above.
+
 ### Mail and GeoIP
 
 `Mailer` and `GeoLookup` are optional on `AppState`. Every feature that
