@@ -37,11 +37,18 @@ struct H {
 }
 
 async fn harness() -> H {
+    harness_with(None).await
+}
+
+/// `manage_domains_url`: what a hosted edition sets for the "Manage domains"
+/// link on the new-code form (`None` in CE).
+async fn harness_with(manage_domains_url: Option<&str>) -> H {
     let dir = tempfile::tempdir().unwrap();
     let ent = Arc::new(TestEnt(std::sync::Mutex::new(Entitlements::ALL)));
     let db = Arc::new(SqliteBackend::connect_in_memory().await.unwrap());
     let config = Config {
         base_url: BASE.into(),
+        manage_domains_url: manage_domains_url.map(str::to_owned),
         ..Config::default()
     };
     let state = AppState {
@@ -1743,4 +1750,51 @@ async fn code_on_a_domain_gets_the_root_link_everywhere_and_cannot_change_domain
         decode_qr(&img(on.id).await),
         format!("https://go.cafe.example/{}", ident(on))
     );
+}
+
+#[tokio::test]
+async fn hosted_edition_gets_a_manage_domains_option_and_link() {
+    let h = harness_with(Some("/domains")).await;
+    let c = h.login("root", "root-pass-1").await;
+
+    // No active domain yet: the picker still offers the way to the page.
+    let form = body_string(c.get("/dynamic_qrcode").await).await;
+    assert!(form.contains("name=\"domain_id\""));
+    assert!(form.contains("Shared domain (qr.example.test)"));
+    assert!(form.contains("value=\"__manage_domains\""));
+    assert!(form.contains("data-manage-url=\"/domains\""));
+    assert!(form.contains("<a href=\"/domains\">Manage domains</a>"));
+
+    // With domains: shared, the domains, then the manage option last.
+    add_domain(&h, "go.cafe.example", true).await;
+    let form = body_string(c.get("/dynamic_qrcode").await).await;
+    let at = |n: &str| form.find(n).unwrap_or_else(|| panic!("no {n}"));
+    assert!(at("Shared domain") < at("go.cafe.example"));
+    assert!(at("go.cafe.example") < at("value=\"__manage_domains\""));
+
+    // Not on the plan: nothing at all, link included.
+    {
+        let mut e = Entitlements::ALL;
+        e.custom_domains = false;
+        *h.ent.0.lock().unwrap() = e;
+    }
+    let form = body_string(c.get("/dynamic_qrcode").await).await;
+    assert!(!form.contains("domain_id") && !form.contains("Manage domains"));
+}
+
+#[tokio::test]
+async fn submitting_the_manage_option_creates_nothing() {
+    let h = harness_with(Some("/domains")).await;
+    let c = h.login("root", "root-pass-1").await;
+    let r = c
+        .post(
+            "/dynamic_qrcode",
+            &format!(
+                "{}&domain_id=__manage_domains",
+                dynamic_form("Nav", "https://example.com/a")
+            ),
+        )
+        .await;
+    assert_eq!(location(&r), "/dynamic_qrcode");
+    assert!(h.dynamics().await.is_empty());
 }

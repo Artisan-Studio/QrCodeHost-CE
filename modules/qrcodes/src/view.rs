@@ -179,24 +179,44 @@ pub(crate) fn form_card(title: &str, action: &str, csrf: Markup, body: Markup) -
     }
 }
 
+/// Value of the dropdown's last option, which only navigates (never submitted
+/// as a real choice).
+pub(crate) const MANAGE_DOMAINS_VALUE: &str = "__manage_domains";
+
 /// "Domain" picker of the NEW dynamic code form: the shared platform domain
-/// first, then the tenant's usable ones. Renders nothing without any.
-pub(crate) fn domain_select(domains: &[qr_core::Domain], platform_host: &str) -> Markup {
-    if domains.is_empty() {
+/// first, then the tenant's usable ones, then (when the edition has a domains
+/// page, `manage_url`) a "Manage domains" option and link. Renders nothing
+/// without any usable domain and without a page to send people to.
+pub(crate) fn domain_select(
+    domains: &[qr_core::Domain],
+    platform_host: &str,
+    manage_url: Option<&str>,
+) -> Markup {
+    if domains.is_empty() && manage_url.is_none() {
         return html! {};
     }
     html! {
         div class="col-sm-4" {
             div class="form-group" {
                 label for="domain_id" { "Domain" }
-                select name="domain_id" id="domain_id" class="form-control" {
+                select name="domain_id" id="domain_id" class="form-control"
+                    data-manage-url=[manage_url]
+                    onchange=[manage_url.map(|_| format!(
+                        "if(this.value==='{MANAGE_DOMAINS_VALUE}'){{location.href=this.dataset.manageUrl;}}"
+                    ))] {
                     option value="" selected { "Shared domain (" (platform_host) ")" }
                     @for d in domains {
                         option value=(d.id.0) { (d.fqdn) }
                     }
+                    @if manage_url.is_some() {
+                        option value=(MANAGE_DOMAINS_VALUE) { "Manage domains\u{2026}" }
+                    }
                 }
                 small class="form-text text-muted" {
                     "Fixed once the code is created, because it is printed into the image."
+                    @if let Some(url) = manage_url {
+                        " " a href=(url) { "Manage domains" }
+                    }
                 }
             }
         }
