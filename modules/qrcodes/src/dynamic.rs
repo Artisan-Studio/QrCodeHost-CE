@@ -52,6 +52,7 @@ pub(crate) async fn form(
     let can_pick = can_pick_owner(ctx);
 
     let usable = usable_domains(&state, ctx).await?;
+    let manage_url = manage_domains_url(&state, ctx).await?;
     let platform_host = platform_host(&state);
     let editing = q.get("edit").map(String::as_str) == Some("true");
     if !editing {
@@ -65,7 +66,7 @@ pub(crate) async fn form(
                     p { "It will be automatically generated" }
                 }
             }
-            (domain_select(&usable, &platform_host))
+            (domain_select(&usable, &platform_host, manage_url.as_deref()))
             (common_fields(&CommonValues::default(), can_pick, &owners, None))
         };
         let card = form_card(

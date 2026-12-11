@@ -288,6 +288,23 @@ pub(crate) async fn usable_domains(
         .collect())
 }
 
+/// The "Manage domains" target for the new-code form: only when the edition
+/// configured one and the plan includes custom domains.
+pub(crate) async fn manage_domains_url(
+    state: &AppState,
+    ctx: &TenantContext,
+) -> Result<Option<String>> {
+    let Some(url) = state.config.manage_domains_url.clone() else {
+        return Ok(None);
+    };
+    let entitled = state
+        .entitlements
+        .for_tenant(ctx.tenant_id)
+        .await?
+        .custom_domains;
+    Ok(entitled.then_some(url))
+}
+
 /// Domain for a NEW code from the form's `domain_id` ("" = shared domain).
 /// Anything that is not one of the tenant's usable domains is `Invalid`.
 pub(crate) async fn domain_for_create(
@@ -298,6 +315,11 @@ pub(crate) async fn domain_for_create(
     let v = field(f, "domain_id");
     if v.is_empty() {
         return Ok(None);
+    }
+    if v == crate::view::MANAGE_DOMAINS_VALUE {
+        // The "Manage domains" option navigates with JavaScript; without it
+        // the form would submit this value.
+        return invalid("Choose one of your active domains, or use the Manage domains link");
     }
     let id: i64 = v
         .parse()

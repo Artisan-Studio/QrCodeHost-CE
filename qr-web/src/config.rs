@@ -64,6 +64,10 @@ pub struct Config {
     /// URL of the htmx script tag. Env `HTMX_SRC`
     /// (default `/dist/js/htmx.min.js`, i.e. `{asset_dir}/dist/js/htmx.min.js`).
     pub htmx_src: String,
+    /// Where the "Manage domains" link on the dynamic-code form points
+    /// (`MANAGE_DOMAINS_URL`, e.g. `/domains`). `None` in CE, which has no
+    /// domains page, so nothing is rendered. Hosted editions set it.
+    pub manage_domains_url: Option<String>,
     /// Authenticated shell: sidebar (default) or top bar. Env `UI_LAYOUT`
     /// (`topnav` | `sidebar`).
     pub layout: Layout,
@@ -82,6 +86,7 @@ impl Default for Config {
             asset_dir: PathBuf::from("./assets"),
             embedded_assets: None,
             htmx_src: "/dist/js/htmx.min.js".into(),
+            manage_domains_url: None,
             layout: Layout::Sidebar,
         }
     }
@@ -131,6 +136,7 @@ impl Config {
             asset_dir: get("ASSET_DIR").map(PathBuf::from).unwrap_or(d.asset_dir),
             embedded_assets: None,
             htmx_src: get("HTMX_SRC").unwrap_or(d.htmx_src),
+            manage_domains_url: get("MANAGE_DOMAINS_URL").filter(|v| !v.trim().is_empty()),
             layout: get("UI_LAYOUT")
                 .and_then(|v| Layout::parse(&v))
                 .unwrap_or(d.layout),
