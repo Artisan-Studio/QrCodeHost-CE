@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["bare_page","page","page_with_actions"],"struct":["PageContext","SharedNav"]};
+window.SIDEBAR_ITEMS = {"constant":["TRACK_JS"],"fn":["analytics","bare_page","page","page_with_actions"],"struct":["PageContext","SharedNav"]};

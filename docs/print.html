@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-033517ac.js";
+            window.path_to_searchindex_js = "searchindex-d9b4be1f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9d36d668.js"></script>
@@ -460,6 +460,29 @@ built in <code>qr-web/src/scan.rs</code>. The raw IP and User-Agent are used the
 dropped; they never reach a repository. The visitor-hash salt rotates daily
 and old salts are deleted. A change that stores an IP, a raw User-Agent or
 anything that identifies a visitor across days is rejected.</p>
+<h3 id="hosted-only-settings-in-config"><a class="header" href="#hosted-only-settings-in-config">Hosted-only settings in <code>Config</code></a></h3>
+<p>Some <code>Config</code> fields exist only so EE can switch on behaviour that CE has no
+use for. They are <code>None</code> in CE, and nothing is rendered when they are unset:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Env</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>manage_domains_url</code></td><td><code>MANAGE_DOMAINS_URL</code></td><td>“Manage domains” option on the dynamic-code form.</td></tr>
+<tr><td><code>public_home_url</code></td><td><code>PUBLIC_HOME_URL</code></td><td>“Back to the QR code generator” button on the login page.</td></tr>
+<tr><td><code>analytics_script_src</code></td><td><code>PLAUSIBLE_SCRIPT_SRC</code></td><td>Plausible tag (<code>https://</code> only) in the <code>&lt;head&gt;</code> of every page built by <code>qr-web</code> (<code>page</code>, <code>bare_page</code>); <code>qr_web::layout::analytics</code> gives the same tags to EE’s own page shells.</td></tr>
+</tbody>
+</table>
+</div>
+<p>With analytics on, views mark key actions in markup and never write
+tracking JavaScript: <code>data-track="Name"</code> (a form’s submit, a link’s or
+button’s click), <code>data-track-event="Name"</code> (sent once when the element
+appears, for outcomes only the server knows) and <code>data-track-props</code> (JSON
+custom properties). <code>qr_web::layout::TRACK_JS</code> documents the rules. CE’s
+views carry <code>Login submitted</code>, <code>Code form submitted</code> (<code>kind</code>, <code>action</code>,
+<code>type</code>) and <code>Code downloaded</code> (<code>kind</code>, <code>from</code>). Props never carry personal
+data (usernames, emails, hostnames), in line with the scan-event rule above.</p>
 <h3 id="mail-and-geoip"><a class="header" href="#mail-and-geoip">Mail and GeoIP</a></h3>
 <p><code>Mailer</code> and <code>GeoLookup</code> are optional on <code>AppState</code>. Every feature that
 uses them must keep working, or switch itself off, when they are <code>None</code>.
